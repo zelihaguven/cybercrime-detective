@@ -23,3 +23,6 @@ dist-ssr
 .env
 .gstack/
 .bolt/
+
+# Local multiplayer room database
+rooms.db*
