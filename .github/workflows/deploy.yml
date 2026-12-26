@@ -1,8 +1,8 @@
 name: Deploy to GitHub Pages
 
+# Manual only: Actions > Deploy to GitHub Pages > Run workflow
 on:
-  push:
-    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -29,6 +29,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+        env:
+          # Optional repository variable: URL of a room server. Without it only solo play works.
+          VITE_SERVER_URL: ${{ vars.VITE_SERVER_URL }}
       - uses: actions/configure-pages@v4
       - uses: actions/upload-pages-artifact@v3
         with:

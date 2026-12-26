@@ -3,7 +3,8 @@ import react from '@vitejs/plugin-react';
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  base: '/',
+  // Relative paths, so the build works on any host: at a domain root or in a subfolder (GitHub Pages)
+  base: './',
   plugins: [react()],
   server: {
     host: true,
