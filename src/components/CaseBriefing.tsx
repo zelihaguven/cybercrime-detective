@@ -57,7 +57,7 @@ export default function CaseBriefing({ level, detective, onBegin, onBack }: Prop
             <div style={{ position: 'absolute', inset: '5%', background: 'rgba(6,8,18,0.6)', border: '1px solid rgba(100,130,200,0.1)' }}>
               {/* Case number — top */}
               <div style={{ position: 'absolute', top: '5%', left: 0, right: 0, textAlign: 'center', fontFamily: 'monospace', color: 'rgba(120,155,230,0.22)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}>
-                CASE {String(level.id).padStart(2, '0')}
+                {t('caseLabel')} {String(level.id).padStart(2, '0')}
               </div>
               {/* Victim photo placeholder */}
               <div style={{ position: 'absolute', top: '16%', left: '50%', transform: 'translateX(-50%)', textAlign: 'center' }}>
@@ -69,7 +69,7 @@ export default function CaseBriefing({ level, detective, onBegin, onBack }: Prop
               ))}
               {/* ACTIVE stamp */}
               <div style={{ position: 'absolute', bottom: '7%', right: '7%', border: '2px solid rgba(200,60,50,0.18)', color: 'rgba(200,60,50,0.18)', fontFamily: 'monospace', fontSize: 'var(--fs-label)', letterSpacing: '0.08em', padding: '2px 5px', transform: 'rotate(-8deg)' }}>
-                ACTIVE
+                {t('stampActive')}
               </div>
             </div>
           </div>
@@ -137,7 +137,7 @@ export default function CaseBriefing({ level, detective, onBegin, onBack }: Prop
 
       {/* Case number badge — top right */}
       <div className="absolute top-6 right-6 z-20 font-detective text-xs" style={{ color: 'rgba(245,166,35,0.9)', letterSpacing: '0.08em', fontSize: 'var(--fs-label)' }}>
-        CASE {String(level.id).padStart(2, '0')}
+        {t('caseLabel')} {String(level.id).padStart(2, '0')}
       </div>
 
       <div className={`relative z-10 w-full max-w-2xl m-auto ${isMobile ? 'px-4 pt-16 pb-6' : 'px-6 py-8'}`}>
@@ -180,7 +180,7 @@ export default function CaseBriefing({ level, detective, onBegin, onBack }: Prop
                 <div className="font-detective" style={{ color: 'rgba(255,255,255,0.9)', fontSize: isMobile ? '0.8rem' : '0.95rem', letterSpacing: '0.08em' }}>
                   {level.victim.name}
                 </div>
-                {level.victim.age > 0 && <div className="font-detective" style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)', marginTop: 2 }}>{level.victim.age} yrs</div>}
+                {level.victim.age > 0 && <div className="font-detective" style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)', marginTop: 2 }}>{t('victimAge').replace('{n}', String(level.victim.age))}</div>}
               </div>
 
               {/* Atmospheric subtitle — "victim's voice" */}

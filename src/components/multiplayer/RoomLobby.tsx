@@ -14,7 +14,7 @@ interface Props {
 }
 
 export default function RoomLobby({ room, loading, roomCode, playerId, onGameStarted, onLeave }: Props) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const [copied, setCopied] = useState(false);
   const [starting, setStarting] = useState(false);
 
@@ -87,7 +87,7 @@ export default function RoomLobby({ room, loading, roomCode, playerId, onGameSta
         {/* Header */}
         <div className="text-center mb-6">
           <div className="font-detective text-xs mb-2" style={{ color: 'rgba(245,166,35,0.9)', letterSpacing: '0.08em', fontSize: 'var(--fs-label)' }}>
-            CIU BERLIN · DETECTIVE ROOM
+            CIU BERLIN · {t('multiplayerMode').toLocaleUpperCase(lang)}
           </div>
           <div className="font-detective text-5xl mb-1" style={{ color: 'var(--accent)', letterSpacing: '0.3em', fontVariantNumeric: 'tabular-nums' }}>
             {roomCode}

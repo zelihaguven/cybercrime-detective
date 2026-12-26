@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import type { Level, Detective } from '../types/game';
 import DialogueBox from './DialogueBox';
-import { getDetectiveAvatarEmoji, getRank, getRankProgress, getRankColor } from '../utils/detective';
+import { RANK_KEYS, getDetectiveAvatarEmoji, getRank, getRankProgress, getRankColor } from '../utils/detective';
 import { OUTFIT_ACCENT_COLORS } from './CharacterSVG';
 import CharacterSVG from './CharacterSVG';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -137,7 +137,7 @@ export default function CaseConclusion({ level, detective, correct, xpEarned, sp
           </div>
           {correct && (
             <p className="mt-4 font-detective text-xs" style={{ color: 'rgba(255,255,255,0.72)', letterSpacing: '0.08em', fontSize: 'var(--fs-label)' }}>
-              {level.caseType.toUpperCase()}
+              {level.caseType.toLocaleUpperCase(lang)}
             </p>
           )}
         </div>
@@ -172,7 +172,7 @@ export default function CaseConclusion({ level, detective, correct, xpEarned, sp
                 { label: t('verdictLabel'), value: t('verdictCorrect'), color: '#7ABF6A' },
                 { label: t('cluesFound'), value: `${discoveredCount} / ${level.clues.length + level.bonusClues.length}`, color: '#F5A623' },
                 { label: t('attackTypeLabel'), value: level.caseType, color: 'rgba(255,255,255,0.72)' },
-                ...(specialtyBonus > 0 ? [{ label: lang === 'de' ? 'FACHBONUS' : 'SPECIALTY', value: `+${specialtyBonus} XP`, color: '#B98FD4' }] : []),
+                ...(specialtyBonus > 0 ? [{ label: t('specialtyBonus'), value: `+${specialtyBonus} XP`, color: '#B98FD4' }] : []),
               ].map(({ label, value, color }) => (
                 <div key={label} style={{ background: 'rgba(255,255,255,0.025)', border: '1px solid rgba(255,255,255,0.06)', padding: '10px 12px', textAlign: 'center' }}>
                   <div className="font-detective" style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em', marginBottom: 4 }}>{label}</div>
@@ -185,7 +185,7 @@ export default function CaseConclusion({ level, detective, correct, xpEarned, sp
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <div className="flex items-center gap-2">
-                  <span className="font-detective" style={{ color: newRankColor, fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}>{newRank}</span>
+                  <span className="font-detective" style={{ color: newRankColor, fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}>{t(RANK_KEYS[newRank])}</span>
                   {rankChanged && (
                     <span className="font-detective px-1.5 py-0.5" style={{ background: `${newRankColor}20`, border: `1px solid ${newRankColor}40`, color: newRankColor, fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}>
                       {t('rankUpLabel')}
@@ -212,7 +212,7 @@ export default function CaseConclusion({ level, detective, correct, xpEarned, sp
             {newBadges.length > 0 && (
               <div style={{ marginTop: 16, paddingTop: 14, borderTop: '1px solid rgba(255,255,255,0.06)' }}>
                 <div className="font-detective mb-2" style={{ color: 'rgba(245,166,35,0.9)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}>
-                  {lang === 'de' ? 'ABZEICHEN VERDIENT' : 'BADGES EARNED'}
+                  {t('badgesEarned')}
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {newBadges.map((id) => {
@@ -226,7 +226,7 @@ export default function CaseConclusion({ level, detective, correct, xpEarned, sp
                       >
                         <span style={{ fontSize: '0.9rem' }}>{badge.icon}</span>
                         <span className="font-detective" style={{ color: 'var(--accent)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}>
-                          {badge.name[lang as 'en' | 'de'] ?? badge.name.en}
+                          {badge.name[lang]}
                         </span>
                       </div>
                     );

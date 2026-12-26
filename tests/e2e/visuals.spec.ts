@@ -1,9 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
-import { getLevelById } from '../../src/data/levels';
+import { UI } from '../../src/i18n/ui';
+import { LEVELS, getLevelById } from '../../src/data/levels';
 
 const hotspots = (page: Page) => page.locator('.clue-hotspot');
 
-async function openCase(page: Page, id: number) {
+async function openCase(page: Page, id: number, open = /Open Case File/i, caseWord = 'CASE') {
   await page.addInitScript((completedCases) => {
     localStorage.setItem('ciu-detective-v1', JSON.stringify({
       name: 'Ada', avatar: 0, badge: 0, specialty: 0, photo: 'woman1',
@@ -12,8 +13,8 @@ async function openCase(page: Page, id: number) {
     localStorage.setItem('ciu-intro-v1', 'true');
   }, Array.from({ length: id - 1 }, (_, i) => i + 1));
   await page.goto('/');
-  await page.locator('button', { hasText: `CASE 0${id}` }).first().click();
-  await page.getByRole('button', { name: /Open Case File/i }).click();
+  await page.locator('button', { hasText: `${caseWord} 0${id}` }).first().click();
+  await page.getByRole('button', { name: open }).click();
 }
 
 async function examineAllClues(page: Page) {
@@ -81,6 +82,41 @@ test('no solo case label gives the answer away in any language', () => {
   for (const lang of ['en', 'de', 'tr'] as const) {
     for (const id of [1, 2, 3, 4, 5, 6]) {
       expect(getLevelById(id, lang)!.investigationLabel, `case ${id}, ${lang}`).not.toMatch(attackNames);
+    }
+  }
+});
+
+test('German and Turkish have a text for every label', () => {
+  const keys = Object.keys(UI.en).sort();
+  expect(Object.keys(UI.de).sort()).toEqual(keys);
+  expect(Object.keys(UI.tr).sort()).toEqual(keys);
+});
+
+test('the office and briefing are fully Turkish, with a dotted capital I', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('ciu-detective-language', 'tr'));
+  await openCase(page, 5, /Dava Dosyasını Aç/i, 'DAVA');
+
+  await expect(page.locator('html')).toHaveAttribute('lang', 'tr');
+  await expect(page.getByText('Lichtenberg Lisesi BT Birimi')).toBeVisible();
+  await expect(page.getByText(/\b(case|clues|yrs|victim|closed)\b/i)).toHaveCount(0);
+
+  await page.getByRole('button', { name: /Panoya Dön/ }).click();
+  await expect(page.getByText('KAPANDI', { exact: true })).toHaveCount(4);
+  await expect(page.getByText('ACEMİ SORUŞTURMACI')).toBeVisible();
+  await expect(page.getByText(/\b(case|clues|closed|specialty|badges)\b/i)).toHaveCount(0);
+});
+
+test('every case is translated and can be won in every language', () => {
+  for (const { id } of LEVELS) {
+    const english = getLevelById(id, 'en')!;
+    for (const lang of ['de', 'tr'] as const) {
+      const level = getLevelById(id, lang)!;
+      const answers = level.accusationOptions.map((option) => option.id);
+      expect(answers, `case ${id} ${lang}`).toContain(level.correctAnswer);
+
+      const clues = [...level.clues, ...level.bonusClues];
+      const untranslated = [...english.clues, ...english.bonusClues].filter((clue, i) => clue.detail === clues[i].detail);
+      expect(untranslated.map((clue) => clue.id), `case ${id} ${lang}`).toEqual([]);
     }
   }
 });

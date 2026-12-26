@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useCallback, type ReactNode } from 'react';
+import { createContext, useContext, useState, useCallback, useEffect, type ReactNode } from 'react';
 import type { Lang } from '../types/game';
 import { UI } from '../i18n/ui';
 
@@ -15,6 +15,9 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     try { return (localStorage.getItem('ciu-detective-language') as Lang) ?? 'en'; }
     catch { return 'en'; }
   });
+
+  // CSS uppercase and screen readers follow the page language (Turkish i becomes İ)
+  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
 
   const setLang = useCallback((l: Lang) => {
     localStorage.setItem('ciu-detective-language', l);

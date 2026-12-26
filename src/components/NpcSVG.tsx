@@ -63,7 +63,7 @@ export function WeberPortrait({ size = 80 }: PortraitProps) {
   return (
     <CharacterPortrait
       src="./characters/weber.webp"
-      alt="Chief Inspector Weber"
+      alt="Weber"
       size={size}
       glowColor="rgba(91,141,217,0.35)"
     />
@@ -74,7 +74,7 @@ export function MiaPortrait({ size = 80 }: PortraitProps) {
   return (
     <CharacterPortrait
       src="./characters/mia.webp"
-      alt="Analyst Mia"
+      alt="Mia"
       size={size}
       glowColor="rgba(122,191,106,0.3)"
     />
@@ -85,7 +85,7 @@ export function JonasPortrait({ size = 80 }: PortraitProps) {
   return (
     <CharacterPortrait
       src="./characters/jonas.webp"
-      alt="Officer Jonas"
+      alt="Jonas"
       size={size}
       glowColor="rgba(212,160,112,0.3)"
     />

@@ -186,7 +186,7 @@ export default function IntroSequence({ detective, onComplete }: Props) {
         onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(245,166,35,0.2)'; e.currentTarget.style.boxShadow = '0 0 24px rgba(245,166,35,0.25)'; }}
         onMouseLeave={(e) => { e.currentTarget.style.background = 'rgba(245,166,35,0.1)'; e.currentTarget.style.boxShadow = '0 0 16px rgba(245,166,35,0.12)'; }}
       >
-        SKIP INTRO ›
+        {t('skipIntro')}
       </button>
 
       <DialogueBox

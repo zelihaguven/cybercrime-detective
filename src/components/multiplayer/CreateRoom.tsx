@@ -10,7 +10,7 @@ interface Props {
 }
 
 export default function CreateRoom({ onRoomCreated, onBack, defaultName = '' }: Props) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const [name, setName] = useState(defaultName);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -39,7 +39,7 @@ export default function CreateRoom({ onRoomCreated, onBack, defaultName = '' }: 
       <div className="relative z-10 w-full max-w-sm mx-auto px-6">
         <div className="text-center mb-8">
           <div className="font-detective text-xs tracking-widest mb-3" style={{ color: 'rgba(245,166,35,0.9)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}>
-            CIU BERLIN · CREATE ROOM
+            CIU BERLIN · {t('mpCreateRoom').toLocaleUpperCase(lang)}
           </div>
           <h1 className="font-detective text-3xl" style={{ color: 'var(--accent)', letterSpacing: '0.1em' }}>
             {t('mpCreateRoom')}

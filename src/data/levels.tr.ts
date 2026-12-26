@@ -114,35 +114,47 @@ export const TR: Record<number, LevelTranslation> = {
       { characterId: 'mia', text: 'URL sahtekarlığı ve hesap yayılımı — bunlar artık el kitabında. Tekrar göreceksin. Bir dahaki sefere daha hızlı olacaksın.' },
     ],
     clueTexts: {
-      'discord-message': {
-        label: 'Şüpheli Discord Mesajı',
-        shortDesc: 'Arkadaşından gelen mesaj — ama içerik garip.',
-        detail: 'Mesaj Luca\'nın arkadaşı "GamerX99"dan geliyor: "hey bunu dene minecraft premium ücretsiz aldım → minecraft-premium-claim.xyz" — GamerX99\'un hesabı zaten ele geçirilmiş ve aynı mesajı 23 kişiye daha göndermiş. URL, gerçek Discord veya Minecraft ile hiçbir ilgisi olmayan bir domaine işaret ediyor.',
-        detectiveComment: 'Bu mesaj arkadaşından geldi. Ya da öyle sanıldı. "minecraft-premium-claim.xyz". Resmi bir domain değil. Güvenen biri gönderdi — ya da güvendiğimiz birinin hesabını ele geçiren.',
+      'discord-link': {
+        label: 'Şüpheli Discord Linki',
+        shortDesc: 'Sohbette altı çizili mavi bir link — ücretsiz Minecraft yükseltmesiyle ilgili bir şey.',
+        detail: '"minecraft-premium-claim.xyz/free" — bu adres ne Minecraft\'a ne de Microsoft\'a ait. Link, daha önce ele geçirilmiş bir arkadaş hesabından gönderildi. Açılan sayfa Discord giriş ekranının aynısı gibi görünüyordu. Luca bilgilerini girdiğinde bunlar doğrudan saldırganın sunucusuna gitti. Hesabı saniyeler içinde ele geçirildi.',
+        detectiveComment: 'minecraft-premium-claim.xyz. Minecraft değil. Microsoft değil. Üç saniyelik dikkat bunu yakalardı. Ama gönderene güvendi.',
       },
-      'router-log': {
-        label: 'Yönlendirici Günlüğü',
-        shortDesc: 'Ağ etkinlik günlüğü ekranın yanında.',
-        detail: 'Günlük: 21:47:33 — minecraft-premium-claim.xyz\'e giden bağlantı. 21:47:41 — Discord kimlik doğrulama sunucusuna gelen bağlantı. 21:47:41 — Luca\'nın hesabına Romanya IP\'sinden giriş. Sekiz saniye. Link tıklandı, bilgiler girildi, hesap gitti.',
-        detectiveComment: 'Sekiz saniye. Linki tıkladı. Bilgileri girdi. Hesabı gitti. Yönlendirici bunu milisaniye hassasiyetiyle kaydetti.',
+      'link-preview': {
+        label: 'Kimlik Avı Alan Adı Önizlemesi',
+        shortDesc: 'Link, şüpheli bir alan adı gösteren bir önizleme kartına dönüşüyor.',
+        detail: 'Discord, paylaşılan her link için otomatik olarak bir önizleme getirir. Kartta "minecraft-premium-claim.xyz" yazıyor — 3 gün önce, sahibi gizlenerek kaydedilmiş bir alan adı. Gerçek Minecraft sitesi minecraft.net\'tir. Hesap yükseltmesi sunan başka her alan adı bir kimlik avı sitesidir. Önizleme, Luca\'nın gözden kaçırdığı tek görünür uyarıydı.',
+        detectiveComment: 'Alan adı üç gün önce kaydedilmiş. Sahibi gizli. O önizleme kartı görünür bir uyarıydı — sohbetin tam ortasında. Gözden kaçırdı.',
       },
-      'friend-message': {
+      'router-alert': {
+        label: 'Yönlendirici Uyarı Işığı',
+        shortDesc: 'Raftaki yönlendiricide kırmızı bir ışık yanıp sönüyor. Daha önce yanmıyordu.',
+        detail: 'Yönlendiricinin saldırı algılama ışığı kırmızı. Yönetici günlüğü, 21:47\'de 185.220.101.47 adresine giden bir bağlantı gösteriyor — birçok tehdit veritabanında işaretlenmiş, bilinen bir Tor çıkış düğümü ve kimlik avı aktarma sunucusu. Bağlantı, tam linke tıklandığı anda Luca\'nın bilgisayarından kuruldu. Saldırganın sunucusu giriş bilgilerini şifreli bir tünel üzerinden aldı.',
+        detectiveComment: 'İşte burada. 185.220.101.47 — bilinen bir Tor aktarıcısı. Bilgiler, tıkladığı anda buradan geçti. Karşı tarafta biri bekliyordu.',
+      },
+      'luca-reply': {
+        label: 'Luca\'nın "claimed!" Mesajı',
+        shortDesc: 'Luca "claimed!" yazdı — işe yaradığını sandı.',
+        detail: 'Luca\'nın sohbetteki kendi mesajı: "claimed! 🎉" — yani "aldım!". Kimlik avı sayfasını gerçek bir yükseltme portalı sandı. Mesaj 21:47\'de gönderildi — tam yönlendirici günlüğünün giden bağlantıyı kaydettiği anda. Saldırganın sistemi, sayfa yüklendikten sonra 8 saniye içinde geçerli bilgileri aldığını doğruluyor. Luca\'nın, hesabının çoktan gittiğinden haberi yoktu.',
+        detectiveComment: '"Claimed." Bir şey kazandığını sandı. Bunu yazdığında hesabı çoktan gitmişti. Sekiz saniye — hepsi bu kadar sürdü.',
+      },
+      'friend-warning': {
         label: 'Arkadaşın Panik Mesajı',
-        shortDesc: 'GamerX99 hesabının çalındığını söylüyor.',
-        detail: '"Hesabım hacklendi, o linki ben göndermedim, kimse tıklamasın!!" — GamerX99\'dan, linkten dört dakika sonra. Arkadaşı da bir kurban. Saldırgan GamerX99\'un hesabını alır almaz Luca\'ya link gönderdi.',
-        detectiveComment: 'Arkadaşı da kurban. Hesabı Luca tıklamadan dört dakika önce ele geçirildi. Saldırı güven ilişkilerini sömürüyor — tanıdığın birinden gelirse sorgulama olasılığın azalıyor.',
+        shortDesc: 'Sohbette bir arkadaş: "dur, bunu bana sen mi attın?? o link bana da geldi"',
+        detail: 'Luca yükseltmesini "aldıktan" birkaç dakika sonra arkadaşı panik içinde yazdı: aynı link, Luca klavyeye dokunmadan, onun hesabından üç sunucuya daha gönderilmişti. Saldırgan kontrolü çoktan ele geçirmişti ve kimlik avı linkini Luca\'nın hesabıyla tüm kişi listesine yayıyordu. Bu klasik bir düzendir: önce hesabı ele geçir, sonra yay.',
+        detectiveComment: 'Hesap linki hemen yaymaya başladı. Biri kontrolü aldı ve linki tüm kişi listesine gönderdi — Luca orada, hiçbir şeyden habersiz otururken.',
       },
-      'browser-tab': {
-        label: 'Tarayıcı Sekmesi Geçmişi',
-        shortDesc: 'Ziyaret edilen URL geçmişi.',
-        detail: 'Tarayıcı geçmişi: 21:47 — "minecraft-premium-claim.xyz/login" — bu sayfadaki form gerçek Discord giriş sayfasının birebir kopyası. Luca kullanıcı adını ve şifresini kopyaya girdi. Gerçek Discord değil.',
-        detectiveComment: 'minecraft-premium-claim.xyz/login. Discord.com değil. Ama birebir aynı görünüyor. Luca giriş yaptığını düşündü. Aslında bilgilerini bir saldırgana verdi.',
+      'minecraft-chat': {
+        label: 'Minecraft Oyun İçi Sohbeti',
+        shortDesc: 'Minecraft sohbeti Luca\'nın aktif olduğunu, sonra oyunun ortasında sustuğunu gösteriyor.',
+        detail: 'Oyun içi sohbette önce normal bir akış var, sonra hiçbir şey yok. Luca 21:47\'de sunucusunda yanıt vermeyi bıraktı — Discord linkinin geldiği dakika. Discord\'a bakmak için pencere değiştirdi ve geri dönmedi. Karakteri açık alanda sahipsiz kaldı. Sunucudaki arkadaşları bunu hemen fark etti.',
+        detectiveComment: 'Minecraft karakteri birden... durdu. Oyunun ortasında. Discord\'a bakmak için pencere değiştirdi ve bir daha dönmedi. Oyundaki arkadaşları bunu ondan önce fark etti.',
       },
-      'energy-drinks': {
-        label: 'Enerji İçecekleri',
-        shortDesc: 'İki kutu. Saatlerce masada oturmak.',
-        detail: 'İki kutu. Masada saatler. Saldırganlar zamanlamayı ayarladı — akşam saatleri, akış halindeki yorgun kullanıcılar. Tıklama oranları bu saatlerde ölçülebilir şekilde daha yüksek.',
-        detectiveComment: 'İki kutu. Masada saatler. Saldırganlar bunu biliyor — akşamları yorgun kullanıcılar daha kolay tıklıyor.',
+      'energy-drink': {
+        label: 'Ezilmiş Enerji İçeceği Kutusu',
+        shortDesc: 'İkinci boş kutu. Öğleden sonradan beri bu masada.',
+        detail: 'İki enerji içeceği kutusu — biri yeni, biri ezilmiş. Luca saldırıdan önce saatlerdir oyun oynuyordu. Uzun oyun seansları dikkati ve eleştirel düşünmeyi zayıflatır. Zamanlama tesadüf değildi: kullanıcıların yorgun ve oyuna dalmış olduğu akşam saatlerinde gönderilen kimlik avı linkleri ölçülebilir şekilde daha çok tıklanır.',
+        detectiveComment: 'İki kutu. Masada saatler. Saldırganlar zamanı seçti — akşam saatleri, oyuna dalmış yorgun kullanıcılar. O saatlerde tıklama oranı ölçülebilir şekilde daha yüksek. Bunu biliyorlardı.',
       },
     },
     accusationOptions: [
@@ -325,6 +337,7 @@ export const TR: Record<number, LevelTranslation> = {
     subtitle: '82 öğrenci. 15 euroluk sipariş. On bir dakikada yok olan bir biyoloji sınavı.',
     caseType: 'DDoS (Booter Hizmeti)',
     victim: {
+      name: 'Lichtenberg Lisesi BT Birimi',
       description: '840 öğrencili Berlin ortaokulu. 82 öğrencinin Abitur biyoloji sınavı kesintiye uğradı.',
       background: 'Berlin\'deki bir devlet ortaokulu çevrimiçi Schulportal Hessen platformu aracılığıyla zorunlu Abitur biyoloji sınavı yapıyor. BT departmanı bir yarı zamanlı yönetici ve bir BT sorumlusu öğretmenden oluşuyor. Okul ağ altyapısı 2019\'dan bu yana güncellenmedi. 82 öğrenci sınav ortasındaydı.',
     },
@@ -403,6 +416,7 @@ export const TR: Record<number, LevelTranslation> = {
     subtitle: 'Sahte bir e-posta. Bir tire. 2,3 gigabayt ödeme kaynak kodu — gitti.',
     caseType: 'Hedefli Kimlik Avı (CEO Taklidi)',
     victim: {
+      name: 'TechCorp AG BT Birimi',
       description: '280 kişilik Berlin yazılım şirketi. Ödeme modülü kaynak kodu kurumsal casusluk operasyonunda çalındı.',
       background: 'TechCorp AG, Avrupa bankaları için ödeme altyapısı geliştiren 280 kişilik Berlin yazılım şirketi. Kaynak kodları yıllarca süren tescilli geliştirmeyi temsil ediyor. Ödeme modülünün kendisi 4 yıl ve 8 milyon euro harcandı. Başarılı bir ihlal milyonlarca banka müşterisini etkileyebilir.',
     },
@@ -481,6 +495,7 @@ export const TR: Record<number, LevelTranslation> = {
     subtitle: 'Geç saatte bir giriş. Özel bir mesaj. 47 öğrencinin asla görmemesi gereken bir matematik sınavı.',
     caseType: 'Yetkisiz Veri Erişimi',
     victim: {
+      name: '10B Sınıfı — Hegel Lisesi',
       description: '47 öğrenci matematik sınavı sorularını test gecesi WhatsApp\'tan aldı.',
       background: 'Müdür Weber olayı Pazartesi sabahı bildirdi. Sınav iptal edilip yeniden planlandı. Dürüst öğrenciler dezavantajlı duruma düştü. Okul kurulu resmi soruşturma başlattı.',
     },
@@ -753,6 +768,7 @@ export const TR: Record<number, LevelTranslation> = {
     subtitle: 'İki dakikalık telefon görüşmesi. Tanıdık bir ses. Hiç gönderilmemiş 900 euro.',
     caseType: 'Yapay Zeka Ses Dolandırıcılığı',
     victim: {
+      name: 'Mia Wagner',
       description: 'Mia, babasının sesini duyan ve 900 euro gönderen bir çocuğun sesini duydu — ama babası hiç aramadı.',
       background: 'Mia Wagner sekizinci sınıf öğrencisi. Annesi ofise giderken sesi kaydetmiş ama görüntülü görüşme yapmamıştı. Çocuk babasının hasta olduğunu duyunca panikleyip transferi yaptı.',
     },
@@ -867,6 +883,7 @@ export const TR: Record<number, LevelTranslation> = {
         detectiveComment: 'Aynı okul bölgesi. Aktif sosyal medya profilli ebeveynler. Birisi sistematik olarak kurbanları araştırıyor — profil oluşturma ve seçim bu saldırının ilk aşaması.',
       },
     },
+    correctAnswer: 'leon-bauer',
     accusationOptions: [
       { id: 'leon-bauer', label: 'Leon Bauer — Ses Klonlama Saldırısını Yürüttü', description: 'On yedi yaşında. VoIP hesabı aramadan üç gün önce açıldı. Alibisi çöktü. Aynı VoIP ve klonlama deseni Berlin\'de dört vakada kullanıldı. Sosyal medyadan ses verisi araştırma kapasitesine sahip.', tooltip: 'On yedi yaşında. VoIP hesabı saldırıdan üç gün önce açıldı ve alibisi doğrulanamadı.' },
       { id: 'frank-zimmermann', label: 'Frank Zimmermann — Müzik Öğretmeni', description: 'Okul personeli değil. Öğrenci kayıtlarına veya programlara erişimi yok. Teknik kapasite kanıtlanmamış. Motivasyon görünmüyor.', tooltip: 'Okul personeli olmayan müzik öğretmeni. Öğrenci kayıtlarına erişimi yok ve teknik kapasitesi kanıtlanmamış.' },
@@ -889,6 +906,7 @@ export const TR: Record<number, LevelTranslation> = {
     subtitle: 'Spor salonu dışında bir QR kod. Bir okul ağına giriş. 847 ele geçirilmiş hesap.',
     caseType: 'QR Kod Kimlik Avı',
     victim: {
+      name: '847 Öğrenci — Beş Okul',
       description: 'Finn QR kodu taradı ve giriş yaptı. Bunu yapan 847 öğrenciden biriydi.',
       background: 'Pazar sabahı okul IT sistemi anormal giriş trafiği tespit etti. İzler hepsi aynı zararsız görünen postere dayanan bir kimlik avı sayfasına çıkıyordu. Finn kurbanlardan biriydi — ama posterin kim koyduğunu bilen tek biriydi.',
     },
@@ -1003,6 +1021,7 @@ export const TR: Record<number, LevelTranslation> = {
         detectiveComment: 'Teknik kapasite yok. Fiziksel erişim yok. Bütçe yok. Bu öğrenci grubu bu operasyonu yürütemezdi. Saldırgan sunucu odası erişimi ve web güvenlik becerileri gerektiriyordu.',
       },
     },
+    correctAnswer: 'markus-dreier',
     accusationOptions: [
       { id: 'markus-dreier', label: 'Markus Dreier — IT Yüklenicisi, Kimlik Avı Operasyonunu Yürüttü', description: 'Beş okuldaki sunucu odalarına fiziksel erişimi vardı. Cuma gecesi 23:47\'de sunucu odasında kayıtlı. Aynı IP dört okuldaki kimlik avı altyapısına bağlandı. Güvenlik kamerası fiziksel boyutla eşleşiyor. 847 hesap 28 dakikada ele geçirildi — otomatik arka uç gerektiriyor.', tooltip: 'BT yüklenicisi. Beş okuldaki sunucu odalarına fiziksel erişimi vardı ve aynı IP dört okuldaki kimlik avı altyapısına bağlandı.' },
       { id: 'finn-hoffmann', label: 'Finn Hoffmann — Posterleri Yerleştirdi ve Bildirdi', description: 'Finn posterleri 07:23\'te gördü ve Cumartesi 07:19\'da giriş yaptı. Giriş zaman çizelgesi birkaç dakika önce geldiğini gösteriyor — posterleri çok kısa süre önce koymuş olamazdı. Güvenlik kamerası posteri yapıştıran kişiyi 12-15 cm daha uzun gösteriyor. Finn ayrıca kendi kimlik bilgilerini girerek kurban oldu.', tooltip: 'Okuldaki bir öğrenci. Posterlerden birkaç dakika önce okula geldi ve kendi kimlik bilgilerini girerek kurbanlardan biri oldu.' },

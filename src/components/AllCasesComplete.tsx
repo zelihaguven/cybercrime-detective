@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import type { Detective } from '../types/game';
 import { LEVELS, getLevelById } from '../data/levels';
 import { useLanguage } from '../contexts/LanguageContext';
-import { getRankColor, getRankProgress } from '../utils/detective';
+import { RANK_KEYS, getRankColor, getRankProgress } from '../utils/detective';
 import { OUTFIT_ACCENT_COLORS } from './CharacterSVG';
 import CharacterSVG from './CharacterSVG';
 
@@ -93,12 +93,12 @@ export default function AllCasesComplete({ detective, onComplete }: Props) {
                   Det. {detective.name}
                 </div>
                 <div className="font-detective mt-0.5" style={{ color: rankColor, letterSpacing: '0.08em', fontSize: 'var(--fs-label)' }}>
-                  {detective.rank.toUpperCase()}
+                  {t(RANK_KEYS[detective.rank]).toLocaleUpperCase(lang)}
                 </div>
               </div>
             </div>
             <div className="text-right">
-              <div className="font-detective" style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em', marginBottom: 3 }}>TOTAL XP</div>
+              <div className="font-detective" style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em', marginBottom: 3 }}>{t('totalXP')}</div>
               <div className="font-detective text-3xl" style={{ color: avatarColor, letterSpacing: '0.04em' }}>{detective.xp}</div>
             </div>
           </div>

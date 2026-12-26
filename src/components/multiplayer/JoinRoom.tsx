@@ -20,7 +20,7 @@ const ERROR_KEYS: Record<string, UIKey> = {
 };
 
 export default function JoinRoom({ onRoomJoined, onBack, defaultName = '' }: Props) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const [name, setName] = useState(defaultName);
   const [code, setCode] = useState('');
   const [loading, setLoading] = useState(false);
@@ -55,7 +55,7 @@ export default function JoinRoom({ onRoomJoined, onBack, defaultName = '' }: Pro
       <div className="relative z-10 w-full max-w-sm mx-auto px-6">
         <div className="text-center mb-8">
           <div className="font-detective text-xs tracking-widest mb-3" style={{ color: 'rgba(245,166,35,0.9)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}>
-            CIU BERLIN · JOIN ROOM
+            CIU BERLIN · {t('mpJoinRoom').toLocaleUpperCase(lang)}
           </div>
           <h1 className="font-detective text-3xl" style={{ color: 'var(--accent)', letterSpacing: '0.1em' }}>
             {t('mpJoinRoom')}

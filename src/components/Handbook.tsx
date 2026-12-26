@@ -252,7 +252,7 @@ export default function Handbook({ terms, onClose }: Props) {
                   className="font-detective text-xs tracking-widest uppercase mb-2"
                   style={{ color: '#8B6914', opacity: 0.6 }}
                 >
-                  Cybersecurity Term
+                  {t('handbookTermLabel')}
                 </div>
                 <h2
                   className="font-detective mb-3"

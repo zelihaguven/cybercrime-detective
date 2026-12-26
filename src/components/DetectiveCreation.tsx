@@ -4,6 +4,7 @@ import { SPECIALTIES } from '../data/characters';
 import { OUTFIT_ACCENT_COLORS } from './CharacterSVG';
 import { useIsMobile } from '../utils/responsive';
 import { useLanguage } from '../contexts/LanguageContext';
+import type { UIKey } from '../i18n/ui';
 
 const SPECIALTY_KEYS = ['specialty0', 'specialty1', 'specialty2', 'specialty3'] as const;
 
@@ -40,13 +41,12 @@ function HexBadge({ color }: { color: string }) {
 }
 
 const BADGE_COMPONENTS = [ShieldBadge, StarBadge, HexBadge];
-const BADGE_NAMES = ['Shield', 'Star', 'Hex'];
 
 const PHOTO_OPTIONS: { id: DetectivePhoto; label: string; colorIndex: number }[] = [
-  { id: 'man1',   label: 'AGENT 01', colorIndex: 0 },
-  { id: 'man2',   label: 'AGENT 02', colorIndex: 1 },
-  { id: 'woman1', label: 'AGENT 03', colorIndex: 3 },
-  { id: 'woman2', label: 'AGENT 04', colorIndex: 4 },
+  { id: 'man1',   label: '01', colorIndex: 0 },
+  { id: 'man2',   label: '02', colorIndex: 1 },
+  { id: 'woman1', label: '03', colorIndex: 3 },
+  { id: 'woman2', label: '04', colorIndex: 4 },
 ];
 
 interface Props {
@@ -57,7 +57,7 @@ interface Props {
 
 export default function DetectiveCreation({ onComplete, onBack, fastMode = false }: Props) {
   const isMobile = useIsMobile();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const [name, setName] = useState('');
   const [badge, setBadge] = useState(0);
   const [specialty, setSpecialty] = useState(0);
@@ -98,7 +98,7 @@ export default function DetectiveCreation({ onComplete, onBack, fastMode = false
         >
           <div className="text-center">
             <div className="font-detective text-xs tracking-[0.12em] mb-2" style={{ color: 'rgba(245,166,35,0.9)', fontSize: 'var(--fs-label)' }}>
-              CYBERCRIME INVESTIGATION UNIT
+              {t('ciuBerlin')}
             </div>
             <h1 className="font-detective text-2xl" style={{ color: 'var(--text-primary)', letterSpacing: '0.06em' }}>
               {t('createDetective')}
@@ -111,7 +111,7 @@ export default function DetectiveCreation({ onComplete, onBack, fastMode = false
               style={{ background: `radial-gradient(ellipse at 50% 45%, ${accent}28 0%, transparent 68%)` }} />
             <img
               src={`./characters/${photo}.webp`}
-              alt="Selected detective"
+              alt={t('detectiveTitle')}
               style={{ width: 120, height: 150, objectFit: 'contain', objectPosition: 'bottom' }}
             />
           </div>
@@ -134,11 +134,11 @@ export default function DetectiveCreation({ onComplete, onBack, fastMode = false
                 >
                   <img
                     src={`./characters/${opt.id}.webp`}
-                    alt={opt.label}
+                    alt={`${t('agentLabel')} ${opt.label}`}
                     style={{ width: 40, height: 50, objectFit: 'contain', objectPosition: 'bottom' }}
                   />
                   <span className="font-detective" style={{ color: sel ? optAccent : 'rgba(255,255,255,0.65)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}>
-                    {opt.label}
+                    {t('agentLabel')} {opt.label}
                   </span>
                 </button>
               );
@@ -236,7 +236,7 @@ export default function DetectiveCreation({ onComplete, onBack, fastMode = false
               />
               <img
                 src={`./characters/${photo}.webp`}
-                alt="Selected detective"
+                alt={t('detectiveTitle')}
                 style={{
                   height: '100%',
                   width: 'auto',
@@ -249,8 +249,8 @@ export default function DetectiveCreation({ onComplete, onBack, fastMode = false
             </div>
 
             {/* Section label */}
-            <div className="font-detective text-xs mb-4" style={{ color: 'rgba(245,166,35,0.9)', letterSpacing: '0.35em' }}>
-              SELECT AGENT
+            <div className="font-detective text-xs mb-4 tracking-widest uppercase" style={{ color: 'rgba(245,166,35,0.9)' }}>
+              {t('selectAgent')}
             </div>
 
             {/* 4-photo grid */}
@@ -271,7 +271,7 @@ export default function DetectiveCreation({ onComplete, onBack, fastMode = false
                   >
                     <img
                       src={`./characters/${opt.id}.webp`}
-                      alt={opt.label}
+                      alt={`${t('agentLabel')} ${opt.label}`}
                       style={{
                         width: 64,
                         height: 80,
@@ -285,7 +285,7 @@ export default function DetectiveCreation({ onComplete, onBack, fastMode = false
                       className="font-detective"
                       style={{ color: sel ? optAccent : 'rgba(255,255,255,0.65)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}
                     >
-                      {opt.label}
+                      {t('agentLabel')} {opt.label}
                     </span>
                   </button>
                 );
@@ -350,13 +350,13 @@ export default function DetectiveCreation({ onComplete, onBack, fastMode = false
                           className="font-detective"
                           style={{ color: sel ? accent : 'rgba(255,255,255,0.65)', fontSize: 'var(--fs-label)', letterSpacing: isMobile ? 0 : '0.08em', marginBottom: 2 }}
                         >
-                          {t(SPECIALTY_KEYS[i]).toUpperCase()}
+                          {t(SPECIALTY_KEYS[i]).toLocaleUpperCase(lang)}
                         </div>
                         <div
                           className="font-serif italic"
                           style={{ color: sel ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.65)', fontSize: 'var(--fs-label)' }}
                         >
-                          {spec.desc}
+                          {t(`specialtyDesc${i}` as UIKey)}
                         </div>
                       </div>
                     </button>
@@ -371,8 +371,7 @@ export default function DetectiveCreation({ onComplete, onBack, fastMode = false
                 {t('badge')}
               </label>
               <div className="flex gap-2.5">
-                {BADGE_NAMES.map((badgeName, i) => {
-                  const BadgeC = BADGE_COMPONENTS[i];
+                {BADGE_COMPONENTS.map((BadgeC, i) => {
                   const sel = badge === i;
                   return (
                     <button
@@ -391,7 +390,7 @@ export default function DetectiveCreation({ onComplete, onBack, fastMode = false
                         className="font-detective"
                         style={{ color: sel ? accent : 'rgba(255,255,255,0.65)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}
                       >
-                        {badgeName.toUpperCase()}
+                        {t(`badgeShape${i}` as UIKey)}
                       </span>
                     </button>
                   );
@@ -415,7 +414,7 @@ export default function DetectiveCreation({ onComplete, onBack, fastMode = false
                 <div style={{ flexShrink: 0, width: 46, height: 58, overflow: 'hidden' }}>
                   <img
                     src={`./characters/${photo}.webp`}
-                    alt="Agent"
+                    alt=""
                     style={{ width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'bottom' }}
                   />
                 </div>
@@ -427,7 +426,7 @@ export default function DetectiveCreation({ onComplete, onBack, fastMode = false
                     {name.trim() || '— — —'}
                   </div>
                   <div className="font-detective mb-1.5" style={{ color: accent, opacity: 0.85, fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}>
-                    {SPECIALTIES[specialty].icon} {t(SPECIALTY_KEYS[specialty]).toUpperCase()}
+                    {SPECIALTIES[specialty].icon} {t(SPECIALTY_KEYS[specialty]).toLocaleUpperCase(lang)}
                   </div>
                   <div className="font-detective" style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}>
                     {t('rankJuniorCard')}

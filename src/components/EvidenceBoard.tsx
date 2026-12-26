@@ -2,12 +2,20 @@ import { useState, useEffect } from 'react';
 import type { Clue } from '../types/game';
 import { useIsMobile } from '../utils/responsive';
 import { useLanguage } from '../contexts/LanguageContext';
+import type { UIKey } from '../i18n/ui';
 
 interface Props {
   clues: Clue[];
   discoveredIds: string[];
   onClose: () => void;
 }
+
+const CLUE_TYPE_KEYS: Record<Clue['type'], UIKey> = {
+  photo: 'boardPhotograph',
+  note: 'boardFieldNote',
+  screenshot: 'boardScreenshot',
+  witness: 'boardStatement',
+};
 
 // Pin positions in % of the board, enough for the seven clues of the largest case
 const PINS = [
@@ -32,7 +40,7 @@ const CONNECTIONS = [
 
 export default function EvidenceBoard({ clues, discoveredIds, onClose }: Props) {
   const isMobile = useIsMobile();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const [open, setOpen] = useState(false);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
@@ -86,7 +94,7 @@ export default function EvidenceBoard({ clues, discoveredIds, onClose }: Props) 
                 <div className="flex items-center gap-2 mb-1.5">
                   <span className="text-base">{clue.icon}</span>
                   <div className="font-detective" style={{ color: typeColor, opacity: 0.85, fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}>
-                    {clue.type.toUpperCase()}
+                    {t(CLUE_TYPE_KEYS[clue.type]).toLocaleUpperCase(lang)}
                   </div>
                 </div>
                 <div className="font-detective mb-1" style={{ color: 'var(--text-primary)', fontSize: 'var(--fs-label)' }}>{clue.label}</div>
@@ -234,6 +242,7 @@ function EvidenceCard({
   animDelay: number;
   onHover: (id: string | null) => void;
 }) {
+  const { t, lang } = useLanguage();
   const typeColor = {
     photo: '#7ABF6A',
     note: '#F5A623',
@@ -281,7 +290,7 @@ function EvidenceCard({
           }}
         >
           <div className="font-detective mb-1.5" style={{ color: '#5C4A33', letterSpacing: '0.06em', fontSize: '0.8125rem' }}>
-            {clue.icon} {clue.type.toUpperCase()}
+            {clue.icon} {t(CLUE_TYPE_KEYS[clue.type]).toLocaleUpperCase(lang)}
           </div>
           <div className="font-detective leading-tight mb-2" style={{ color: '#1D1710', fontSize: '1rem' }}>
             {clue.label}

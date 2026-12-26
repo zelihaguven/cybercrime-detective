@@ -35,7 +35,7 @@ const SVG_H = 900;
 export default function Scene({ level, discoveredClues, detective, showTutorial, onTutorialDone, onClueDiscovered, onOpenBoard, onOpenHandbook, onAccuse, onExit }: Props) {
   const isMobile = useIsMobile();
   const isLandscape = useIsLandscape();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const [activeClue, setActiveClue] = useState<Clue | null>(null);
   const [zoomed, setZoomed] = useState(false);
   const [showHint, setShowHint] = useState(() => {
@@ -222,7 +222,7 @@ export default function Scene({ level, discoveredClues, detective, showTutorial,
             <span className="text-lg flex-shrink-0">{avatarEmoji}</span>
             <div>
               <div className="font-detective" style={{ color: avatarColor, fontSize: 'var(--fs-label)', letterSpacing: '0.1em', marginBottom: 4 }}>
-                {detective ? `DET. ${detective.name.toUpperCase()} · ${t('sceneInitialObs')}` : `DETECTIVE · ${t('sceneInitialObs')}`}
+                {detective ? `DET. ${detective.name.toLocaleUpperCase(lang)} · ${t('sceneInitialObs')}` : `${t('detectiveTitle').toLocaleUpperCase(lang)} · ${t('sceneInitialObs')}`}
               </div>
               <p className="font-serif italic" style={{ color: 'var(--text-primary)', lineHeight: 1.55, fontSize: 'var(--fs-body)' }}>
                 "{level.detectiveMemo}"
@@ -435,11 +435,11 @@ function HUD({
               </div>
             )}
             <div className="font-detective uppercase" style={{ color: 'var(--accent)', letterSpacing: '0.08em', fontSize: isMobile ? 'var(--fs-label)' : 'var(--fs-body)' }}>
-              Case {String(level.id).padStart(2, '0')} — {level.title}
+              {t('caseLabel')} {String(level.id).padStart(2, '0')} — {level.title}
             </div>
             {!isMobile && (
               <div className="font-serif italic mt-0.5" style={{ color: 'var(--text-secondary)', fontSize: 'var(--fs-body)' }}>
-                Victim: {level.victim.name}{level.victim.age > 0 && `, ${level.victim.age}`}
+                {t('victimName')}: {level.victim.name}{level.victim.age > 0 && `, ${level.victim.age}`}
               </div>
             )}
           </div>
@@ -552,7 +552,7 @@ function HudButton({ onClick, label, icon, highlight = false, danger = false, is
 
 // One responsive card: a bottom sheet on phones, a centred dialog from `sm` up
 function ClueCard({ clue, onClose, isNew, detective }: { clue: Clue; onClose: () => void; isNew: boolean; detective?: Detective | null }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => { closeRef.current?.focus({ preventScroll: true }); }, []);
 
@@ -606,7 +606,7 @@ function ClueCard({ clue, onClose, isNew, detective }: { clue: Clue; onClose: ()
               {detective && <span className="text-base flex-shrink-0" aria-hidden="true">{getDetectiveAvatarEmoji(detective.avatar)}</span>}
               <div>
                 <div className="font-detective mb-1" style={{ color: avatarColor, fontSize: 'var(--fs-label)', letterSpacing: '0.1em' }}>
-                  {detective ? `DET. ${detective.name.toUpperCase()}` : 'DETECTIVE'} · {t('sceneObservation')}
+                  {detective ? `DET. ${detective.name.toLocaleUpperCase(lang)}` : t('detectiveTitle').toLocaleUpperCase(lang)} · {t('sceneObservation')}
                 </div>
                 <p className="font-serif italic" style={{ color: 'var(--text-primary)', lineHeight: 1.55, fontSize: 'var(--fs-body)' }}>
                   "<TermText text={clue.detectiveComment} />"

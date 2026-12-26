@@ -212,7 +212,7 @@ export default function MultiplayerGame({ room, roomCode, playerId, onResult, on
         <div className="relative z-10 flex-shrink-0 flex items-center justify-between px-4 py-3" style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
           <div className="min-w-0 flex-1">
             <div className="font-detective" style={{ color: 'rgba(245,166,35,0.9)', letterSpacing: '0.08em', fontSize: 'var(--fs-label)' }}>
-              {level.caseType.toUpperCase()} · {roomCode}
+              {level.caseType.toLocaleUpperCase(lang)} · {roomCode}
             </div>
             <div className="font-detective text-sm truncate" style={{ color: 'var(--text-primary)', letterSpacing: '0.04em' }}>
               {level.title}
@@ -304,7 +304,7 @@ export default function MultiplayerGame({ room, roomCode, playerId, onResult, on
         <div className="flex-shrink-0 flex items-center justify-between px-5 py-3" style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
           <div>
             <div className="font-detective text-xs" style={{ color: 'rgba(245,166,35,0.9)', letterSpacing: '0.08em', fontSize: 'var(--fs-label)' }}>
-              {level.caseType.toUpperCase()} · ROOM {roomCode}
+              {level.caseType.toLocaleUpperCase(lang)} · {t('mpRoomShort')} {roomCode}
             </div>
             <div className="font-detective text-base" style={{ color: 'var(--text-primary)', letterSpacing: '0.06em' }}>
               {level.title}

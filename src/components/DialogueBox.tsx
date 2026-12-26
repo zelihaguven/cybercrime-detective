@@ -16,7 +16,7 @@ interface Props {
 
 export default function DialogueBox({ lines, detectiveName, detectiveEmoji, detectiveAppearance, onComplete, onLineChange }: Props) {
   const isMobile = useIsMobile();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const [lineIndex, setLineIndex] = useState(0);
   const [charIndex, setCharIndex] = useState(0);
   const [isTyping, setIsTyping] = useState(true);
@@ -26,7 +26,7 @@ export default function DialogueBox({ lines, detectiveName, detectiveEmoji, dete
   const prevSpeakerRef = useRef<string | null>(null);
 
   const currentLine = lines[lineIndex];
-  const fullText = currentLine.text.replace(/{detective}/g, detectiveName ?? 'Detective');
+  const fullText = currentLine.text.replace(/{detective}/g, detectiveName ?? t('detectiveTitle'));
 
   useEffect(() => { setTimeout(() => setMounted(true), 80); }, []);
 
@@ -85,8 +85,8 @@ export default function DialogueBox({ lines, detectiveName, detectiveEmoji, dete
   const charDef = CHARACTERS[charId] ?? CHARACTERS.narrator;
   const isNarrator = charId === 'narrator';
   const isDetective = charId === 'detective';
-  const displayName = isDetective ? (detectiveName ? `Det. ${detectiveName}` : 'You') : charDef.name;
-  const displayTitle = isDetective ? 'Detective' : charDef.title;
+  const displayName = isDetective && detectiveName ? `Det. ${detectiveName}` : charDef.nameKey ? t(charDef.nameKey) : '';
+  const displayTitle = charDef.titleKey ? t(charDef.titleKey) : '';
   const accent = charDef.accentColor;
 
   const displayed = fullText.slice(0, charIndex);
@@ -116,7 +116,7 @@ export default function DialogueBox({ lines, detectiveName, detectiveEmoji, dete
           <div
             style={{
               position: 'absolute',
-              top: -28,
+              bottom: 'calc(100% + 4px)',
               left: 0,
               display: 'flex',
               alignItems: 'center',
@@ -145,7 +145,7 @@ export default function DialogueBox({ lines, detectiveName, detectiveEmoji, dete
               className="font-detective"
               style={{ color: accent, opacity: 0.85, fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}
             >
-              {displayTitle.toUpperCase()}
+              {displayTitle.toLocaleUpperCase(lang)}
             </span>
           </div>
         )}

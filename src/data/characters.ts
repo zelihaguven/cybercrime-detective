@@ -1,7 +1,9 @@
+import type { UIKey } from '../i18n/ui';
+
 export interface GameCharacter {
   id: string;
-  name: string;
-  title: string;
+  nameKey?: UIKey;
+  titleKey?: UIKey;
   emoji: string;
   bgColor: string;
   accentColor: string;
@@ -10,40 +12,38 @@ export interface GameCharacter {
 export const CHARACTERS: Record<string, GameCharacter> = {
   narrator: {
     id: 'narrator',
-    name: '',
-    title: '',
     emoji: '📖',
     bgColor: 'rgba(6,5,8,0.97)',
     accentColor: '#777777',
   },
   detective: {
     id: 'detective',
-    name: 'You',
-    title: 'Detective',
+    nameKey: 'you',
+    titleKey: 'detectiveTitle',
     emoji: '🕵️',
     bgColor: 'rgba(20,14,8,0.97)',
     accentColor: '#F5A623',
   },
   weber: {
     id: 'weber',
-    name: 'Chief Inspector Weber',
-    title: 'Head of Cybercrime Division',
+    nameKey: 'weberName',
+    titleKey: 'weberTitle',
     emoji: '⭐',
     bgColor: 'rgba(10,18,38,0.97)',
     accentColor: '#5B8DD9',
   },
   mia: {
     id: 'mia',
-    name: 'Analyst Mia',
-    title: 'Digital Forensics Specialist',
+    nameKey: 'miaName',
+    titleKey: 'miaTitle',
     emoji: '🔬',
     bgColor: 'rgba(6,22,10,0.97)',
     accentColor: '#7ABF6A',
   },
   jonas: {
     id: 'jonas',
-    name: 'Officer Jonas',
-    title: 'Field Evidence Officer',
+    nameKey: 'jonasName',
+    titleKey: 'jonasTitle',
     emoji: '📸',
     bgColor: 'rgba(30,18,6,0.97)',
     accentColor: '#D4A070',
@@ -71,10 +71,10 @@ export const AVATAR_TAGLINES = [
 ];
 
 export const SPECIALTIES = [
-  { icon: '💾', label: 'Digital Forensics', desc: 'Recover what others delete' },
-  { icon: '🧠', label: 'Social Engineering', desc: 'Read the human factor' },
-  { icon: '🔐', label: 'Cybersecurity', desc: 'Hunt threats, harden systems' },
-  { icon: '🔍', label: 'Field Investigation', desc: 'Eyes on the ground' },
+  { icon: '💾' },
+  { icon: '🧠' },
+  { icon: '🔐' },
+  { icon: '🔍' },
 ];
 
 export const AVATAR_COLORS = [
