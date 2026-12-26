@@ -48,12 +48,12 @@ export default function IncidentScreen({ incident, levelId, victimName, onComple
       <div className="absolute top-6 left-0 right-0 flex flex-col items-center gap-2">
         <div className="flex items-center gap-4">
           <div style={{ height: 1, width: isMobile ? 30 : 60, background: 'rgba(200,60,50,0.4)' }} />
-          <span className="font-detective" style={{ color: 'rgba(200,60,50,0.7)', fontSize: '0.55rem', letterSpacing: '0.35em' }}>
+          <span className="font-detective" style={{ color: 'rgba(200,60,50,0.7)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}>
             CASE {String(levelId).padStart(2, '0')} · INCIDENT LOG
           </span>
           <div style={{ height: 1, width: isMobile ? 30 : 60, background: 'rgba(200,60,50,0.4)' }} />
         </div>
-        <p className="font-serif italic" style={{ color: 'rgba(255,255,255,0.28)', fontSize: isMobile ? '0.68rem' : '0.72rem' }}>
+        <p className="font-serif italic" style={{ color: 'rgba(255,255,255,0.72)', fontSize: isMobile ? 'var(--fs-label)' : 'var(--fs-label)' }}>
           {victimName ? `This is what ${victimName} received.` : 'This is what the victim received.'}
         </p>
       </div>
@@ -69,10 +69,10 @@ export default function IncidentScreen({ incident, levelId, victimName, onComple
 
       {/* Footer */}
       <div className="absolute bottom-8 flex flex-col items-center gap-2">
-        <span className="font-detective" style={{ color: 'rgba(255,255,255,0.4)', fontSize: '0.58rem', letterSpacing: '0.28em' }}>
+        <span className="font-detective" style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}>
           CLICK ANYWHERE TO BEGIN INVESTIGATION
         </span>
-        <span className="font-detective" style={{ color: 'rgba(200,60,50,0.4)', fontSize: '0.48rem', letterSpacing: '0.2em' }}>
+        <span className="font-detective" style={{ color: 'rgba(200,60,50,0.4)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}>
           auto-advancing in {countdown}s
         </span>
       </div>
@@ -93,14 +93,14 @@ function SMSMockup({ c, isMobile }: { c: Record<string, string>; isMobile: boole
       {/* Phone notch */}
       <div style={{ width: 80, height: 6, background: 'rgba(255,255,255,0.08)', borderRadius: 3, margin: '0 auto 12px' }} />
       {/* Status bar */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', padding: '0 8px', marginBottom: 12, fontSize: '0.55rem', color: 'rgba(255,255,255,0.35)', fontFamily: 'monospace' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', padding: '0 8px', marginBottom: 12, fontSize: 'var(--fs-label)', color: 'rgba(255,255,255,0.72)', fontFamily: 'monospace' }}>
         <span>{c.time ?? '07:43'}</span>
         <span>DHL ·· ▲</span>
       </div>
       {/* Header */}
       <div style={{ textAlign: 'center', borderBottom: '1px solid rgba(255,255,255,0.07)', paddingBottom: 10, marginBottom: 14 }}>
-        <div style={{ fontSize: '0.65rem', color: 'rgba(255,255,255,0.55)', fontFamily: 'monospace', letterSpacing: '0.1em' }}>{c.sender ?? 'DHL Express'}</div>
-        <div style={{ fontSize: '0.5rem', color: 'rgba(255,255,255,0.25)', fontFamily: 'monospace' }}>{c.senderNumber ?? ''}</div>
+        <div style={{ fontSize: 'var(--fs-label)', color: 'rgba(255,255,255,0.72)', fontFamily: 'monospace', letterSpacing: '0.08em' }}>{c.sender ?? 'DHL Express'}</div>
+        <div style={{ fontSize: 'var(--fs-label)', color: 'rgba(255,255,255,0.72)', fontFamily: 'monospace' }}>{c.senderNumber ?? ''}</div>
       </div>
       {/* Message bubble */}
       <div style={{ display: 'flex', justifyContent: 'flex-start', padding: '0 6px' }}>
@@ -111,10 +111,10 @@ function SMSMockup({ c, isMobile }: { c: Record<string, string>; isMobile: boole
           padding: '10px 14px',
           maxWidth: '88%',
         }}>
-          <p style={{ color: 'rgba(255,255,255,0.82)', fontSize: isMobile ? '0.72rem' : '0.8rem', lineHeight: 1.6, fontFamily: 'sans-serif', margin: 0 }}>
+          <p style={{ color: 'rgba(255,255,255,0.82)', fontSize: isMobile ? 'var(--fs-label)' : '0.8rem', lineHeight: 1.6, fontFamily: 'sans-serif', margin: 0 }}>
             {c.message}
           </p>
-          <div style={{ fontSize: '0.48rem', color: 'rgba(255,255,255,0.25)', marginTop: 6, fontFamily: 'monospace', textAlign: 'right' }}>
+          <div style={{ fontSize: 'var(--fs-label)', color: 'rgba(255,255,255,0.72)', marginTop: 6, fontFamily: 'monospace', textAlign: 'right' }}>
             {c.time ?? '07:43'}
           </div>
         </div>
@@ -135,7 +135,7 @@ function ChatMockup({ c, isMobile }: { c: Record<string, string>; isMobile: bool
       {/* Discord-style header */}
       <div style={{ background: 'rgba(24,25,28,0.9)', padding: '10px 16px', display: 'flex', alignItems: 'center', gap: 10, borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
         <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#5865F2', boxShadow: '0 0 8px #5865F250' }} />
-        <span style={{ color: 'rgba(255,255,255,0.5)', fontSize: '0.6rem', fontFamily: 'monospace', letterSpacing: '0.1em' }}># {c.context ?? 'gaming-lounge'}</span>
+        <span style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)', fontFamily: 'monospace', letterSpacing: '0.08em' }}># {c.context ?? 'gaming-lounge'}</span>
       </div>
       {/* Message */}
       <div style={{ padding: '16px 14px', display: 'flex', gap: 12 }}>
@@ -144,10 +144,10 @@ function ChatMockup({ c, isMobile }: { c: Record<string, string>; isMobile: bool
         </div>
         <div>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 4 }}>
-            <span style={{ color: '#7289DA', fontSize: '0.72rem', fontFamily: 'sans-serif', fontWeight: 600 }}>{c.sender ?? 'LucasBFF99'}</span>
-            <span style={{ color: 'rgba(255,255,255,0.2)', fontSize: '0.5rem', fontFamily: 'monospace' }}>Today at {c.time ?? '22:18'}</span>
+            <span style={{ color: '#7289DA', fontSize: 'var(--fs-label)', fontFamily: 'sans-serif', fontWeight: 600 }}>{c.sender ?? 'LucasBFF99'}</span>
+            <span style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)', fontFamily: 'monospace' }}>Today at {c.time ?? '22:18'}</span>
           </div>
-          <p style={{ color: 'rgba(255,255,255,0.82)', fontSize: isMobile ? '0.72rem' : '0.8rem', lineHeight: 1.6, fontFamily: 'sans-serif', margin: 0 }}>
+          <p style={{ color: 'rgba(255,255,255,0.82)', fontSize: isMobile ? 'var(--fs-label)' : '0.8rem', lineHeight: 1.6, fontFamily: 'sans-serif', margin: 0 }}>
             {c.message}
           </p>
         </div>
@@ -167,32 +167,32 @@ function EmailMockup({ c, isMobile }: { c: Record<string, string>; isMobile: boo
     }}>
       {/* Email header */}
       <div style={{ background: 'rgba(10,12,18,0.9)', padding: '12px 16px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
-        <div style={{ fontSize: '0.5rem', color: 'rgba(255,255,255,0.25)', fontFamily: 'monospace', letterSpacing: '0.1em', marginBottom: 6 }}>INCOMING MESSAGE</div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '4px 10px', fontSize: '0.6rem', fontFamily: 'monospace' }}>
-          <span style={{ color: 'rgba(255,255,255,0.3)' }}>FROM</span>
+        <div style={{ fontSize: 'var(--fs-label)', color: 'rgba(255,255,255,0.72)', fontFamily: 'monospace', letterSpacing: '0.08em', marginBottom: 6 }}>INCOMING MESSAGE</div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '4px 10px', fontSize: 'var(--fs-label)', fontFamily: 'monospace' }}>
+          <span style={{ color: 'rgba(255,255,255,0.72)' }}>FROM</span>
           <span style={{ color: 'rgba(180,100,100,0.9)' }}>{c.from}</span>
-          <span style={{ color: 'rgba(255,255,255,0.3)' }}>TO</span>
-          <span style={{ color: 'rgba(255,255,255,0.55)' }}>{c.to}</span>
-          <span style={{ color: 'rgba(255,255,255,0.3)' }}>SUBJ</span>
+          <span style={{ color: 'rgba(255,255,255,0.72)' }}>TO</span>
+          <span style={{ color: 'rgba(255,255,255,0.72)' }}>{c.to}</span>
+          <span style={{ color: 'rgba(255,255,255,0.72)' }}>SUBJ</span>
           <span style={{ color: 'rgba(255,255,255,0.8)' }}>{c.subject}</span>
-          <span style={{ color: 'rgba(255,255,255,0.3)' }}>TIME</span>
-          <span style={{ color: 'rgba(255,255,255,0.35)' }}>{c.time}</span>
+          <span style={{ color: 'rgba(255,255,255,0.72)' }}>TIME</span>
+          <span style={{ color: 'rgba(255,255,255,0.72)' }}>{c.time}</span>
         </div>
       </div>
       {/* Email body */}
       <div style={{ padding: '16px', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-        <p style={{ color: 'rgba(255,255,255,0.68)', fontSize: isMobile ? '0.72rem' : '0.78rem', lineHeight: 1.7, fontFamily: 'sans-serif', margin: 0 }}>
+        <p style={{ color: 'rgba(255,255,255,0.72)', fontSize: isMobile ? 'var(--fs-label)' : 'var(--fs-label)', lineHeight: 1.7, fontFamily: 'sans-serif', margin: 0 }}>
           {c.preview}
         </p>
         {c.count && (
           <div style={{ marginTop: 12, background: 'rgba(200,60,50,0.12)', border: '1px solid rgba(200,60,50,0.25)', padding: '6px 10px', display: 'inline-block', borderRadius: 3 }}>
-            <span style={{ color: 'rgba(200,100,90,0.9)', fontSize: '0.6rem', fontFamily: 'monospace', letterSpacing: '0.1em' }}>{c.count}</span>
+            <span style={{ color: 'rgba(200,100,90,0.9)', fontSize: 'var(--fs-label)', fontFamily: 'monospace', letterSpacing: '0.08em' }}>{c.count}</span>
           </div>
         )}
       </div>
       {c.note && (
         <div style={{ padding: '8px 16px', background: 'rgba(245,166,35,0.05)' }}>
-          <span style={{ color: 'rgba(245,166,35,0.55)', fontSize: '0.5rem', fontFamily: 'monospace', letterSpacing: '0.1em' }}>⚠ {c.note}</span>
+          <span style={{ color: 'rgba(245,166,35,0.9)', fontSize: 'var(--fs-label)', fontFamily: 'monospace', letterSpacing: '0.08em' }}>⚠ {c.note}</span>
         </div>
       )}
     </div>
@@ -216,11 +216,11 @@ function NotificationMockup({ c, isMobile }: { c: Record<string, string>; isMobi
             💾
           </div>
           <div>
-            <div style={{ color: 'rgba(255,255,255,0.85)', fontSize: '0.72rem', fontFamily: 'sans-serif', fontWeight: 600 }}>{c.title}</div>
-            <div style={{ color: 'rgba(255,255,255,0.4)', fontSize: '0.55rem', fontFamily: 'monospace' }}>{c.subtitle}</div>
+            <div style={{ color: 'rgba(255,255,255,0.85)', fontSize: 'var(--fs-label)', fontFamily: 'sans-serif', fontWeight: 600 }}>{c.title}</div>
+            <div style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)', fontFamily: 'monospace' }}>{c.subtitle}</div>
           </div>
         </div>
-        <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.65rem', fontFamily: 'sans-serif', margin: '0 0 14px 0', lineHeight: 1.5 }}>{c.message}</p>
+        <p style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)', fontFamily: 'sans-serif', margin: '0 0 14px 0', lineHeight: 1.5 }}>{c.message}</p>
         {/* Option */}
         <div style={{
           background: 'rgba(0,120,212,0.12)',
@@ -233,9 +233,9 @@ function NotificationMockup({ c, isMobile }: { c: Record<string, string>; isMobi
           cursor: 'default',
         }}>
           <span style={{ fontSize: '0.9rem' }}>⚙️</span>
-          <span style={{ color: 'rgba(100,180,255,0.85)', fontSize: isMobile ? '0.6rem' : '0.65rem', fontFamily: 'sans-serif' }}>{c.option}</span>
+          <span style={{ color: 'rgba(100,180,255,0.85)', fontSize: isMobile ? 'var(--fs-label)' : 'var(--fs-label)', fontFamily: 'sans-serif' }}>{c.option}</span>
         </div>
-        <div style={{ marginTop: 8, textAlign: 'right', color: 'rgba(255,255,255,0.2)', fontSize: '0.48rem', fontFamily: 'monospace' }}>{c.time}</div>
+        <div style={{ marginTop: 8, textAlign: 'right', color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)', fontFamily: 'monospace' }}>{c.time}</div>
       </div>
     </div>
   );
@@ -258,10 +258,10 @@ function SocialMockup({ c, isMobile }: { c: Record<string, string>; isMobile: bo
         <div style={{ flex: 1 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div>
-              <div style={{ color: 'rgba(255,255,255,0.85)', fontSize: '0.72rem', fontFamily: 'sans-serif', fontWeight: 700 }}>{c.username}</div>
-              <div style={{ color: 'rgba(255,255,255,0.35)', fontSize: '0.55rem', fontFamily: 'monospace' }}>{c.handle}</div>
+              <div style={{ color: 'rgba(255,255,255,0.85)', fontSize: 'var(--fs-label)', fontFamily: 'sans-serif', fontWeight: 700 }}>{c.username}</div>
+              <div style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)', fontFamily: 'monospace' }}>{c.handle}</div>
             </div>
-            <div style={{ color: 'rgba(255,255,255,0.2)', fontSize: '0.55rem', fontFamily: 'monospace' }}>𝕏</div>
+            <div style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)', fontFamily: 'monospace' }}>𝕏</div>
           </div>
         </div>
       </div>
@@ -275,11 +275,11 @@ function SocialMockup({ c, isMobile }: { c: Record<string, string>; isMobile: bo
           { icon: '🔁', count: c.retweets ?? '0' },
           { icon: '♥', count: c.likes ?? '3' },
         ].map(({ icon, count }) => (
-          <div key={icon} style={{ display: 'flex', alignItems: 'center', gap: 4, color: 'rgba(255,255,255,0.3)', fontSize: '0.58rem', fontFamily: 'monospace' }}>
+          <div key={icon} style={{ display: 'flex', alignItems: 'center', gap: 4, color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)', fontFamily: 'monospace' }}>
             <span>{icon}</span><span>{count}</span>
           </div>
         ))}
-        <span style={{ marginLeft: 'auto', color: 'rgba(255,255,255,0.2)', fontSize: '0.52rem', fontFamily: 'monospace' }}>{c.time}</span>
+        <span style={{ marginLeft: 'auto', color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)', fontFamily: 'monospace' }}>{c.time}</span>
       </div>
     </div>
   );

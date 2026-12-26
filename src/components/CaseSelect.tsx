@@ -64,7 +64,7 @@ export default function CaseSelect({ onSelect, onBack }: Props) {
                   <div className="flex items-center gap-3 mb-2">
                     <span
                       className="font-detective text-xs tracking-widest uppercase px-2 py-0.5"
-                      style={{ background: 'rgba(122,191,106,0.15)', color: 'var(--success)', border: '1px solid rgba(122,191,106,0.3)', fontSize: '0.6rem' }}
+                      style={{ background: 'rgba(122,191,106,0.15)', color: 'var(--success)', border: '1px solid rgba(122,191,106,0.3)', fontSize: 'var(--fs-label)' }}
                     >
                       Open
                     </span>
@@ -109,7 +109,7 @@ export default function CaseSelect({ onSelect, onBack }: Props) {
                   <div className="flex items-center gap-3 mb-2">
                     <span
                       className="font-detective text-xs tracking-widest uppercase px-2 py-0.5"
-                      style={{ background: 'rgba(255,255,255,0.05)', color: 'var(--text-muted)', border: '1px solid rgba(255,255,255,0.08)', fontSize: '0.6rem' }}
+                      style={{ background: 'rgba(255,255,255,0.05)', color: 'var(--text-muted)', border: '1px solid rgba(255,255,255,0.08)', fontSize: 'var(--fs-label)' }}
                     >
                       Locked
                     </span>

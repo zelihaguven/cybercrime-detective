@@ -7,6 +7,10 @@ export default function PriyaHomeOfficeScene() {
       className="absolute inset-0 w-full h-full"
     >
       <defs>
+        <radialGradient id="pr_sun" cx="88%" cy="25%" r="65%">
+          <stop offset="0%" stopColor="#FFC850" stopOpacity="0.16"/>
+          <stop offset="65%" stopColor="#FFC850" stopOpacity="0"/>
+        </radialGradient>
         {/* Warm afternoon sky gradient */}
         <linearGradient id="pr_sky" x1="0%" y1="0%" x2="0%" y2="100%">
           <stop offset="0%" stopColor="#E8B86D" stopOpacity="0.9"/>
@@ -456,7 +460,7 @@ export default function PriyaHomeOfficeScene() {
       <rect x="260" y="695" width="860" height="12" rx="4" fill="rgba(0,0,0,0.12)"/>
 
       {/* ── ATMOSPHERIC OVERLAY ── */}
-      <rect width="1440" height="900" fill="radial-gradient(ellipse at 88% 25%, rgba(255,200,80,0.08), transparent 65%)" fillOpacity="0.4"/>
+      <rect width="1440" height="900" fill="url(#pr_sun)"/>
     </svg>
   );
 }

@@ -2,8 +2,8 @@ import { useId } from 'react';
 
 // ═════════════════════════════════════════════════════════════════════════════
 //  IMAGE-BASED PORTRAIT COMPONENTS
-//  Drop PNG files (transparent bg recommended) into /public/characters/
-//  weber.png · mia.png · jonas.png
+//  Drop WebP files (transparent bg recommended) into /public/characters/
+//  weber.webp · mia.webp · jonas.webp
 // ═════════════════════════════════════════════════════════════════════════════
 
 interface PortraitProps {
@@ -62,8 +62,8 @@ function CharacterPortrait({
 export function WeberPortrait({ size = 80 }: PortraitProps) {
   return (
     <CharacterPortrait
-      src="/characters/weber.png"
-      alt="Chief Inspector Weber"
+      src="./characters/weber.webp"
+      alt="Weber"
       size={size}
       glowColor="rgba(91,141,217,0.35)"
     />
@@ -73,8 +73,8 @@ export function WeberPortrait({ size = 80 }: PortraitProps) {
 export function MiaPortrait({ size = 80 }: PortraitProps) {
   return (
     <CharacterPortrait
-      src="/characters/mia.png"
-      alt="Analyst Mia"
+      src="./characters/mia.webp"
+      alt="Mia"
       size={size}
       glowColor="rgba(122,191,106,0.3)"
     />
@@ -84,8 +84,8 @@ export function MiaPortrait({ size = 80 }: PortraitProps) {
 export function JonasPortrait({ size = 80 }: PortraitProps) {
   return (
     <CharacterPortrait
-      src="/characters/jonas.png"
-      alt="Officer Jonas"
+      src="./characters/jonas.webp"
+      alt="Jonas"
       size={size}
       glowColor="rgba(212,160,112,0.3)"
     />

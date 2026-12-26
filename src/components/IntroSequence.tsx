@@ -87,7 +87,7 @@ export default function IntroSequence({ detective, onComplete }: Props) {
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
-          backgroundImage: 'url(/characters/Interior_of_a_cybercrime_investigation_unit_main_room_night_scene_Open_plan_of_20260625102304_01.png)',
+          backgroundImage: 'url(./characters/unit-main-room.webp)',
           backgroundSize: 'cover',
           backgroundPosition: 'center top',
         }}
@@ -107,7 +107,7 @@ export default function IntroSequence({ detective, onComplete }: Props) {
         className={activeSpeaker === 'weber' ? 'speaker-pop' : ''}
       >
         <WeberPortrait size={baseSize} />
-        <span className="font-detective mt-1" style={{ color: '#5B8DD9', fontSize: isMobile ? '0.4rem' : '0.55rem', letterSpacing: '0.28em', opacity: 0.85 }}>WEBER</span>
+        <span className="font-detective mt-1" style={{ color: '#5B8DD9', fontSize: isMobile ? 'var(--fs-label)' : 'var(--fs-label)', letterSpacing: '0.08em', opacity: 0.85 }}>WEBER</span>
         {activeSpeaker === 'weber' && showTalking && (
           <div className="talking-dots"><span>.</span><span>.</span><span>.</span></div>
         )}
@@ -124,11 +124,11 @@ export default function IntroSequence({ detective, onComplete }: Props) {
         className={activeSpeaker === 'detective' ? 'speaker-pop' : ''}
       >
         {detective.photo
-          ? <img src={`/characters/${detective.photo}.png`} alt={detective.name} style={{ width: baseSize, height: baseSize * 1.25, objectFit: 'contain', objectPosition: 'bottom' }} />
+          ? <img src={`./characters/${detective.photo}.webp`} alt={detective.name} style={{ width: baseSize, height: baseSize * 1.25, objectFit: 'contain', objectPosition: 'bottom' }} />
           : detective.appearance
             ? <CharacterSVG appearance={detective.appearance} size={baseSize} />
             : <span style={{ fontSize: isMobile ? '5rem' : '8.5rem', filter: 'brightness(0.9)' }}>{getDetectiveAvatarEmoji(detective.avatar)}</span>}
-        <span className="font-detective mt-1" style={{ color: accentColor, fontSize: isMobile ? '0.4rem' : '0.55rem', letterSpacing: '0.28em', opacity: 0.85 }}>{detective.name.toUpperCase()}</span>
+        <span className="font-detective mt-1" style={{ color: accentColor, fontSize: isMobile ? 'var(--fs-label)' : 'var(--fs-label)', letterSpacing: '0.08em', opacity: 0.85 }}>{detective.name.toUpperCase()}</span>
         {activeSpeaker === 'detective' && showTalking && (
           <div className="talking-dots"><span>.</span><span>.</span><span>.</span></div>
         )}
@@ -141,7 +141,7 @@ export default function IntroSequence({ detective, onComplete }: Props) {
         className={activeSpeaker === 'mia' ? 'speaker-pop' : ''}
       >
         <MiaPortrait size={baseSize} />
-        <span className="font-detective mt-1" style={{ color: '#7ABF6A', fontSize: isMobile ? '0.4rem' : '0.55rem', letterSpacing: '0.28em', opacity: 0.85 }}>MIA</span>
+        <span className="font-detective mt-1" style={{ color: '#7ABF6A', fontSize: isMobile ? 'var(--fs-label)' : 'var(--fs-label)', letterSpacing: '0.08em', opacity: 0.85 }}>MIA</span>
         {activeSpeaker === 'mia' && showTalking && (
           <div className="talking-dots"><span>.</span><span>.</span><span>.</span></div>
         )}
@@ -176,17 +176,17 @@ export default function IntroSequence({ detective, onComplete }: Props) {
         style={{
           top: 20, right: 24,
           letterSpacing: '0.22em',
-          fontSize: '0.6rem',
+          fontSize: 'var(--fs-label)',
           background: 'rgba(245,166,35,0.1)',
           border: '1px solid rgba(245,166,35,0.5)',
           padding: '8px 18px',
-          color: 'rgba(245,166,35,0.85)',
+          color: 'rgba(245,166,35,0.9)',
           boxShadow: '0 0 16px rgba(245,166,35,0.12)',
         }}
         onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(245,166,35,0.2)'; e.currentTarget.style.boxShadow = '0 0 24px rgba(245,166,35,0.25)'; }}
         onMouseLeave={(e) => { e.currentTarget.style.background = 'rgba(245,166,35,0.1)'; e.currentTarget.style.boxShadow = '0 0 16px rgba(245,166,35,0.12)'; }}
       >
-        SKIP INTRO ›
+        {t('skipIntro')}
       </button>
 
       <DialogueBox

@@ -1,4 +1,5 @@
-import type { DetectiveRank } from '../types/game';
+import type { Detective, DetectiveRank } from '../types/game';
+import type { UIKey } from '../i18n/ui';
 import { AVATAR_EMOJIS } from '../data/characters';
 
 const RANK_THRESHOLDS: { xp: number; rank: DetectiveRank }[] = [
@@ -9,12 +10,35 @@ const RANK_THRESHOLDS: { xp: number; rank: DetectiveRank }[] = [
   { xp: 2000, rank: 'Chief Investigator' },
 ];
 
+// Saved games store the English rank; the screens show its translation
+export const RANK_KEYS: Record<DetectiveRank, UIKey> = {
+  'Junior Investigator':   'rankJunior',
+  'Cyber Detective':       'rankCyber',
+  'Senior Investigator':   'rankSenior',
+  'Cybercrime Specialist': 'rankSpecialist',
+  'Chief Investigator':    'rankChief',
+};
+
 export function getRank(xp: number): DetectiveRank {
   let rank: DetectiveRank = 'Junior Investigator';
   for (const tier of RANK_THRESHOLDS) {
     if (xp >= tier.xp) rank = tier.rank;
   }
   return rank;
+}
+
+export function createQuickStartDetective(name: string): Detective {
+  return {
+    name,
+    avatar: 0,
+    badge: 0,
+    specialty: 0,
+    photo: 'man1',
+    xp: 0,
+    rank: getRank(0),
+    completedCases: [],
+    earnedBadges: [],
+  };
 }
 
 export function getRankColor(rank: DetectiveRank): string {

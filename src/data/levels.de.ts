@@ -116,47 +116,47 @@ export const DE: Record<number, LevelTranslation> = {
       { characterId: 'weber', text: 'Gut gemacht, {detective}. Luca hat seinen Freunden schnell genug Bescheid gegeben — nur drei weitere betroffen. Das zählt auch.' },
     ],
     clueTexts: {
-      'discord-chat': {
-        label: 'Discord-Nachrichtenverlauf',
-        shortDesc: 'Der Bildschirm zeigt einen Discord-Chat mit einem seltsamen Link.',
-        detail: 'Ein Discord-Freund hat geschrieben: "Hey guck mal das an, gerade bekommen 😮 gratis minecraft upgrade: minecraft-premium-claim.xyz/free-rank". Das Konto des Freundes war zuvor selbst kompromittiert worden. Die URL "minecraft-premium-claim.xyz" ist eine 6 Tage alte Domain — definitiv nicht Minecraft.net. Luca hat geklickt, weil er dem Absender vertraute.',
-        detectiveComment: '"minecraft-premium-claim.xyz". Nicht Minecraft. Nicht Microsoft. Jemand hat schnell eine Domain registriert und auf das Vertrauen eines Freundes gesetzt. Es hat funktioniert.',
+      'discord-link': {
+        label: 'Verdächtiger Discord-Link',
+        shortDesc: 'Ein blau unterstrichener Link im Chat — irgendwas mit einem kostenlosen Minecraft-Upgrade.',
+        detail: '"minecraft-premium-claim.xyz/free" — diese URL gehört weder zu Minecraft noch zu Microsoft. Sie kam vom Konto eines Freundes, das bereits kompromittiert war. Der Link öffnete eine Seite, die genauso aussah wie der Discord-Login. Als Luca seine Zugangsdaten eingab, gingen sie direkt an den Server des Angreifers. Sein Konto wurde innerhalb von Sekunden übernommen.',
+        detectiveComment: 'minecraft-premium-claim.xyz. Nicht Minecraft. Nicht Microsoft. Drei Sekunden Aufmerksamkeit hätten gereicht. Aber er vertraute dem Absender.',
       },
-      'router-log': {
-        label: 'Router-Protokoll',
-        shortDesc: 'Der Router auf dem Schreibtisch zeigt ausgehende Verbindungen.',
-        detail: 'Das Router-Admin-Panel zeigt: "Ausgehende Verbindung — 19:47:23 — Ziel: minecraft-premium-claim.xyz — Protokoll: HTTPS". Eine Sekunde später: Authentifizierungsanfrage an discord.com vom selben Gerät — von einem unbekannten Token. Das Router-Log beweist, dass Luca auf die Phishing-Seite zugegriffen hat, bevor sein Konto übernommen wurde.',
-        detectiveComment: '19:47:23. Klick auf den Link. 19:47:24. Unbekannte Authentifizierung bei Discord. Eine Sekunde. So lange hat es gedauert.',
+      'link-preview': {
+        label: 'Vorschau der Phishing-Domain',
+        shortDesc: 'Der Link klappt zu einer Vorschaukarte mit einer verdächtigen Domain auf.',
+        detail: 'Discord lädt zu jedem geteilten Link automatisch eine Vorschau. Die Karte zeigt "minecraft-premium-claim.xyz" — eine Domain, die vor 3 Tagen mit verborgenem Inhaber registriert wurde. Die echte Minecraft-Website ist minecraft.net. Jede andere Domain, die Konto-Upgrades anbietet, ist eine Phishing-Seite. Die Vorschau war die eine sichtbare Warnung, die Luca übersah.',
+        detectiveComment: 'Domain vor drei Tagen registriert. Inhaber verborgen. Diese Vorschaukarte war eine sichtbare Warnung — mitten im Chat. Er hat sie übersehen.',
       },
-      'friend-message': {
+      'router-alert': {
+        label: 'Warnleuchte am Router',
+        shortDesc: 'Am Router im Regal blinkt eine rote LED. Das hat sie vorher nicht getan.',
+        detail: 'Die LED der Angriffserkennung am Router leuchtet rot. Das Admin-Protokoll zeigt um 21:47 Uhr eine ausgehende Verbindung zu 185.220.101.47 — einem bekannten Tor-Exit-Node und Phishing-Relay, der in mehreren Bedrohungsdatenbanken steht. Die Verbindung ging von Lucas PC aus, genau in dem Moment, als er auf den Link klickte. Der Server des Angreifers erhielt seine Zugangsdaten über einen verschlüsselten Tunnel.',
+        detectiveComment: 'Da ist es. 185.220.101.47 — ein bekanntes Tor-Relay. Die Zugangsdaten liefen in dem Moment darüber, als er klickte. Am anderen Ende hat jemand gewartet.',
+      },
+      'luca-reply': {
+        label: 'Lucas Nachricht "claimed!"',
+        shortDesc: 'Luca antwortete "claimed!" — er dachte, es hätte geklappt.',
+        detail: 'Lucas eigene Nachricht im Chat: "claimed! 🎉" — "eingelöst!". Er hielt die Phishing-Seite für ein echtes Upgrade-Portal. Die Nachricht wurde um 21:47 Uhr gesendet — genau dann, als das Router-Protokoll die ausgehende Verbindung aufzeichnet. Das System des Angreifers bestätigt gültige Zugangsdaten innerhalb von 8 Sekunden nach dem Laden der Seite. Luca ahnte nicht, dass sein Konto schon weg war.',
+        detectiveComment: '"Claimed." Er dachte, er hätte etwas gewonnen. Als er das tippte, war sein Konto schon weg. Acht Sekunden — länger hat es nicht gedauert.',
+      },
+      'friend-warning': {
         label: 'Panische Nachricht des Freundes',
-        shortDesc: 'Ein weiteres Chatfenster zeigt einen alarmierten Freund.',
-        detail: 'Ein anderer Discord-Freund schreibt: "bro dein acc schickt uns alle komische links?? hast du gehackt??" — Nachricht-Zeitstempel 19:48:52, eineinhalb Minuten nach dem Router-Log-Eintrag. Der Angreifer hat das Konto sofort nach der Übernahme für weitere Phishing-Angriffe genutzt.',
-        detectiveComment: 'Eineinhalb Minuten. Konto kompromittiert, sofort für weitere Angriffe genutzt. Automatisiert oder jemand, der auf Beute gewartet hat.',
+        shortDesc: 'Ein Freund im Chat: "warte, hast du mir das grad geschickt?? ich hab den link auch bekommen"',
+        detail: 'Minuten nachdem Luca sein Upgrade "eingelöst" hatte, schrieb sein Freund voller Panik: Derselbe Link war von Lucas Konto auf drei weiteren Servern gepostet worden — ohne dass Luca die Tastatur berührt hatte. Der Angreifer hatte die Kontrolle übernommen und verbreitete den Phishing-Link über Lucas Konto an seine gesamte Kontaktliste. Das ist das klassische Muster: Konto übernehmen, dann weiterverbreiten.',
+        detectiveComment: 'Das Konto hat den Link sofort weiterverbreitet. Jemand übernahm die Kontrolle und schickte ihn an die ganze Kontaktliste — während Luca ahnungslos davorsaß.',
       },
-      'browser-history': {
-        label: 'Browser-Verlauf',
-        shortDesc: 'Der Browser zeigt einen kürzlich besuchten Eintrag.',
-        detail: 'Browser-Verlauf zeigt: "19:47 — minecraft-premium-claim.xyz/free-rank — besucht". Die Seite ist eine pixelgenaue Kopie der Discord-Login-Seite. Im Quellcode ist sichtbar: Login-Daten werden an "collect.minecraft-premium-claim.xyz/harvest" gesendet — nicht an Discord. Luca hat seine Zugangsdaten direkt an den Angreifer übermittelt.',
-        detectiveComment: 'Discord-Login auf einer Minecraft-Domain. Er dachte, er meldet sich bei Discord an. In Wirklichkeit hat er seine Zugangsdaten direkt dem Angreifer geschickt.',
-      },
-      'post-it-password': {
-        label: 'Klebezettel mit Passwort',
-        shortDesc: 'Ein Klebezettel am Monitorrahmen.',
-        detail: '"Discord PW: gaming2023!" — in Lukas Handschrift auf einem Klebezettel am Monitor. Das Passwort ist einfach und wurde auch auf anderen Plattformen verwendet. Ein schwaches, wiederverwendetes Passwort erleichtert Angreifern die Kontoübernahme erheblich.',
-        detectiveComment: 'Aufgeschrieben. Am Monitor. Kein Wunder, dass das Passwort einfach ist — er musste es sich nicht merken. Dieser Klebezettel ist nicht die Ursache des Angriffs, aber er erklärt einiges.',
-      },
-      'fake-website-screenshot': {
-        label: 'Phishing-Seiten-Screenshot',
-        shortDesc: 'Eine Registerkarte im Browser zeigt die gefälschte Seite noch.',
-        detail: 'Die Phishing-Seite sieht identisch mit der Discord-Login-Seite aus — gleiches Logo, gleiche Farben, gleiche Schriftarten. Aber: die URL lautet "minecraft-premium-claim.xyz/discord-login", nicht "discord.com". Drei Sekunden Überprüfung der Adressleiste hätte alles verhindert.',
-        detectiveComment: 'Pixelgenau. Gleiches Logo. Gleiche Farben. Alles, außer der URL. Drei Sekunden Überprüfung der Adressleiste hätte alles verhindert.',
+      'minecraft-chat': {
+        label: 'Minecraft-Chat im Spiel',
+        shortDesc: 'Der Minecraft-Chat zeigt, dass Luca aktiv war — und mitten im Spiel verstummte.',
+        detail: 'Der Chat im Spiel zeigt normale Aktivität, dann nichts mehr. Luca antwortete ab 21:47 Uhr nicht mehr auf seinem Server — in derselben Minute, in der der Discord-Link auftauchte. Er wechselte das Fenster, um in Discord nachzusehen, und kam nicht zurück. Seine Figur blieb unbeaufsichtigt im Freien stehen. Seine Freunde auf dem Server merkten es sofort.',
+        detectiveComment: 'Seine Minecraft-Figur blieb einfach ... stehen. Mitten im Spiel. Er wechselte zu Discord und kam nie zurück. Seine Freunde im Spiel merkten es vor ihm.',
       },
       'energy-drink': {
-        label: 'Energy-Drink-Dose',
-        shortDesc: 'Eine halb leere Dose. Er hat lange gespielt.',
-        detail: 'Die Energy-Drink-Dose zeigt, dass Luca schon stundenlang gespielt hat. Lange Gaming-Sessions bauen Erschöpfung auf und senken die kritische Wachsamkeit. Angreifer senden Phishing-Links zu späten Abendstunden, wenn Opfer müder und weniger skeptisch sind.',
-        detectiveComment: 'Stundenlang gespielt, erschöpft, und dann ein Link von einem vertrauten Freund. Der Zeitpunkt ist kein Zufall.',
+        label: 'Zerdrückte Energydrink-Dose',
+        shortDesc: 'Eine zweite leere Dose. Er sitzt seit dem Nachmittag an diesem Schreibtisch.',
+        detail: 'Zwei Energydrink-Dosen — eine frisch, eine zerdrückt. Luca hatte vor dem Angriff stundenlang gespielt. Lange Gaming-Sessions senken Aufmerksamkeit und kritisches Denken. Der Zeitpunkt war kein Zufall: Phishing-Links, die abends verschickt werden, wenn Nutzer müde und im Spielfluss sind, werden messbar häufiger angeklickt.',
+        detectiveComment: 'Zwei Dosen. Stunden am Schreibtisch. Die Angreifer haben das geplant — abends, müde Nutzer, mitten im Spielfluss. Dann wird messbar öfter geklickt. Das wussten sie.',
       },
     },
     accusationOptions: [
@@ -277,7 +277,7 @@ export const DE: Record<number, LevelTranslation> = {
       background: 'Marcus führt sein Café seit 12 Jahren. Ein gutes Geschäft — Stammkunden, Lieferanten, die ihm vertrauen, und ein digitales Kassensystem, das er 2019 eingerichtet hat. Er hat nie an IT-Sicherheit gedacht. Sein Backup lief automatisch — oder so dachte er.',
     },
     location: 'Berlin-Prenzlauer Berg — Café Hartmann — Dienstag, 09:14 Uhr',
-    investigationLabel: 'Ransomware-Angriff · Physischer Vektor',
+    investigationLabel: 'Betriebsstörung · Datenverschlüsselung',
     briefing: 'Dienstagmorgen. Der Computer im Café zeigt einen roten Ransomware-Bildschirm. 3.847 Dateien sind verschlüsselt — inklusive aller Kassendaten, Lieferantenverträge und acht Jahre Buchhaltung. Eine Mitarbeiterin hat am Morgen einen USB-Stick im Café gefunden. Untersuche den Tatort. Finde heraus, wie es passiert ist.',
     detectiveMemo: 'Betriebsbüro des Cafés. Drei Workstations, Kaffeemaschinen-Geräusche von nebenan. Auf dem Monitor leuchtet ein roter Bildschirm mit einem Countdown. Irgendwo in diesem Raum liegt das erste Beweisstück.',
     openingDialogue: [
@@ -351,6 +351,7 @@ export const DE: Record<number, LevelTranslation> = {
     subtitle: '82 Schüler. Ein €15-Auftrag. Ein Abitur-Biologie-Examen — weg in elf Minuten.',
     caseType: 'DDoS-Angriff (Booter-Dienst)',
     victim: {
+      name: 'IT-Abteilung, Gymnasium Lichtenberg',
       description: '840-Schüler-Berliner-Schule. Abitur-Biologie-Examen für 82 Schüler unterbrochen.',
       background: 'Eine Berliner öffentliche Schule, die obligatorische Abitur-Biologie-Prüfungen über die Online-Plattform Schulportal Hessen durchführt. Die IT-Abteilung besteht aus einem Teilzeit-Administrator und einem Lehrer mit IT-Aufgaben. Die Netzwerkinfrastruktur wurde seit 2019 nicht mehr wesentlich aktualisiert. 82 Schüler befanden sich mitten in der Prüfung, als der Angriff erfolgte.',
     },
@@ -429,6 +430,7 @@ export const DE: Record<number, LevelTranslation> = {
     subtitle: 'Eine gefälschte E-Mail. Ein Bindestrich. 2,3 Gigabyte Zahlungsquellcode — gestohlen.',
     caseType: 'Spear-Phishing (CEO-Imitierung)',
     victim: {
+      name: 'IT-Abteilung, TechCorp AG',
       description: '280-Personen-Berliner Softwareunternehmen. Zahlungsmodul-Quellcode bei Unternehmensspionage gestohlen.',
       background: 'TechCorp AG ist ein 280-Personen-Berliner Softwareunternehmen, das Zahlungsinfrastruktur für europäische Banken entwickelt. Ihr Quellcode enthält Sicherheitsimplementierungen für Kunden-Bankensysteme. Das Zahlungsmodul allein hat 4 Jahre und 8 Millionen Euro in der Entwicklung gekostet. Ein erfolgreicher Einbruch könnte Millionen von Bankkunden betreffen.',
     },
@@ -508,6 +510,7 @@ export const DE: Record<number, LevelTranslation> = {
     subtitle: 'Ein Login spät in der Nacht. Eine private Nachricht. Eine Mathearbeit, die 47 Schülerinnen und Schüler sahen, die sie nie hätten sehen dürfen.',
     caseType: 'Unberechtigter Datenzugriff',
     victim: {
+      name: 'Klasse 10B — Hegel-Gymnasium',
       description: '47 Schülerinnen und Schüler erhielten über WhatsApp vorzeitigen Zugang zur Mathematikarbeit — die Nacht vor dem Test.',
       background: 'Schulleiter Weber erstattete am Montagmorgen Meldung. Die Klausur musste abgesagt und neu angesetzt werden. Ehrliche Schülerinnen und Schüler wurden benachteiligt. Der Schulvorstand leitete eine formelle Untersuchung ein.',
     },
@@ -783,6 +786,7 @@ export const DE: Record<number, LevelTranslation> = {
     subtitle: 'Ein Anruf am Nachmittag. Eine weinende Stimme. Eine Mutter, die fast 500 Euro an Leute überwiesen hätte, die ihre Tochter nie kannten.',
     caseType: 'KI-Stimmbetrug',
     victim: {
+      name: 'Frau Bauer (Mias Mutter)',
       description: 'Erhielt einen Anruf von der Stimme ihrer Tochter, die nach einem Autounfall 500 € forderte. Mia saß zu dem Zeitpunkt im Unterricht. Die Stimme war KI-generiert.',
       background: 'Frau Bauer hätte fast 500 € überwiesen, bevor sie Mias Schule anrief und erfuhr, dass Mia im Unterricht war. Die Betrugsgruppe erntete Stimmproben aus Mias öffentlichen TikTok- und Instagram-Videos und klonte ihre Stimme mithilfe von KI.',
     },
@@ -920,6 +924,7 @@ export const DE: Record<number, LevelTranslation> = {
     subtitle: 'Ein QR-Code im Flur. Ein Versprechen auf kostenloses Spotify. Zwölf Schulkonten bis zum Mittagessen von einem Server in einem anderen Land aufgerufen.',
     caseType: 'QR-Code-Phishing',
     victim: {
+      name: '12 Schüler — Goethe-Gymnasium',
       description: 'Zwölf Schülerinnen und Schüler scannten einen gefälschten Spotify-QR-Code, der im Schulflur aufgehängt worden war. Ein transparenter Proxy erfasste ihre Schulanmeldedaten.',
       background: 'Vor Schulbeginn erschien ein Plakat im Flur, das kostenloses Spotify Premium für Schülerinnen und Schüler versprach. Der QR-Code führte durch drei URL-Weiterleitungen zu einer gefälschten Anmeldeseite, die sowohl Spotify- als auch Schulanmeldedaten erfasste. Alle 12 kompromittierten Konten wurden innerhalb von 28 Minuten nach dem Scannen aufgerufen — von einem Rechenzentrum in Osteuropa.',
     },

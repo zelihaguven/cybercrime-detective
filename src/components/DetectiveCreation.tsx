@@ -4,6 +4,7 @@ import { SPECIALTIES } from '../data/characters';
 import { OUTFIT_ACCENT_COLORS } from './CharacterSVG';
 import { useIsMobile } from '../utils/responsive';
 import { useLanguage } from '../contexts/LanguageContext';
+import type { UIKey } from '../i18n/ui';
 
 const SPECIALTY_KEYS = ['specialty0', 'specialty1', 'specialty2', 'specialty3'] as const;
 
@@ -40,13 +41,12 @@ function HexBadge({ color }: { color: string }) {
 }
 
 const BADGE_COMPONENTS = [ShieldBadge, StarBadge, HexBadge];
-const BADGE_NAMES = ['Shield', 'Star', 'Hex'];
 
 const PHOTO_OPTIONS: { id: DetectivePhoto; label: string; colorIndex: number }[] = [
-  { id: 'man1',   label: 'AGENT 01', colorIndex: 0 },
-  { id: 'man2',   label: 'AGENT 02', colorIndex: 1 },
-  { id: 'woman1', label: 'AGENT 03', colorIndex: 3 },
-  { id: 'woman2', label: 'AGENT 04', colorIndex: 4 },
+  { id: 'man1',   label: '01', colorIndex: 0 },
+  { id: 'man2',   label: '02', colorIndex: 1 },
+  { id: 'woman1', label: '03', colorIndex: 3 },
+  { id: 'woman2', label: '04', colorIndex: 4 },
 ];
 
 interface Props {
@@ -57,7 +57,7 @@ interface Props {
 
 export default function DetectiveCreation({ onComplete, onBack, fastMode = false }: Props) {
   const isMobile = useIsMobile();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const [name, setName] = useState('');
   const [badge, setBadge] = useState(0);
   const [specialty, setSpecialty] = useState(0);
@@ -97,8 +97,8 @@ export default function DetectiveCreation({ onComplete, onBack, fastMode = false
           style={{ opacity: mounted ? 1 : 0, transform: mounted ? 'none' : 'translateY(20px)' }}
         >
           <div className="text-center">
-            <div className="font-detective text-xs tracking-[0.45em] mb-2" style={{ color: 'rgba(245,166,35,0.45)', fontSize: '0.58rem' }}>
-              CYBERCRIME INVESTIGATION UNIT
+            <div className="font-detective text-xs tracking-[0.12em] mb-2" style={{ color: 'rgba(245,166,35,0.9)', fontSize: 'var(--fs-label)' }}>
+              {t('ciuBerlin')}
             </div>
             <h1 className="font-detective text-2xl" style={{ color: 'var(--text-primary)', letterSpacing: '0.06em' }}>
               {t('createDetective')}
@@ -110,8 +110,8 @@ export default function DetectiveCreation({ onComplete, onBack, fastMode = false
             <div className="absolute inset-0 pointer-events-none"
               style={{ background: `radial-gradient(ellipse at 50% 45%, ${accent}28 0%, transparent 68%)` }} />
             <img
-              src={`/characters/${photo}.png`}
-              alt="Selected detective"
+              src={`./characters/${photo}.webp`}
+              alt={t('detectiveTitle')}
               style={{ width: 120, height: 150, objectFit: 'contain', objectPosition: 'bottom' }}
             />
           </div>
@@ -133,12 +133,12 @@ export default function DetectiveCreation({ onComplete, onBack, fastMode = false
                   }}
                 >
                   <img
-                    src={`/characters/${opt.id}.png`}
-                    alt={opt.label}
+                    src={`./characters/${opt.id}.webp`}
+                    alt={`${t('agentLabel')} ${opt.label}`}
                     style={{ width: 40, height: 50, objectFit: 'contain', objectPosition: 'bottom' }}
                   />
-                  <span className="font-detective" style={{ color: sel ? optAccent : 'rgba(255,255,255,0.25)', fontSize: '0.42rem', letterSpacing: '0.08em' }}>
-                    {opt.label}
+                  <span className="font-detective" style={{ color: sel ? optAccent : 'rgba(255,255,255,0.65)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}>
+                    {t('agentLabel')} {opt.label}
                   </span>
                 </button>
               );
@@ -147,7 +147,7 @@ export default function DetectiveCreation({ onComplete, onBack, fastMode = false
 
           {/* Name */}
           <div className="w-full">
-            <label className="block font-detective text-xs tracking-widest uppercase mb-2" style={{ color: 'rgba(245,166,35,0.6)' }}>
+            <label className="block font-detective text-xs tracking-widest uppercase mb-2" style={{ color: 'rgba(245,166,35,0.9)' }}>
               {t('yourName')}
             </label>
             <input
@@ -177,7 +177,7 @@ export default function DetectiveCreation({ onComplete, onBack, fastMode = false
             style={{
               background: canProceed ? `${accent}12` : 'rgba(255,255,255,0.02)',
               border: `1px solid ${canProceed ? `${accent}55` : 'rgba(255,255,255,0.07)'}`,
-              color: canProceed ? accent : 'rgba(255,255,255,0.15)',
+              color: canProceed ? accent : 'rgba(255,255,255,0.65)',
               cursor: canProceed ? 'pointer' : 'not-allowed',
               letterSpacing: '0.28em',
               boxShadow: canProceed ? `0 0 32px ${accent}14` : 'none',
@@ -202,19 +202,19 @@ export default function DetectiveCreation({ onComplete, onBack, fastMode = false
         style={{ opacity: mounted ? 1 : 0, transform: mounted ? 'none' : 'translateY(20px)' }}
       >
         {/* Header */}
-        <div className="text-center mb-8 relative">
+        <div className={`text-center mb-8 relative ${isMobile && onBack ? 'pt-10' : ''}`}>
           {onBack && (
             <button
               onClick={onBack}
               className="absolute left-0 top-0 font-detective text-xs tracking-widest"
-              style={{ color: 'rgba(255,255,255,0.3)', fontSize: '0.62rem', letterSpacing: '0.2em', background: 'none', border: 'none', cursor: 'pointer', padding: '10px 8px', minHeight: 44, display: 'flex', alignItems: 'center' }}
+              style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em', background: 'none', border: 'none', cursor: 'pointer', padding: '10px 8px', minHeight: 44, display: 'flex', alignItems: 'center' }}
               onMouseEnter={(e) => (e.currentTarget.style.color = 'rgba(255,255,255,0.7)')}
-              onMouseLeave={(e) => (e.currentTarget.style.color = 'rgba(255,255,255,0.3)')}
+              onMouseLeave={(e) => (e.currentTarget.style.color = 'rgba(255,255,255,0.72)')}
             >
               {t('back')}
             </button>
           )}
-          <div className="font-detective text-xs tracking-[0.45em] mb-2" style={{ color: 'rgba(245,166,35,0.45)' }}>
+          <div className="font-detective text-xs tracking-[0.12em] mb-2" style={{ color: 'rgba(245,166,35,0.9)' }}>
             {t('ciuBerlin')}
           </div>
           <h1 className="font-detective" style={{ color: 'var(--text-primary)', letterSpacing: '0.06em', fontSize: isMobile ? '1.6rem' : '2.25rem' }}>
@@ -235,8 +235,8 @@ export default function DetectiveCreation({ onComplete, onBack, fastMode = false
                 }}
               />
               <img
-                src={`/characters/${photo}.png`}
-                alt="Selected detective"
+                src={`./characters/${photo}.webp`}
+                alt={t('detectiveTitle')}
                 style={{
                   height: '100%',
                   width: 'auto',
@@ -249,8 +249,8 @@ export default function DetectiveCreation({ onComplete, onBack, fastMode = false
             </div>
 
             {/* Section label */}
-            <div className="font-detective text-xs mb-4" style={{ color: 'rgba(245,166,35,0.55)', letterSpacing: '0.35em' }}>
-              SELECT AGENT
+            <div className="font-detective text-xs mb-4 tracking-widest uppercase" style={{ color: 'rgba(245,166,35,0.9)' }}>
+              {t('selectAgent')}
             </div>
 
             {/* 4-photo grid */}
@@ -270,8 +270,8 @@ export default function DetectiveCreation({ onComplete, onBack, fastMode = false
                     }}
                   >
                     <img
-                      src={`/characters/${opt.id}.png`}
-                      alt={opt.label}
+                      src={`./characters/${opt.id}.webp`}
+                      alt={`${t('agentLabel')} ${opt.label}`}
                       style={{
                         width: 64,
                         height: 80,
@@ -283,9 +283,9 @@ export default function DetectiveCreation({ onComplete, onBack, fastMode = false
                     />
                     <span
                       className="font-detective"
-                      style={{ color: sel ? optAccent : 'rgba(255,255,255,0.22)', fontSize: '0.52rem', letterSpacing: '0.15em' }}
+                      style={{ color: sel ? optAccent : 'rgba(255,255,255,0.65)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}
                     >
-                      {opt.label}
+                      {t('agentLabel')} {opt.label}
                     </span>
                   </button>
                 );
@@ -294,7 +294,7 @@ export default function DetectiveCreation({ onComplete, onBack, fastMode = false
 
             {/* Name input */}
             <div>
-              <label className="block font-detective text-xs tracking-widest uppercase mb-2" style={{ color: 'rgba(245,166,35,0.6)' }}>
+              <label className="block font-detective text-xs tracking-widest uppercase mb-2" style={{ color: 'rgba(245,166,35,0.9)' }}>
                 {t('yourName')}
               </label>
               <input
@@ -316,7 +316,7 @@ export default function DetectiveCreation({ onComplete, onBack, fastMode = false
                 onBlur={(e) => (e.target.style.borderColor = 'rgba(245,166,35,0.22)')}
               />
               {name.length > 0 && name.trim().length < 2 && (
-                <p className="mt-1.5 font-detective" style={{ color: 'var(--danger)', fontSize: '0.62rem', letterSpacing: '0.08em' }}>
+                <p className="mt-1.5 font-detective" style={{ color: 'var(--danger)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}>
                   {t('nameMinError')}
                 </p>
               )}
@@ -327,7 +327,7 @@ export default function DetectiveCreation({ onComplete, onBack, fastMode = false
           <div className="space-y-5">
             {/* Role / Specialty */}
             <div>
-              <label className="block font-detective text-xs tracking-widest uppercase mb-3" style={{ color: 'rgba(245,166,35,0.6)' }}>
+              <label className="block font-detective text-xs tracking-widest uppercase mb-3" style={{ color: 'rgba(245,166,35,0.9)' }}>
                 {t('specialty')}
               </label>
               <div className="grid grid-cols-2 gap-2">
@@ -337,7 +337,7 @@ export default function DetectiveCreation({ onComplete, onBack, fastMode = false
                     <button
                       key={i}
                       onClick={() => setSpecialty(i)}
-                      className="flex items-start gap-3 px-3 py-3 text-left transition-all duration-200"
+                      className="flex items-start gap-2 px-2.5 py-3 text-left transition-all duration-200"
                       style={{
                         background: sel ? `${accent}10` : 'rgba(255,255,255,0.02)',
                         border: `1px solid ${sel ? `${accent}45` : 'rgba(255,255,255,0.06)'}`,
@@ -345,18 +345,18 @@ export default function DetectiveCreation({ onComplete, onBack, fastMode = false
                       }}
                     >
                       <span className="text-xl mt-0.5 flex-shrink-0">{spec.icon}</span>
-                      <div>
+                      <div className="min-w-0 break-words" style={{ hyphens: 'auto' }}>
                         <div
                           className="font-detective"
-                          style={{ color: sel ? accent : 'rgba(255,255,255,0.42)', fontSize: '0.57rem', letterSpacing: '0.1em', marginBottom: 2 }}
+                          style={{ color: sel ? accent : 'rgba(255,255,255,0.65)', fontSize: 'var(--fs-label)', letterSpacing: isMobile ? 0 : '0.08em', marginBottom: 2 }}
                         >
-                          {t(SPECIALTY_KEYS[i]).toUpperCase()}
+                          {t(SPECIALTY_KEYS[i]).toLocaleUpperCase(lang)}
                         </div>
                         <div
                           className="font-serif italic"
-                          style={{ color: sel ? 'rgba(255,255,255,0.42)' : 'rgba(255,255,255,0.2)', fontSize: '0.62rem' }}
+                          style={{ color: sel ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.65)', fontSize: 'var(--fs-label)' }}
                         >
-                          {spec.desc}
+                          {t(`specialtyDesc${i}` as UIKey)}
                         </div>
                       </div>
                     </button>
@@ -367,12 +367,11 @@ export default function DetectiveCreation({ onComplete, onBack, fastMode = false
 
             {/* Badge */}
             <div>
-              <label className="block font-detective text-xs tracking-widest uppercase mb-3" style={{ color: 'rgba(245,166,35,0.6)' }}>
+              <label className="block font-detective text-xs tracking-widest uppercase mb-3" style={{ color: 'rgba(245,166,35,0.9)' }}>
                 {t('badge')}
               </label>
               <div className="flex gap-2.5">
-                {BADGE_NAMES.map((badgeName, i) => {
-                  const BadgeC = BADGE_COMPONENTS[i];
+                {BADGE_COMPONENTS.map((BadgeC, i) => {
                   const sel = badge === i;
                   return (
                     <button
@@ -389,9 +388,9 @@ export default function DetectiveCreation({ onComplete, onBack, fastMode = false
                       </div>
                       <span
                         className="font-detective"
-                        style={{ color: sel ? accent : 'rgba(255,255,255,0.22)', fontSize: '0.58rem', letterSpacing: '0.12em' }}
+                        style={{ color: sel ? accent : 'rgba(255,255,255,0.65)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}
                       >
-                        {badgeName.toUpperCase()}
+                        {t(`badgeShape${i}` as UIKey)}
                       </span>
                     </button>
                   );
@@ -408,31 +407,31 @@ export default function DetectiveCreation({ onComplete, onBack, fastMode = false
                 transition: 'border-color 0.4s ease',
               }}
             >
-              <div className="font-detective mb-3" style={{ color: 'rgba(255,255,255,0.18)', fontSize: '0.48rem', letterSpacing: '0.28em' }}>
+              <div className="font-detective mb-3" style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}>
                 {t('ciuBerlin')}
               </div>
               <div className="flex items-center gap-4">
                 <div style={{ flexShrink: 0, width: 46, height: 58, overflow: 'hidden' }}>
                   <img
-                    src={`/characters/${photo}.png`}
-                    alt="Agent"
+                    src={`./characters/${photo}.webp`}
+                    alt=""
                     style={{ width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'bottom' }}
                   />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div
                     className="font-detective text-base mb-0.5"
-                    style={{ color: name.trim() ? 'var(--text-primary)' : 'rgba(255,255,255,0.15)', letterSpacing: '0.06em' }}
+                    style={{ color: name.trim() ? 'var(--text-primary)' : 'rgba(255,255,255,0.65)', letterSpacing: '0.06em' }}
                   >
                     {name.trim() || '— — —'}
                   </div>
-                  <div className="font-detective mb-1.5" style={{ color: accent, opacity: 0.7, fontSize: '0.55rem', letterSpacing: '0.1em' }}>
-                    {SPECIALTIES[specialty].icon} {t(SPECIALTY_KEYS[specialty]).toUpperCase()}
+                  <div className="font-detective mb-1.5" style={{ color: accent, opacity: 0.85, fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}>
+                    {SPECIALTIES[specialty].icon} {t(SPECIALTY_KEYS[specialty]).toLocaleUpperCase(lang)}
                   </div>
-                  <div className="font-detective" style={{ color: 'rgba(255,255,255,0.2)', fontSize: '0.48rem', letterSpacing: '0.18em' }}>
+                  <div className="font-detective" style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}>
                     {t('rankJuniorCard')}
                   </div>
-                  <div className="font-detective mt-0.5" style={{ color: '#7ABF6A', fontSize: '0.48rem', letterSpacing: '0.15em' }}>
+                  <div className="font-detective mt-0.5" style={{ color: '#7ABF6A', fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}>
                     {t('activeStatus')}
                   </div>
                 </div>
@@ -450,7 +449,7 @@ export default function DetectiveCreation({ onComplete, onBack, fastMode = false
               style={{
                 background: canProceed ? `${accent}12` : 'rgba(255,255,255,0.02)',
                 border: `1px solid ${canProceed ? `${accent}55` : 'rgba(255,255,255,0.07)'}`,
-                color: canProceed ? accent : 'rgba(255,255,255,0.15)',
+                color: canProceed ? accent : 'rgba(255,255,255,0.65)',
                 cursor: canProceed ? 'pointer' : 'not-allowed',
                 letterSpacing: '0.28em',
                 boxShadow: canProceed ? `0 0 32px ${accent}14` : 'none',
@@ -458,7 +457,7 @@ export default function DetectiveCreation({ onComplete, onBack, fastMode = false
             >
               {t('beginInvestigation')}
             </button>
-            <p className="text-center font-detective" style={{ color: 'rgba(255,255,255,0.15)', fontSize: '0.55rem', letterSpacing: '0.1em' }}>
+            <p className="text-center font-detective" style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}>
               {t('orPressEnter')}
             </p>
           </div>

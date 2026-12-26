@@ -10,6 +10,13 @@
   --accent-dim: #C4841A;
   --text-primary: #E8E8E0;
   --text-muted: #9CA3AF;
+  --text-secondary: #D3D6DB;
+  --panel: rgba(10, 8, 6, 0.88);
+
+  /* In-game text sizes: grow with the viewport, never below ~13px */
+  --fs-label: clamp(0.8125rem, 0.75rem + 0.25vw, 1rem);
+  --fs-body: clamp(1rem, 0.92rem + 0.3vw, 1.25rem);
+  --fs-title: clamp(1.15rem, 1rem + 0.6vw, 1.6rem);
   --danger: #E05A47;
   --success: #7ABF6A;
 }
@@ -63,7 +70,7 @@ body {
   pointer-events: none;
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at center, transparent 50%, rgba(10, 12, 18, 0.75) 100%);
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(10, 12, 18, 0.5) 100%);
   z-index: 10;
 }
 
@@ -140,8 +147,8 @@ body {
 
 /* Title screen click-to-begin pulsing hint */
 @keyframes clickHintPulse {
-  0%, 100% { opacity: 0.55; }
-  50% { opacity: 0.15; }
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
 }
 .click-hint-pulse {
   animation: clickHintPulse 2.2s ease-in-out infinite;
@@ -182,6 +189,35 @@ body {
 
 .fade-in {
   animation: fadeIn 0.8s ease forwards;
+}
+
+/* Screen change */
+.fade-in-fast,
+.screen-enter {
+  animation: fadeIn 0.2s ease;
+}
+
+/* Verdict stamp: readable from the first frame, only the scale is animated.
+   Uses the separate `scale` property so it doesn't override the inline rotation. */
+@keyframes verdictStamp {
+  from { scale: 1.2; }
+  to { scale: 1; }
+}
+.verdict-stamp {
+  animation: verdictStamp 0.18s ease-out;
+}
+
+/* Clue hotspots: keyboard focus ring */
+.clue-hotspot {
+  cursor: pointer;
+  pointer-events: all;
+  outline: none;
+}
+.clue-hotspot .focus-ring {
+  opacity: 0;
+}
+.clue-hotspot:focus-visible .focus-ring {
+  opacity: 1;
 }
 
 /* Evidence pin drop */

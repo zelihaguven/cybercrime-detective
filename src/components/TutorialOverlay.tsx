@@ -39,7 +39,7 @@ export default function TutorialOverlay({ onDone }: Props) {
       style={
         isMobile
           ? { bottom: 80, left: 10, right: 10 }
-          : { bottom: 84, left: 24, maxWidth: 420 }
+          : { bottom: 84, left: 24, maxWidth: 520 }
       }
     >
       <div
@@ -68,7 +68,7 @@ export default function TutorialOverlay({ onDone }: Props) {
           </div>
           <span
             className="font-detective"
-            style={{ color: 'rgba(245,166,35,0.35)', fontSize: '0.52rem', letterSpacing: '0.2em' }}
+            style={{ color: 'var(--text-secondary)', fontSize: 'var(--fs-label)', letterSpacing: '0.1em' }}
           >
             {step + 1} / {steps.length}
           </span>
@@ -84,8 +84,8 @@ export default function TutorialOverlay({ onDone }: Props) {
               className="font-detective mb-1.5"
               style={{
                 color: 'var(--accent)',
-                fontSize: isMobile ? '0.68rem' : '0.74rem',
-                letterSpacing: '0.1em',
+                fontSize: 'var(--fs-body)',
+                letterSpacing: '0.05em',
               }}
             >
               {current.title}
@@ -93,9 +93,9 @@ export default function TutorialOverlay({ onDone }: Props) {
             <p
               className="font-sans"
               style={{
-                color: 'rgba(255,255,255,0.68)',
-                lineHeight: 1.7,
-                fontSize: isMobile ? '0.75rem' : '0.8rem',
+                color: 'var(--text-primary)',
+                lineHeight: 1.6,
+                fontSize: 'var(--fs-body)',
               }}
             >
               {current.desc}
@@ -109,13 +109,13 @@ export default function TutorialOverlay({ onDone }: Props) {
             onClick={handleSkip}
             className="font-detective tracking-widest uppercase"
             style={{
-              color: 'rgba(255,255,255,0.18)',
+              color: 'var(--text-secondary)',
               background: 'none',
               border: 'none',
               cursor: 'pointer',
-              fontSize: '0.58rem',
-              letterSpacing: '0.15em',
-              padding: '4px 0',
+              fontSize: 'var(--fs-label)',
+              letterSpacing: '0.08em',
+              minHeight: 44,
             }}
           >
             {t('tutorialSkip')}
@@ -127,9 +127,10 @@ export default function TutorialOverlay({ onDone }: Props) {
               background: 'rgba(245,166,35,0.1)',
               border: '1px solid rgba(245,166,35,0.45)',
               color: 'var(--accent)',
-              letterSpacing: '0.18em',
-              fontSize: '0.65rem',
-              padding: isMobile ? '7px 14px' : '8px 18px',
+              letterSpacing: '0.1em',
+              fontSize: 'var(--fs-label)',
+              minHeight: 44,
+              padding: '8px 18px',
               cursor: 'pointer',
             }}
           >

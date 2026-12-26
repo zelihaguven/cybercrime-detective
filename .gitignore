@@ -26,3 +26,7 @@ dist-ssr
 
 # Local multiplayer room database
 rooms.db*
+
+# Playwright
+test-results/
+playwright-report/

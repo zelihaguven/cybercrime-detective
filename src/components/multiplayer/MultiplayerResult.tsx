@@ -1,36 +1,36 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useLanguage } from '../../contexts/LanguageContext';
-import { useRoom } from '../../hooks/useRoom';
+import type { Room } from '../../types/room';
 import { resetRoom } from '../../utils/roomActions';
 import { getLevelById } from '../../data/levels';
 
 interface Props {
+  room: Room;
   roomCode: string;
   playerId: string;
+  onGameStarted: () => void;
   onPlayAgain: () => void;
   onReturnTitle: () => void;
 }
 
-export default function MultiplayerResult({ roomCode, playerId, onPlayAgain, onReturnTitle }: Props) {
+export default function MultiplayerResult({ room, roomCode, playerId, onGameStarted, onPlayAgain, onReturnTitle }: Props) {
   const { t, lang } = useLanguage();
-  const { room } = useRoom(roomCode, playerId);
-  const [mounted, setMounted] = useState(false);
-  const [stampVisible, setStampVisible] = useState(false);
+  // The host's reset clears the shared result, so keep the finished round
+  const [finished] = useState(room);
 
+  // Follow the host into the next round, even from this screen
   useEffect(() => {
-    const t1 = setTimeout(() => setMounted(true), 80);
-    const t2 = setTimeout(() => setStampVisible(true), 400);
-    return () => { clearTimeout(t1); clearTimeout(t2); };
-  }, []);
+    if (room.phase === 'clue-review' && room.status === 'active') onGameStarted();
+  }, [room.phase, room.status, onGameStarted]);
 
-  const level = room ? getLevelById(room.selectedCase, lang) : undefined;
-  const result = room?.accusationResult;
+  const level = getLevelById(finished.selectedCase, lang);
+  const result = finished.accusationResult;
   const correct = result?.correct ?? false;
   const chosenOption = level?.accusationOptions.find((o) => o.id === result?.choice);
   const correctOption = level?.accusationOptions.find((o) => o.id === level.correctAnswer);
 
-  const players = room ? Object.entries(room.players ?? {}) : [];
-  const isHost = room?.players?.[playerId]?.isHost ?? false;
+  const players = Object.entries(finished.players ?? {});
+  const isHost = finished.players?.[playerId]?.isHost ?? false;
 
   const handlePlayAgain = () => {
     if (isHost) resetRoom(roomCode);
@@ -39,12 +39,11 @@ export default function MultiplayerResult({ roomCode, playerId, onPlayAgain, onR
 
   return (
     <div
-      className="absolute inset-0 flex items-center justify-center transition-opacity duration-700"
+      className="absolute inset-0 flex items-center justify-center"
       style={{
         background: correct
           ? 'radial-gradient(ellipse at 50% 25%, rgba(18,30,18,0.97) 0%, #07050C 65%)'
           : 'radial-gradient(ellipse at 50% 25%, rgba(30,12,10,0.97) 0%, #07050C 65%)',
-        opacity: mounted ? 1 : 0,
       }}
     >
       <div className="scanlines absolute inset-0 pointer-events-none opacity-30" />
@@ -54,14 +53,13 @@ export default function MultiplayerResult({ roomCode, playerId, onPlayAgain, onR
         {/* Verdict stamp */}
         <div className="text-center mb-7">
           <div
-            className="inline-block font-detective px-10 py-4 transition-all duration-700"
+            className="inline-block font-detective px-10 py-4 verdict-stamp"
             style={{
               border: `2px solid ${correct ? 'rgba(122,191,106,0.6)' : 'rgba(224,90,71,0.6)'}`,
               color: correct ? 'rgba(122,191,106,0.9)' : 'rgba(224,90,71,0.9)',
               letterSpacing: '0.35em',
               fontSize: '1.7rem',
-              opacity: stampVisible ? 1 : 0,
-              transform: stampVisible ? 'scale(1) rotate(-2deg)' : 'scale(1.2) rotate(-2deg)',
+              transform: 'rotate(-2deg)',
             }}
           >
             {correct ? t('mpResultCorrect') : t('mpResultWrong')}
@@ -71,19 +69,19 @@ export default function MultiplayerResult({ roomCode, playerId, onPlayAgain, onR
         {/* Accusation summary */}
         <div className="mb-5" style={{ background: 'rgba(255,255,255,0.025)', border: '1px solid rgba(255,255,255,0.07)', padding: '20px' }}>
           <div className="mb-4">
-            <div className="font-detective text-xs mb-1" style={{ color: 'rgba(255,255,255,0.3)', letterSpacing: '0.2em', fontSize: '0.6rem' }}>
+            <div className="font-detective text-xs mb-1" style={{ color: 'rgba(255,255,255,0.72)', letterSpacing: '0.08em', fontSize: 'var(--fs-label)' }}>
               {t('mpChoiceWas')}
             </div>
-            <div className="font-detective text-sm" style={{ color: correct ? '#7ABF6A' : 'var(--danger)', letterSpacing: '0.06em', fontSize: '0.75rem' }}>
+            <div className="font-detective text-sm" style={{ color: correct ? '#7ABF6A' : 'var(--danger)', letterSpacing: '0.06em', fontSize: 'var(--fs-label)' }}>
               {chosenOption?.label ?? result?.choice}
             </div>
           </div>
           {!correct && (
             <div>
-              <div className="font-detective text-xs mb-1" style={{ color: 'rgba(255,255,255,0.3)', letterSpacing: '0.2em', fontSize: '0.6rem' }}>
+              <div className="font-detective text-xs mb-1" style={{ color: 'rgba(255,255,255,0.72)', letterSpacing: '0.08em', fontSize: 'var(--fs-label)' }}>
                 {t('mpCorrectWas')}
               </div>
-              <div className="font-detective text-sm" style={{ color: '#7ABF6A', letterSpacing: '0.06em', fontSize: '0.75rem' }}>
+              <div className="font-detective text-sm" style={{ color: '#7ABF6A', letterSpacing: '0.06em', fontSize: 'var(--fs-label)' }}>
                 {correctOption?.label}
               </div>
             </div>
@@ -92,20 +90,20 @@ export default function MultiplayerResult({ roomCode, playerId, onPlayAgain, onR
 
         {/* Outcome text */}
         <div className="mb-5 px-4 py-4" style={{ background: correct ? 'rgba(122,191,106,0.04)' : 'rgba(224,90,71,0.04)', border: `1px solid ${correct ? 'rgba(122,191,106,0.15)' : 'rgba(224,90,71,0.15)'}` }}>
-          <p className="font-serif italic text-sm" style={{ color: 'rgba(255,255,255,0.6)', lineHeight: 1.8 }}>
+          <p className="font-serif italic text-sm" style={{ color: 'rgba(255,255,255,0.72)', lineHeight: 1.8 }}>
             {correct ? level?.successOutcome : level?.failureOutcome}
           </p>
         </div>
 
         {/* Team list */}
         <div className="mb-6">
-          <div className="font-detective text-xs mb-3" style={{ color: 'rgba(255,255,255,0.3)', letterSpacing: '0.2em', fontSize: '0.6rem' }}>
+          <div className="font-detective text-xs mb-3" style={{ color: 'rgba(255,255,255,0.72)', letterSpacing: '0.08em', fontSize: 'var(--fs-label)' }}>
             {t('mpPlayers')}
           </div>
           <div className="flex flex-wrap gap-2">
             {players.map(([id, player]) => (
               <div key={id} className="px-3 py-1.5" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }}>
-                <span className="font-detective text-xs" style={{ color: id === playerId ? 'var(--accent)' : 'rgba(255,255,255,0.5)', fontSize: '0.65rem' }}>
+                <span className="font-detective text-xs" style={{ color: id === playerId ? 'var(--accent)' : 'rgba(255,255,255,0.65)', fontSize: 'var(--fs-label)' }}>
                   {player.name}{player.isHost ? ` (${t('mpHost')})` : ''}
                 </span>
               </div>
@@ -133,9 +131,9 @@ export default function MultiplayerResult({ roomCode, playerId, onPlayAgain, onR
             style={{
               background: 'transparent',
               border: '1px solid rgba(255,255,255,0.08)',
-              color: 'rgba(255,255,255,0.3)',
+              color: 'rgba(255,255,255,0.72)',
               letterSpacing: '0.15em',
-              fontSize: '0.62rem',
+              fontSize: 'var(--fs-label)',
             }}
           >
             {t('mpReturnTitle')}

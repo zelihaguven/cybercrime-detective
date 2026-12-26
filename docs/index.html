@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
+<title>CyberCrime Detective</title>
+<meta name="description" content="A browser game for students aged 13 to 18 who learn cyber security by solving cases. Watch the solo and the team mode.">
+<meta property="og:title" content="CyberCrime Detective">
+<meta property="og:description" content="Learn cyber security by solving the case.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://zelihaguven.github.io/cybercrime-detective/media/solo-poster.jpg">
+<link rel="icon" href="media/badge.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/special-elite.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="masthead">
+  <h1>CyberCrime <span>Detective</span></h1>
+  <p class="lead">A text says your parcel is waiting. A classmate's exam photo is in every group chat. Find out what happened, and name the attack.</p>
+  <p>A browser game for students aged 13 to 18, in English, German and Turkish. It won Best EdGame and Best Design at the SEMCON26 demo day.</p>
+  <p class="note">The game is not online to play at the moment. These two films show how it works.</p>
+</header>
+
+<main>
+  <section class="mode" aria-labelledby="solo">
+    <video controls preload="none" width="1280" height="720" poster="media/solo-poster.jpg" aria-label="Film of the solo mode, 23 seconds, music and on-screen text, no speech">
+      <source src="media/solo.mp4" type="video/mp4">
+      <a href="media/solo.mp4">Watch the solo film</a>
+    </video>
+    <div class="mode-text">
+      <h2 id="solo">On your own</h2>
+      <p>Walk through the scene and click what looks wrong. Every clue goes on the evidence board. Once you have the required ones, you make your accusation.</p>
+      <p>Six cases, from a fake parcel text to a forged email from the boss.</p>
+    </div>
+  </section>
+
+  <section class="mode mode-team" aria-labelledby="team">
+    <div class="mode-text">
+      <h2 id="team">In a team</h2>
+      <p>One player opens a room and shares its four-digit code. The clues are dealt among two to four players, so nobody sees all of them.</p>
+      <p>You have to tell each other what you found before the lead detective submits the shared accusation. Four cases are made for this.</p>
+    </div>
+    <video controls preload="none" width="1280" height="720" poster="media/team-poster.jpg" aria-label="Film of the team mode, 22 seconds, music and on-screen text, no speech">
+      <source src="media/team.mp4" type="video/mp4">
+      <a href="media/team.mp4">Watch the team film</a>
+    </video>
+  </section>
+
+  <section class="cases" aria-labelledby="cases">
+    <h2 id="cases">The case files</h2>
+    <ol class="scenes">
+      <li><img src="media/case-1.webp" width="1200" height="675" loading="lazy" alt="A sunny kitchen with a phone, a tablet and a note on the fridge"><h3>The Morning Message</h3><p>Hilde Bauer, 72</p></li>
+      <li><img src="media/case-2.webp" width="1200" height="675" loading="lazy" alt="A dark gaming room with a game and a chat open on two monitors"><h3>Link in the Chat</h3><p>Luca Bianchi, 15</p></li>
+      <li><img src="media/case-3.webp" width="1200" height="675" loading="lazy" alt="A bright home office with pinboards and a drawing tablet"><h3>The Creative Compromise</h3><p>Priya Sharma, 31</p></li>
+      <li><img src="media/case-4.webp" width="1200" height="675" loading="lazy" alt="A café back office with a red warning on the computer screen"><h3>Wednesday Morning Crisis</h3><p>Marcus Frei, 44</p></li>
+      <li><img src="media/case-5.webp" width="1200" height="675" loading="lazy" alt="A school IT room with a traffic graph shooting up"><h3>The Exam That Never Happened</h3><p>Gymnasium Lichtenberg</p></li>
+      <li><img src="media/case-6.webp" width="1200" height="675" loading="lazy" alt="A company IT room at night in front of the city skyline"><h3>The Midnight Heist</h3><p>TechCorp AG</p></li>
+    </ol>
+    <h3 class="team-title">Team cases</h3>
+    <ol class="folders" start="7">
+      <li>The Leaked Exam</li>
+      <li>The Fake Webshop</li>
+      <li>The Voice That Wasn't Hers</li>
+      <li>The Free Poster</li>
+    </ol>
+  </section>
+</main>
+
+<footer>
+  <p>Built as a team project for Design Thinking and UX at Hochschule Heilbronn, 2026.</p>
+  <p><a href="https://github.com/zelihaguven/cybercrime-detective">Source code</a> <a href="https://github.com/zelihaguven/cybercrime-detective/blob/main/CyberCrime_Detective_GDD.pdf">Game design document (PDF)</a></p>
+</footer>
+</body>
+</html>

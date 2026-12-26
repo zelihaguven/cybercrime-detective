@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import type { Detective, Level } from '../types/game';
-import { getRankProgress, getRankColor } from '../utils/detective';
+import { RANK_KEYS, getRankProgress, getRankColor } from '../utils/detective';
 import { OUTFIT_ACCENT_COLORS } from './CharacterSVG';
 import CharacterSVG from './CharacterSVG';
+import VictimPortrait from './VictimPortrait';
 import { useIsMobile } from '../utils/responsive';
 import { useLanguage } from '../contexts/LanguageContext';
+import type { UIKey } from '../i18n/ui';
 import { BADGES } from '../data/badges';
 import { SPECIALTIES } from '../data/characters';
 
@@ -33,23 +35,23 @@ export default function DetectiveOffice({ detective, levels, onSelectCase, onNew
 
   if (isMobile) {
     return (
-      <div className="absolute inset-0 overflow-y-auto" style={{ background: '#080608' }}>
+      <div className="absolute inset-0 overflow-y-auto" style={{ background: 'linear-gradient(rgba(8,10,18,0.78), rgba(8,8,14,0.9)), url(./characters/unit-main-room.webp) center / cover' }}>
         <div className="scanlines fixed inset-0 pointer-events-none opacity-30" />
         {/* Compact header */}
         <div className="relative z-10 px-4 pt-4 pb-3" style={{ borderBottom: '1px solid rgba(245,166,35,0.09)', background: 'rgba(6,4,8,0.88)' }}>
           <div className="flex items-center gap-3">
             {detective.photo
-              ? <img src={`/characters/${detective.photo}.png`} alt={detective.name} style={{ width: 48, height: 60, objectFit: 'contain', objectPosition: 'bottom' }} />
+              ? <img src={`./characters/${detective.photo}.webp`} alt={detective.name} style={{ width: 48, height: 60, objectFit: 'contain', objectPosition: 'bottom' }} />
               : detective.appearance ? <CharacterSVG appearance={detective.appearance} size={48}/> : <span className="text-3xl">🕵️</span>}
             <div className="flex-1 min-w-0">
               <div className="font-detective text-base" style={{ color: 'var(--text-primary)' }}>Det. {detective.name}</div>
-              <div className="font-detective" style={{ color: rankColor, fontSize: '0.58rem', letterSpacing: '0.12em' }}>{detective.rank.toUpperCase()}</div>
-              <div className="font-detective" style={{ color: 'rgba(255,255,255,0.3)', fontSize: '0.52rem' }}>{detective.completedCases.length}/{levels.length} cases · {detective.xp} XP</div>
+              <div className="font-detective" style={{ color: rankColor, fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}>{t(RANK_KEYS[detective.rank]).toLocaleUpperCase(lang)}</div>
+              <div className="font-detective" style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)' }}>{detective.completedCases.length}/{levels.length} {t('casesShort')} · {detective.xp} XP</div>
             </div>
             <button
               onClick={onNewDetective}
               className="font-detective px-2 py-1"
-              style={{ border: '1px solid rgba(255,255,255,0.1)', color: 'rgba(255,255,255,0.3)', fontSize: '0.52rem' }}
+              style={{ border: '1px solid rgba(255,255,255,0.1)', color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)' }}
             >↺</button>
           </div>
           {/* XP bar */}
@@ -86,7 +88,7 @@ export default function DetectiveOffice({ detective, levels, onSelectCase, onNew
             <button
               onClick={() => onSelectCase(selected)}
               className="w-full font-detective text-sm py-3 tracking-widest uppercase"
-              style={{ background: 'rgba(245,166,35,0.1)', border: '1px solid rgba(245,166,35,0.5)', color: 'var(--accent)', letterSpacing: '0.22em' }}
+              style={{ background: '#4A3210', border: '1px solid rgba(245,166,35,0.7)', color: 'var(--accent)', letterSpacing: '0.12em' }}
             >
               {t('openCaseFile')}
             </button>
@@ -99,7 +101,7 @@ export default function DetectiveOffice({ detective, levels, onSelectCase, onNew
   return (
     <div
       className="absolute inset-0"
-      style={{ background: '#080608', overflow: 'hidden' }}
+      style={{ background: 'linear-gradient(rgba(8,10,18,0.78), rgba(8,8,14,0.9)), url(./characters/unit-main-room.webp) center / cover', overflow: 'hidden' }}
     >
       {/* Office atmosphere glow */}
       <div className="absolute pointer-events-none" style={{ top: '30%', left: '50%', transform: 'translate(-50%, -50%)', width: 700, height: 300, background: 'radial-gradient(ellipse, rgba(255,180,60,0.025) 0%, transparent 70%)' }} />
@@ -110,10 +112,10 @@ export default function DetectiveOffice({ detective, levels, onSelectCase, onNew
         {/* ── Sidebar ── */}
         <aside
           style={{
-            width: 230,
+            width: 250,
             borderRight: '1px solid rgba(245,166,35,0.09)',
             background: 'rgba(6,4,8,0.88)',
-            padding: '28px 20px',
+            padding: '20px',
             display: 'flex',
             flexDirection: 'column',
             flexShrink: 0,
@@ -121,16 +123,16 @@ export default function DetectiveOffice({ detective, levels, onSelectCase, onNew
           }}
         >
           {/* Unit badge */}
-          <div className="mb-7">
-            <div className="font-detective text-xs" style={{ color: 'rgba(245,166,35,0.38)', letterSpacing: '0.3em', fontSize: '0.58rem' }}>CIU BERLIN</div>
-            <div className="font-detective text-xs mt-0.5" style={{ color: 'rgba(255,255,255,0.12)', letterSpacing: '0.2em', fontSize: '0.52rem' }}>CYBERCRIME DIVISION</div>
+          <div className="mb-4">
+            <div className="font-detective text-xs" style={{ color: 'rgba(245,166,35,0.9)', letterSpacing: '0.08em', fontSize: 'var(--fs-label)' }}>CIU BERLIN</div>
+            <div className="font-detective text-xs mt-0.5" style={{ color: 'rgba(255,255,255,0.72)', letterSpacing: '0.08em', fontSize: 'var(--fs-label)' }}>{t('cyberDivision')}</div>
           </div>
 
           {/* Detective card */}
-          <div style={{ background: 'rgba(255,255,255,0.025)', border: `1px solid ${avatarColor}20`, padding: '16px', marginBottom: 24 }}>
+          <div style={{ background: 'rgba(255,255,255,0.025)', border: `1px solid ${avatarColor}20`, padding: '12px', marginBottom: 16 }}>
             <div className="flex justify-center mb-2">
               {detective.photo
-                ? <img src={`/characters/${detective.photo}.png`} alt={detective.name} style={{ width: 80, height: 100, objectFit: 'contain', objectPosition: 'bottom' }} />
+                ? <img src={`./characters/${detective.photo}.webp`} alt={detective.name} style={{ width: 80, height: 100, objectFit: 'contain', objectPosition: 'bottom' }} />
                 : detective.appearance
                   ? <CharacterSVG appearance={detective.appearance} size={80}/>
                   : <span className="text-4xl">🕵️</span>}
@@ -139,15 +141,15 @@ export default function DetectiveOffice({ detective, levels, onSelectCase, onNew
               <div className="font-detective text-sm" style={{ color: 'var(--text-primary)', letterSpacing: '0.06em' }}>
                 Det. {detective.name}
               </div>
-              <div className="font-detective mt-1" style={{ color: rankColor, fontSize: '0.58rem', letterSpacing: '0.14em', opacity: 0.85 }}>
-                {detective.rank.toUpperCase()}
+              <div className="font-detective mt-1" style={{ color: rankColor, fontSize: 'var(--fs-label)', letterSpacing: '0.08em', opacity: 0.85 }}>
+                {t(RANK_KEYS[detective.rank]).toLocaleUpperCase(lang)}
               </div>
             </div>
             {/* XP bar */}
             <div className="mt-3">
               <div className="flex justify-between mb-1.5">
-                <span className="font-detective" style={{ color: 'rgba(255,255,255,0.28)', fontSize: '0.52rem', letterSpacing: '0.1em' }}>XP</span>
-                <span className="font-detective" style={{ color: 'rgba(255,255,255,0.28)', fontSize: '0.52rem' }}>{detective.xp}</span>
+                <span className="font-detective" style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}>XP</span>
+                <span className="font-detective" style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)' }}>{detective.xp}</span>
               </div>
               <div style={{ height: 3, background: 'rgba(255,255,255,0.07)', borderRadius: 2 }}>
                 <div
@@ -165,14 +167,13 @@ export default function DetectiveOffice({ detective, levels, onSelectCase, onNew
           </div>
 
           {/* Stats */}
-          <div className="space-y-3 mb-8">
+          <div className="space-y-2 mb-5">
             {[
               { label: t('casesSolved'), value: detective.completedCases.length, color: '#7ABF6A' },
               { label: t('openCasesLabel'), value: levels.length - detective.completedCases.length, color: '#E05A47' },
-              { label: t('totalXP'), value: detective.xp, color: rankColor },
             ].map(({ label, value, color }) => (
               <div key={label} className="flex justify-between items-center">
-                <span className="font-detective" style={{ color: 'rgba(255,255,255,0.28)', fontSize: '0.55rem', letterSpacing: '0.15em' }}>{label}</span>
+                <span className="font-detective" style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}>{label}</span>
                 <span className="font-detective text-sm" style={{ color }}>{value}</span>
               </div>
             ))}
@@ -184,35 +185,28 @@ export default function DetectiveOffice({ detective, levels, onSelectCase, onNew
             const SPECIALTY_CLUE_TYPES = ['screenshot', 'witness', 'note', 'photo'];
             const clueType = SPECIALTY_CLUE_TYPES[detective.specialty ?? 0];
             const CLUE_ICONS: Record<string, string> = { screenshot: '🖥️', witness: '🗣️', note: '📄', photo: '📷' };
-            const clueTypeLabels: Record<string, { en: string; de: string }> = {
-              screenshot: { en: 'digital clues', de: 'digitale Hinweise' },
-              witness: { en: 'witness statements', de: 'Zeugenaussagen' },
-              note: { en: 'field notes', de: 'Feldnotizen' },
-              photo: { en: 'photographs', de: 'Fotos' },
-            };
-            const label = clueTypeLabels[clueType]?.[lang as 'en' | 'de'] ?? clueType;
             return (
-              <div className="mb-6 px-3 py-2.5" style={{ background: 'rgba(185,143,212,0.05)', border: '1px solid rgba(185,143,212,0.15)' }}>
+              <div className="mb-4 px-3 py-2" style={{ background: 'rgba(185,143,212,0.05)', border: '1px solid rgba(185,143,212,0.15)' }}>
                 <div className="flex items-center gap-1.5 mb-1">
                   <span style={{ fontSize: '0.85rem' }}>{spec.icon}</span>
-                  <span className="font-detective" style={{ color: 'rgba(185,143,212,0.8)', fontSize: '0.55rem', letterSpacing: '0.15em' }}>
-                    {lang === 'de' ? 'FACHGEBIET' : 'SPECIALTY'}
+                  <span className="font-detective" style={{ color: 'rgba(185,143,212,0.8)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}>
+                    {t('specialty').toLocaleUpperCase(lang)}
                   </span>
                 </div>
-                <div className="font-detective" style={{ color: 'rgba(255,255,255,0.55)', fontSize: '0.6rem', letterSpacing: '0.06em' }}>
-                  {spec.label}
+                <div className="font-detective" style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)', letterSpacing: '0.06em' }}>
+                  {t(`specialty${detective.specialty ?? 0}` as UIKey)}
                 </div>
-                <div className="font-detective mt-1" style={{ color: 'rgba(185,143,212,0.55)', fontSize: '0.52rem', letterSpacing: '0.06em' }}>
-                  {CLUE_ICONS[clueType]} +5 XP {lang === 'de' ? 'pro' : 'per'} {label}
+                <div className="font-detective mt-1" style={{ color: 'rgba(185,143,212,0.55)', fontSize: 'var(--fs-label)', letterSpacing: '0.06em' }}>
+                  {CLUE_ICONS[clueType]} {t(`specialtyPerk${detective.specialty ?? 0}` as UIKey)}
                 </div>
               </div>
             );
           })()}
 
           {/* Badges */}
-          <div className="mb-6">
-            <div className="font-detective mb-2" style={{ color: 'rgba(255,255,255,0.18)', fontSize: '0.52rem', letterSpacing: '0.2em' }}>
-              {lang === 'de' ? 'ABZEICHEN' : 'BADGES'}
+          <div className="mb-4">
+            <div className="font-detective mb-2" style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}>
+              {t('badgesTitle')}
             </div>
             <div className="flex flex-wrap gap-1.5">
               {BADGES.map((badge) => {
@@ -220,7 +214,7 @@ export default function DetectiveOffice({ detective, levels, onSelectCase, onNew
                 return (
                   <div
                     key={badge.id}
-                    title={badge.desc[lang as 'en' | 'de'] ?? badge.desc.en}
+                    title={`${badge.name[lang]}: ${badge.desc[lang]}`}
                     style={{
                       width: 32,
                       height: 32,
@@ -230,7 +224,7 @@ export default function DetectiveOffice({ detective, levels, onSelectCase, onNew
                       fontSize: '1rem',
                       background: earned ? 'rgba(245,166,35,0.1)' : 'rgba(255,255,255,0.03)',
                       border: `1px solid ${earned ? 'rgba(245,166,35,0.35)' : 'rgba(255,255,255,0.07)'}`,
-                      opacity: earned ? 1 : 0.3,
+                      opacity: earned ? 1 : 0.5,
                       cursor: 'default',
                     }}
                   >
@@ -243,18 +237,19 @@ export default function DetectiveOffice({ detective, levels, onSelectCase, onNew
 
           {/* Unit members */}
           <div className="mt-auto">
-            <div className="font-detective mb-3" style={{ color: 'rgba(255,255,255,0.18)', fontSize: '0.52rem', letterSpacing: '0.2em' }}>{t('unitOnDuty')}</div>
-            {[
-              { emoji: '🧔', name: 'Weber', color: '#5B8DD9' },
-              { emoji: '👩‍💻', name: 'Mia', color: '#7ABF6A' },
-              { emoji: '🕵️', name: 'Jonas', color: '#D4A070' },
-            ].map(({ emoji, name, color }) => (
-              <div key={name} className="flex items-center gap-2 mb-2">
-                <span className="text-base">{emoji}</span>
-                <span className="font-detective" style={{ color, fontSize: '0.65rem', letterSpacing: '0.12em' }}>{name}</span>
-                <div className="ml-auto w-1.5 h-1.5 rounded-full" style={{ background: '#7ABF6A', boxShadow: '0 0 6px rgba(122,191,106,0.9)' }} />
-              </div>
-            ))}
+            <div className="font-detective mb-3" style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}>{t('unitOnDuty')}</div>
+            <div className="flex justify-between">
+              {[
+                { id: 'weber', name: 'Weber', color: '#7FA8EA' },
+                { id: 'mia', name: 'Mia', color: '#7ABF6A' },
+                { id: 'jonas', name: 'Jonas', color: '#D4A070' },
+              ].map(({ id, name, color }) => (
+                <div key={id} className="text-center">
+                  <img src={`./characters/${id}.webp`} alt="" width={52} height={52} style={{ borderRadius: '50%', objectFit: 'cover', objectPosition: 'top', border: `2px solid ${color}`, background: '#141A24' }} />
+                  <div className="font-detective mt-1" style={{ color, fontSize: 'var(--fs-label)' }}>{name}</div>
+                </div>
+              ))}
+            </div>
 
             <button
               onClick={onNewDetective}
@@ -262,12 +257,12 @@ export default function DetectiveOffice({ detective, levels, onSelectCase, onNew
               style={{
                 background: 'transparent',
                 border: '1px solid rgba(255,255,255,0.07)',
-                color: 'rgba(255,255,255,0.2)',
+                color: 'rgba(255,255,255,0.72)',
                 letterSpacing: '0.18em',
-                fontSize: '0.52rem',
+                fontSize: 'var(--fs-label)',
               }}
               onMouseEnter={(e) => { e.currentTarget.style.color = 'rgba(224,90,71,0.7)'; e.currentTarget.style.borderColor = 'rgba(224,90,71,0.3)'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.color = 'rgba(255,255,255,0.2)'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.07)'; }}
+              onMouseLeave={(e) => { e.currentTarget.style.color = 'rgba(255,255,255,0.72)'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.07)'; }}
             >
               {t('newDetective')}
             </button>
@@ -286,7 +281,10 @@ export default function DetectiveOffice({ detective, levels, onSelectCase, onNew
                 {t('investigationBoard')}
               </h2>
               <p className="font-serif italic text-sm mt-0.5" style={{ color: 'var(--text-muted)' }}>
-                {detective.completedCases.length} of {levels.length} cases closed · {levels.length - detective.completedCases.length} active
+                {t('casesSummary')
+                  .replace('{done}', String(detective.completedCases.length))
+                  .replace('{total}', String(levels.length))
+                  .replace('{open}', String(levels.length - detective.completedCases.length))}
               </p>
             </div>
             {selected !== null && (
@@ -313,7 +311,7 @@ export default function DetectiveOffice({ detective, levels, onSelectCase, onNew
               background: 'repeating-linear-gradient(0deg, rgba(255,255,255,0) 0px, rgba(255,255,255,0) 29px, rgba(255,255,255,0.012) 30px), repeating-linear-gradient(90deg, rgba(255,255,255,0) 0px, rgba(255,255,255,0) 29px, rgba(255,255,255,0.012) 30px)',
             }}
           >
-            <div className="grid grid-cols-3 gap-5">
+            <div className="grid gap-6" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))' }}>
               {levels.map((level, idx) => {
                 const solved = isSolved(level.id);
                 const locked = isLocked(idx);
@@ -351,7 +349,7 @@ export default function DetectiveOffice({ detective, levels, onSelectCase, onNew
                 >
                   <div className="text-center">
                     <div className="text-2xl mb-2 opacity-10">🔒</div>
-                    <div className="font-detective" style={{ color: 'rgba(255,255,255,0.08)', fontSize: '0.6rem', letterSpacing: '0.25em' }}>{t('classified')}</div>
+                    <div className="font-detective" style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}>{t('classified')}</div>
                   </div>
                 </div>
               ))}
@@ -378,26 +376,26 @@ function CaseCard({ level, solved, locked, isNext, isSelected, onClick, onOpen, 
   const [hovered, setHovered] = useState(false);
   const { t } = useLanguage();
 
-  const accentColor = solved ? '#7ABF6A' : locked ? '#333' : isNext ? '#F5A623' : '#999';
+  const accentColor = solved ? '#7ABF6A' : locked ? '#9AA3AF' : isNext ? '#F5A623' : '#999';
 
   return (
     <button
       className="relative text-left transition-all duration-300"
       style={{
         background: locked
-          ? 'rgba(255,255,255,0.01)'
+          ? 'rgba(16,20,30,0.75)'
           : solved
-          ? 'rgba(122,191,106,0.04)'
+          ? 'rgba(20,34,28,0.9)'
           : isSelected
-          ? 'rgba(245,166,35,0.07)'
+          ? 'rgba(66,46,18,0.94)'
           : hovered
-          ? 'rgba(255,255,255,0.04)'
-          : 'rgba(255,255,255,0.025)',
+          ? 'rgba(38,42,56,0.95)'
+          : 'rgba(24,28,40,0.92)',
         border: `1px solid ${
-          locked ? 'rgba(255,255,255,0.05)' :
+          locked ? 'rgba(255,255,255,0.14)' :
           isSelected ? 'rgba(245,166,35,0.5)' :
-          solved ? 'rgba(122,191,106,0.3)' :
-          isNext ? 'rgba(245,166,35,0.22)' :
+          solved ? 'rgba(122,191,106,0.5)' :
+          isNext ? 'rgba(245,166,35,0.6)' :
           'rgba(255,255,255,0.08)'
         }`,
         boxShadow: isSelected
@@ -408,14 +406,14 @@ function CaseCard({ level, solved, locked, isNext, isSelected, onClick, onOpen, 
           ? '0 0 20px rgba(245,166,35,0.08)'
           : 'none',
         cursor: locked ? 'not-allowed' : 'pointer',
-        opacity: locked ? 0.4 : 1,
+        opacity: locked ? 0.75 : 1,
         padding: 0,
       }}
       onClick={onClick}
       onDoubleClick={onOpen}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      title={locked ? 'Complete previous cases to unlock' : `Double-click to open ${level.title}`}
+      title={locked ? t('caseLockedHint') : `${t('caseOpenHint')}: ${level.title}`}
     >
       {/* Thumbtack */}
       <div className="absolute -top-1 left-1/2 -translate-x-1/2 z-10" style={{ width: 10, height: 10 }}>
@@ -425,8 +423,8 @@ function CaseCard({ level, solved, locked, isNext, isSelected, onClick, onOpen, 
       <div style={{ padding: '20px 18px 16px' }}>
         {/* Case number + type */}
         <div className="flex items-center justify-between mb-3">
-          <div className="font-detective" style={{ color: accentColor, fontSize: '0.55rem', letterSpacing: '0.28em', opacity: locked ? 0.5 : 0.8 }}>
-            CASE {String(level.id).padStart(2, '0')}
+          <div className="font-detective" style={{ color: accentColor, fontSize: 'var(--fs-label)', letterSpacing: '0.08em', opacity: locked ? 0.5 : 0.8 }}>
+            {t('caseLabel')} {String(level.id).padStart(2, '0')}
           </div>
           <div
             className="font-detective px-2 py-0.5"
@@ -434,35 +432,34 @@ function CaseCard({ level, solved, locked, isNext, isSelected, onClick, onOpen, 
               background: `${diffColor}14`,
               border: `1px solid ${diffColor}30`,
               color: diffColor,
-              fontSize: '0.48rem',
+              fontSize: 'var(--fs-label)',
               letterSpacing: '0.15em',
-              opacity: locked ? 0.4 : 1,
+              opacity: locked ? 0.75 : 1,
             }}
           >
             {t(DIFFICULTY_LABEL_KEYS[level.difficulty])}
           </div>
         </div>
 
-        {/* Title */}
-        <h3 className="font-detective text-base mb-1" style={{ color: locked ? 'rgba(255,255,255,0.2)' : 'var(--text-primary)', letterSpacing: '0.04em', lineHeight: 1.3 }}>
-          {level.title}
-        </h3>
-        <p className="font-serif italic text-xs mb-3" style={{ color: 'var(--text-muted)', opacity: locked ? 0.3 : 0.7, fontSize: '0.7rem', lineHeight: 1.5 }}>
-          {level.subtitle}
-        </p>
-
-        {/* Victim */}
-        <div className="flex items-center gap-2 mb-3">
-          <span className="text-base">{locked ? '❓' : level.victim.emoji}</span>
-          <div>
-            <div className="font-detective" style={{ color: locked ? 'rgba(255,255,255,0.2)' : 'rgba(255,255,255,0.6)', fontSize: '0.6rem', letterSpacing: '0.1em' }}>
-              {locked ? t('victimUnknown') : level.victim.name.toUpperCase()}
-            </div>
-            <div className="font-detective" style={{ color: 'rgba(255,255,255,0.25)', fontSize: '0.52rem', letterSpacing: '0.08em' }}>
-              {locked ? '— — —' : `${level.victim.age} · ${level.investigationLabel}`}
+        {/* Picture + title */}
+        <div className="flex gap-4 mb-4">
+          <div style={{ width: 96, height: 96, flexShrink: 0, border: '4px solid #E9E1CC', background: '#1A2230', boxShadow: '0 4px 12px rgba(0,0,0,0.5)', transform: 'rotate(-2deg)' }}>
+            {locked
+              ? <LockedPicture />
+              : <VictimPortrait levelId={level.id} name={level.victim.name} emoji={level.victim.emoji} size="100%" />}
+          </div>
+          <div className="min-w-0 break-words">
+            <h3 className="font-detective mb-1" style={{ color: 'var(--text-primary)', fontSize: 'var(--fs-body)', letterSpacing: '0.02em', lineHeight: 1.25 }}>
+              {level.title}
+            </h3>
+            <div className="font-detective" style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)', lineHeight: 1.4 }}>
+              {locked ? t('victimUnknown') : `${level.victim.name}${level.victim.age > 0 ? `, ${level.victim.age}` : ''}`}
             </div>
           </div>
         </div>
+        <p className="font-serif italic mb-4" style={{ color: 'var(--text-secondary)', fontSize: 'var(--fs-label)', lineHeight: 1.5 }}>
+          {level.subtitle}
+        </p>
 
         {/* Status strip */}
         <div
@@ -474,12 +471,12 @@ function CaseCard({ level, solved, locked, isNext, isSelected, onClick, onOpen, 
             justifyContent: 'space-between',
           }}
         >
-          <div className="font-detective" style={{ color: accentColor, fontSize: '0.58rem', letterSpacing: '0.18em' }}>
+          <div className="font-detective" style={{ color: accentColor, fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}>
             {locked ? t('caseLockedStatus') : solved ? t('caseSolvedStatus') : isNext ? t('caseActive') : t('casePending')}
           </div>
           {!locked && (
-            <div className="font-detective" style={{ color: 'rgba(255,255,255,0.2)', fontSize: '0.52rem', letterSpacing: '0.1em' }}>
-              {level.clues.length} CLUES
+            <div className="font-detective" style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}>
+              {t('caseClueCount').replace('{n}', String(level.clues.length))}
             </div>
           )}
         </div>
@@ -487,23 +484,21 @@ function CaseCard({ level, solved, locked, isNext, isSelected, onClick, onOpen, 
 
       {/* CLOSED stamp */}
       {solved && (
-        <div
-          className="absolute inset-0 flex items-center justify-center pointer-events-none"
-          style={{ transform: 'rotate(-12deg)' }}
-        >
-          <div
-            className="font-detective text-sm px-4 py-1.5"
-            style={{
-              border: '2px solid rgba(122,191,106,0.35)',
-              color: 'rgba(122,191,106,0.35)',
-              letterSpacing: '0.4em',
-              fontSize: '0.65rem',
-            }}
-          >
-            CLOSED
-          </div>
+        <div className="absolute pointer-events-none font-detective px-2" aria-hidden="true" style={{ top: 112, left: 26, transform: 'rotate(-12deg)', border: '2px solid #8FE07C', background: 'rgba(10,24,16,0.85)', color: '#8FE07C', letterSpacing: '0.12em', fontSize: 'var(--fs-label)' }}>
+          {t('stampClosed')}
         </div>
       )}
     </button>
+  );
+}
+
+function LockedPicture() {
+  return (
+    <svg viewBox="0 0 100 100" aria-hidden="true" style={{ width: '100%', height: '100%', display: 'block' }}>
+      <rect width="100" height="100" fill="#1D2A38" />
+      <path d="M14,100 C16,76 34,70 50,70 C66,70 84,76 86,100 Z M50,22 a21,23 0 1 1 0,46 a21,23 0 1 1 0,-46 Z" fill="#0C1520" />
+      <rect x="37" y="48" width="26" height="21" rx="3" fill="#8C97A5" />
+      <path d="M42,48 V41 a8,8 0 0 1 16,0 V48" fill="none" stroke="#8C97A5" strokeWidth="4.5" />
+    </svg>
   );
 }

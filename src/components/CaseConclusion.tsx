@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import type { Level, Detective } from '../types/game';
 import DialogueBox from './DialogueBox';
-import { getDetectiveAvatarEmoji, getRank, getRankProgress, getRankColor } from '../utils/detective';
+import { RANK_KEYS, getDetectiveAvatarEmoji, getRank, getRankProgress, getRankColor } from '../utils/detective';
 import { OUTFIT_ACCENT_COLORS } from './CharacterSVG';
 import CharacterSVG from './CharacterSVG';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -24,22 +24,14 @@ type Phase = 'results' | 'dialogue' | 'done';
 export default function CaseConclusion({ level, detective, correct, xpEarned, specialtyBonus, newBadges, discoveredCount, onComplete, onRetry }: Props) {
   const { t, lang } = useLanguage();
   const [phase, setPhase] = useState<Phase>('results');
-  const [stampVisible, setStampVisible] = useState(false);
   const [displayXP, setDisplayXP] = useState(0);
-  const [mounted, setMounted] = useState(false);
   const animRef = useRef<number | null>(null);
 
+  // XP count-up animation — the verdict itself is shown immediately
   useEffect(() => {
-    const t1 = setTimeout(() => setMounted(true), 80);
-    const t2 = setTimeout(() => setStampVisible(true), 300);
-    return () => { clearTimeout(t1); clearTimeout(t2); };
-  }, []);
-
-  // XP count-up animation — starts right away when mounted
-  useEffect(() => {
-    if (!correct || !mounted) return;
+    if (!correct) return;
     const start = Date.now();
-    const duration = 1200;
+    const duration = 500;
     const tick = () => {
       const elapsed = Date.now() - start;
       const progress = Math.min(elapsed / duration, 1);
@@ -49,23 +41,24 @@ export default function CaseConclusion({ level, detective, correct, xpEarned, sp
     };
     animRef.current = requestAnimationFrame(tick);
     return () => { if (animRef.current !== null) cancelAnimationFrame(animRef.current); };
-  }, [correct, mounted, xpEarned]);
+  }, [correct, xpEarned]);
 
   const avatarEmoji = getDetectiveAvatarEmoji(detective.avatar);
   const avatarColor = OUTFIT_ACCENT_COLORS[detective.appearance?.outfitColor ?? detective.avatar] ?? '#F5A623';
-  const newXP = detective.xp + (correct ? xpEarned : 0);
-  const newRank = getRank(newXP);
-  const rankChanged = newRank !== detective.rank;
-  const { progress: newProgress } = getRankProgress(newXP);
+  // The earned XP is already saved in `detective` when this screen opens, so never add it again
+  const totalXP = detective.xp;
+  const newRank = getRank(totalXP);
+  const rankChanged = correct && newRank !== getRank(totalXP - xpEarned);
+  const { progress: newProgress } = getRankProgress(totalXP);
   const newRankColor = getRankColor(newRank);
 
   // ── Dialogue phase ──────────────────────────────────────────────
   if (phase === 'dialogue') {
     return (
-      <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at 50% 30%, rgba(20,14,30,0.9) 0%, #07050C 65%)' }}>
+      <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at center, rgba(8,9,18,0.93) 0%, rgba(8,9,18,0.76) 100%), url(./characters/unit-main-room.webp) center / cover' }}>
         <div className="scanlines absolute inset-0 pointer-events-none opacity-30" />
         <div className="noise-overlay absolute inset-0 pointer-events-none" />
-        <div className="absolute top-6 left-8 font-detective text-xs" style={{ color: 'rgba(245,166,35,0.4)', letterSpacing: '0.3em', fontSize: '0.6rem' }}>
+        <div className="absolute top-6 left-8 font-detective text-xs" style={{ color: 'rgba(245,166,35,0.9)', letterSpacing: '0.08em', fontSize: 'var(--fs-label)' }}>
           {t('caseLabel')} {String(level.id).padStart(2, '0')} · {t('debrief')}
         </div>
         <DialogueBox
@@ -82,7 +75,7 @@ export default function CaseConclusion({ level, detective, correct, xpEarned, sp
   // ── Done phase ──────────────────────────────────────────────────
   if (phase === 'done') {
     return (
-      <div className="absolute inset-0 flex items-center justify-center" style={{ background: 'radial-gradient(ellipse at 50% 40%, rgba(20,14,30,0.85) 0%, #07050C 65%)' }}>
+      <div className="absolute inset-0 flex items-center justify-center" style={{ background: 'radial-gradient(ellipse at center, rgba(8,9,18,0.93) 0%, rgba(8,9,18,0.76) 100%), url(./characters/unit-main-room.webp) center / cover' }}>
         <div className="scanlines absolute inset-0 pointer-events-none opacity-30" />
         <div className="noise-overlay absolute inset-0 pointer-events-none" />
         <div className="relative z-10 text-center">
@@ -118,56 +111,55 @@ export default function CaseConclusion({ level, detective, correct, xpEarned, sp
   // ── Results phase (default) ─────────────────────────────────────
   return (
     <div
-      className="absolute inset-0 flex items-center justify-center transition-opacity duration-500"
+      className="absolute inset-0 flex justify-center overflow-y-auto overflow-x-hidden"
       style={{
-        background: 'radial-gradient(ellipse at 50% 40%, rgba(20,14,30,0.85) 0%, #07050C 65%)',
-        opacity: mounted ? 1 : 0,
+        background: 'radial-gradient(ellipse at center, rgba(8,9,18,0.93) 0%, rgba(8,9,18,0.76) 100%), url(./characters/unit-main-room.webp) center / cover',
       }}
     >
       <div className="scanlines absolute inset-0 pointer-events-none opacity-30" />
       <div className="noise-overlay absolute inset-0 pointer-events-none" />
 
-      <div className="relative z-10 w-full max-w-2xl mx-auto px-6 space-y-5">
+      <div className="relative z-10 w-full max-w-2xl m-auto px-4 sm:px-6 py-6 space-y-5">
 
         {/* ── Verdict stamp ── */}
         <div className="text-center">
           <div
-            className="inline-block font-detective text-3xl px-10 py-3.5 transition-all duration-500"
+            className="inline-block font-detective text-3xl px-10 py-3.5 verdict-stamp"
             style={{
               border: `2px solid ${correct ? 'rgba(122,191,106,0.55)' : 'rgba(224,90,71,0.55)'}`,
-              color: correct ? 'rgba(122,191,106,0.8)' : 'rgba(224,90,71,0.8)',
-              letterSpacing: '0.35em',
-              opacity: stampVisible ? 1 : 0,
-              transform: stampVisible ? 'scale(1) rotate(-5deg)' : 'scale(1.3) rotate(-5deg)',
+              color: correct ? 'var(--success)' : 'var(--danger)',
+              letterSpacing: '0.2em',
+              background: 'rgba(8,10,18,0.7)',
+              transform: 'rotate(-5deg)',
             }}
           >
             {correct ? t('caseClosed') : t('wrongCall')}
           </div>
           {correct && (
-            <p className="mt-2 font-detective text-xs" style={{ color: 'rgba(255,255,255,0.25)', letterSpacing: '0.2em', fontSize: '0.6rem' }}>
-              {level.caseType.toUpperCase()}
+            <p className="mt-4 font-detective text-xs" style={{ color: 'rgba(255,255,255,0.72)', letterSpacing: '0.08em', fontSize: 'var(--fs-label)' }}>
+              {level.caseType.toLocaleUpperCase(lang)}
             </p>
           )}
         </div>
 
         {/* ── Main card ── */}
         {correct ? (
-          <div style={{ background: 'rgba(255,255,255,0.025)', border: '1px solid rgba(255,255,255,0.08)', padding: '24px' }}>
+          <div style={{ background: 'rgba(16,20,32,0.88)', border: '1px solid rgba(255,255,255,0.16)', padding: '24px' }}>
             {/* Top: avatar + XP */}
             <div className="flex items-center justify-between mb-5">
               <div className="flex items-center gap-3">
                 {detective.photo
-                  ? <img src={`/characters/${detective.photo}.png`} alt={detective.name} style={{ width: 48, height: 60, objectFit: 'contain', objectPosition: 'bottom' }} />
+                  ? <img src={`./characters/${detective.photo}.webp`} alt={detective.name} style={{ width: 48, height: 60, objectFit: 'contain', objectPosition: 'bottom' }} />
                   : detective.appearance
                     ? <CharacterSVG appearance={detective.appearance} size={48}/>
                     : <span className="text-3xl">{avatarEmoji}</span>}
                 <div>
                   <div className="font-detective text-sm" style={{ color: 'var(--text-primary)' }}>Det. {detective.name}</div>
-                  <div className="font-detective text-xs" style={{ color: 'rgba(255,255,255,0.3)', fontSize: '0.58rem', letterSpacing: '0.12em' }}>{t('investigationComplete')}</div>
+                  <div className="font-detective text-xs" style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}>{t('investigationComplete')}</div>
                 </div>
               </div>
               <div className="text-right">
-                <div className="font-detective" style={{ color: 'rgba(255,255,255,0.3)', fontSize: '0.52rem', letterSpacing: '0.2em', marginBottom: 2 }}>{t('xpEarned')}</div>
+                <div className="font-detective" style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em', marginBottom: 2 }}>{t('xpEarned')}</div>
                 <div className="font-detective text-3xl" style={{ color: avatarColor, letterSpacing: '0.04em' }}>
                   +{displayXP}
                 </div>
@@ -175,16 +167,16 @@ export default function CaseConclusion({ level, detective, correct, xpEarned, sp
             </div>
 
             {/* Stats row */}
-            <div className={`grid gap-3 mb-5 ${specialtyBonus > 0 ? 'grid-cols-4' : 'grid-cols-3'}`}>
+            <div className={`grid gap-3 mb-5 ${specialtyBonus > 0 ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-1 sm:grid-cols-3'}`}>
               {[
                 { label: t('verdictLabel'), value: t('verdictCorrect'), color: '#7ABF6A' },
                 { label: t('cluesFound'), value: `${discoveredCount} / ${level.clues.length + level.bonusClues.length}`, color: '#F5A623' },
-                { label: t('attackTypeLabel'), value: level.caseType, color: 'rgba(255,255,255,0.55)' },
-                ...(specialtyBonus > 0 ? [{ label: lang === 'de' ? 'FACHBONUS' : 'SPECIALTY', value: `+${specialtyBonus} XP`, color: '#B98FD4' }] : []),
+                { label: t('attackTypeLabel'), value: level.caseType, color: 'rgba(255,255,255,0.72)' },
+                ...(specialtyBonus > 0 ? [{ label: t('specialtyBonus'), value: `+${specialtyBonus} XP`, color: '#B98FD4' }] : []),
               ].map(({ label, value, color }) => (
                 <div key={label} style={{ background: 'rgba(255,255,255,0.025)', border: '1px solid rgba(255,255,255,0.06)', padding: '10px 12px', textAlign: 'center' }}>
-                  <div className="font-detective" style={{ color: 'rgba(255,255,255,0.25)', fontSize: '0.5rem', letterSpacing: '0.18em', marginBottom: 4 }}>{label}</div>
-                  <div className="font-detective text-xs" style={{ color, fontSize: '0.65rem', letterSpacing: '0.08em', lineHeight: 1.4 }}>{value}</div>
+                  <div className="font-detective" style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em', marginBottom: 4 }}>{label}</div>
+                  <div className="font-detective text-xs" style={{ color, fontSize: 'var(--fs-label)', letterSpacing: '0.08em', lineHeight: 1.4 }}>{value}</div>
                 </div>
               ))}
             </div>
@@ -193,14 +185,14 @@ export default function CaseConclusion({ level, detective, correct, xpEarned, sp
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <div className="flex items-center gap-2">
-                  <span className="font-detective" style={{ color: newRankColor, fontSize: '0.62rem', letterSpacing: '0.12em' }}>{newRank}</span>
+                  <span className="font-detective" style={{ color: newRankColor, fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}>{t(RANK_KEYS[newRank])}</span>
                   {rankChanged && (
-                    <span className="font-detective px-1.5 py-0.5" style={{ background: `${newRankColor}20`, border: `1px solid ${newRankColor}40`, color: newRankColor, fontSize: '0.5rem', letterSpacing: '0.15em' }}>
+                    <span className="font-detective px-1.5 py-0.5" style={{ background: `${newRankColor}20`, border: `1px solid ${newRankColor}40`, color: newRankColor, fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}>
                       {t('rankUpLabel')}
                     </span>
                   )}
                 </div>
-                <span className="font-detective" style={{ color: 'rgba(255,255,255,0.28)', fontSize: '0.58rem' }}>{newXP} {t('xpTotal')}</span>
+                <span className="font-detective" style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)' }}>{totalXP} {t('xpTotal')}</span>
               </div>
               <div style={{ height: 4, background: 'rgba(255,255,255,0.07)', borderRadius: 2 }}>
                 <div
@@ -210,7 +202,7 @@ export default function CaseConclusion({ level, detective, correct, xpEarned, sp
                     background: `linear-gradient(90deg, ${newRankColor}80, ${newRankColor})`,
                     boxShadow: `0 0 10px ${newRankColor}50`,
                     borderRadius: 2,
-                    transition: 'width 1.2s ease 0.4s',
+                    transition: 'width 0.5s ease',
                   }}
                 />
               </div>
@@ -219,8 +211,8 @@ export default function CaseConclusion({ level, detective, correct, xpEarned, sp
             {/* New badges */}
             {newBadges.length > 0 && (
               <div style={{ marginTop: 16, paddingTop: 14, borderTop: '1px solid rgba(255,255,255,0.06)' }}>
-                <div className="font-detective mb-2" style={{ color: 'rgba(245,166,35,0.45)', fontSize: '0.52rem', letterSpacing: '0.25em' }}>
-                  {lang === 'de' ? 'ABZEICHEN VERDIENT' : 'BADGES EARNED'}
+                <div className="font-detective mb-2" style={{ color: 'rgba(245,166,35,0.9)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}>
+                  {t('badgesEarned')}
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {newBadges.map((id) => {
@@ -233,8 +225,8 @@ export default function CaseConclusion({ level, detective, correct, xpEarned, sp
                         style={{ background: 'rgba(245,166,35,0.08)', border: '1px solid rgba(245,166,35,0.35)' }}
                       >
                         <span style={{ fontSize: '0.9rem' }}>{badge.icon}</span>
-                        <span className="font-detective" style={{ color: 'var(--accent)', fontSize: '0.6rem', letterSpacing: '0.08em' }}>
-                          {badge.name[lang as 'en' | 'de'] ?? badge.name.en}
+                        <span className="font-detective" style={{ color: 'var(--accent)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}>
+                          {badge.name[lang]}
                         </span>
                       </div>
                     );
@@ -245,16 +237,16 @@ export default function CaseConclusion({ level, detective, correct, xpEarned, sp
           </div>
         ) : (
           /* Wrong answer card */
-          <div style={{ background: 'rgba(224,90,71,0.04)', border: '1px solid rgba(224,90,71,0.18)', padding: '20px' }}>
-            <div className="font-detective text-xs mb-3" style={{ color: 'rgba(224,90,71,0.6)', letterSpacing: '0.22em', fontSize: '0.6rem' }}>{t('detectiveNotesLabel')}</div>
-            <p className="font-serif italic text-sm" style={{ color: 'rgba(255,255,255,0.65)', lineHeight: 1.85 }}>
+          <div style={{ background: 'rgba(36,16,18,0.9)', border: '1px solid rgba(224,90,71,0.45)', padding: '20px' }}>
+            <div className="font-detective text-xs mb-3" style={{ color: 'var(--danger)', letterSpacing: '0.08em', fontSize: 'var(--fs-label)' }}>{t('detectiveNotesLabel')}</div>
+            <p className="font-serif italic text-sm" style={{ color: 'rgba(255,255,255,0.72)', lineHeight: 1.85 }}>
               {level.failureOutcome}
             </p>
           </div>
         )}
 
         {/* ── Action buttons ── */}
-        <div className="flex gap-3">
+        <div className="flex flex-col sm:flex-row gap-3">
           {correct ? (
             <>
               <button
@@ -269,9 +261,9 @@ export default function CaseConclusion({ level, detective, correct, xpEarned, sp
               <button
                 onClick={onComplete}
                 className="font-detective text-xs tracking-widest uppercase px-5 py-3 transition-all duration-200"
-                style={{ background: 'transparent', border: '1px solid rgba(255,255,255,0.08)', color: 'rgba(255,255,255,0.3)', letterSpacing: '0.18em', fontSize: '0.62rem' }}
-                onMouseEnter={(e) => (e.currentTarget.style.color = 'rgba(255,255,255,0.6)')}
-                onMouseLeave={(e) => (e.currentTarget.style.color = 'rgba(255,255,255,0.3)')}
+                style={{ background: 'transparent', border: '1px solid rgba(255,255,255,0.08)', color: 'rgba(255,255,255,0.72)', letterSpacing: '0.08em', fontSize: 'var(--fs-label)' }}
+                onMouseEnter={(e) => (e.currentTarget.style.color = 'rgba(255,255,255,0.72)')}
+                onMouseLeave={(e) => (e.currentTarget.style.color = 'rgba(255,255,255,0.72)')}
               >
                 {t('skipToOffice')}
               </button>
@@ -288,7 +280,7 @@ export default function CaseConclusion({ level, detective, correct, xpEarned, sp
               <button
                 onClick={onComplete}
                 className="font-detective text-xs tracking-widest uppercase px-5 py-3 transition-all duration-200"
-                style={{ background: 'transparent', border: '1px solid rgba(255,255,255,0.08)', color: 'rgba(255,255,255,0.3)', letterSpacing: '0.18em', fontSize: '0.62rem' }}
+                style={{ background: 'transparent', border: '1px solid rgba(255,255,255,0.08)', color: 'rgba(255,255,255,0.72)', letterSpacing: '0.08em', fontSize: 'var(--fs-label)' }}
               >
                 {t('abandonCase')}
               </button>

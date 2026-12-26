@@ -15,14 +15,14 @@ export default function LangToggle() {
           onClick={() => setLang(l)}
           className="font-detective"
           style={{
-            fontSize: '0.58rem',
+            fontSize: 'var(--fs-label)',
             letterSpacing: '0.18em',
             padding: '10px 10px',
             minHeight: 44,
             border: '1px solid rgba(245,166,35,0.28)',
             borderLeft: i > 0 ? 'none' : undefined,
             background: lang === l ? 'rgba(245,166,35,0.14)' : 'rgba(10,8,6,0.72)',
-            color: lang === l ? 'var(--accent)' : 'rgba(245,166,35,0.38)',
+            color: lang === l ? 'var(--accent)' : 'rgba(245,166,35,0.65)',
             transition: 'all 0.15s ease',
             cursor: 'pointer',
           }}

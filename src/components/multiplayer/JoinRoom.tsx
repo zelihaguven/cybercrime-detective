@@ -16,10 +16,11 @@ const ERROR_KEYS: Record<string, UIKey> = {
   room_started:   'mpErrorStarted',
   room_full:      'mpErrorFull',
   name_taken:     'mpErrorNameTaken',
+  not_connected:  'mpErrorConnection',
 };
 
 export default function JoinRoom({ onRoomJoined, onBack, defaultName = '' }: Props) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const [name, setName] = useState(defaultName);
   const [code, setCode] = useState('');
   const [loading, setLoading] = useState(false);
@@ -47,14 +48,14 @@ export default function JoinRoom({ onRoomJoined, onBack, defaultName = '' }: Pro
   };
 
   return (
-    <div className="absolute inset-0 flex items-center justify-center" style={{ background: 'radial-gradient(ellipse at 50% 30%, rgba(14,10,30,0.98) 0%, #07050C 70%)' }}>
+    <div className="absolute inset-0 flex items-center justify-center" style={{ background: 'radial-gradient(ellipse at center, rgba(8,9,18,0.93) 0%, rgba(8,9,18,0.76) 100%), url(./characters/unit-main-room.webp) center / cover' }}>
       <div className="scanlines absolute inset-0 pointer-events-none opacity-30" />
       <div className="noise-overlay absolute inset-0 pointer-events-none" />
 
       <div className="relative z-10 w-full max-w-sm mx-auto px-6">
         <div className="text-center mb-8">
-          <div className="font-detective text-xs tracking-widest mb-3" style={{ color: 'rgba(245,166,35,0.4)', fontSize: '0.6rem', letterSpacing: '0.3em' }}>
-            CIU BERLIN · JOIN ROOM
+          <div className="font-detective text-xs tracking-widest mb-3" style={{ color: 'rgba(245,166,35,0.9)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}>
+            CIU BERLIN · {t('mpJoinRoom').toLocaleUpperCase(lang)}
           </div>
           <h1 className="font-detective text-3xl" style={{ color: 'var(--accent)', letterSpacing: '0.1em' }}>
             {t('mpJoinRoom')}
@@ -62,7 +63,7 @@ export default function JoinRoom({ onRoomJoined, onBack, defaultName = '' }: Pro
         </div>
 
         <div className="mb-5">
-          <label className="font-detective text-xs block mb-2" style={{ color: 'rgba(255,255,255,0.4)', letterSpacing: '0.18em', fontSize: '0.62rem' }}>
+          <label className="font-detective text-xs block mb-2" style={{ color: 'rgba(255,255,255,0.72)', letterSpacing: '0.08em', fontSize: 'var(--fs-label)' }}>
             {t('mpRoomCode')}
           </label>
           <input
@@ -83,7 +84,7 @@ export default function JoinRoom({ onRoomJoined, onBack, defaultName = '' }: Pro
         </div>
 
         <div className="mb-6">
-          <label className="font-detective text-xs block mb-2" style={{ color: 'rgba(255,255,255,0.4)', letterSpacing: '0.18em', fontSize: '0.62rem' }}>
+          <label className="font-detective text-xs block mb-2" style={{ color: 'rgba(255,255,255,0.72)', letterSpacing: '0.08em', fontSize: 'var(--fs-label)' }}>
             {t('mpYourName')}
           </label>
           <input
@@ -104,7 +105,7 @@ export default function JoinRoom({ onRoomJoined, onBack, defaultName = '' }: Pro
         </div>
 
         {error && (
-          <div className="mb-4 px-4 py-3 font-detective text-xs" style={{ background: 'rgba(224,90,71,0.08)', border: '1px solid rgba(224,90,71,0.3)', color: 'var(--danger)', fontSize: '0.65rem' }}>
+          <div className="mb-4 px-4 py-3 font-detective text-xs" style={{ background: 'rgba(224,90,71,0.08)', border: '1px solid rgba(224,90,71,0.3)', color: 'var(--danger)', fontSize: 'var(--fs-label)' }}>
             {error}
           </div>
         )}
@@ -116,7 +117,7 @@ export default function JoinRoom({ onRoomJoined, onBack, defaultName = '' }: Pro
           style={{
             background: canSubmit ? 'rgba(245,166,35,0.1)' : 'rgba(245,166,35,0.04)',
             border: `1px solid rgba(245,166,35,${canSubmit ? '0.5' : '0.15'})`,
-            color: canSubmit ? 'var(--accent)' : 'rgba(245,166,35,0.3)',
+            color: canSubmit ? 'var(--accent)' : 'rgba(245,166,35,0.65)',
             letterSpacing: '0.22em',
             cursor: canSubmit ? 'pointer' : 'not-allowed',
           }}
@@ -129,7 +130,7 @@ export default function JoinRoom({ onRoomJoined, onBack, defaultName = '' }: Pro
             onClick={onBack}
             disabled={loading}
             className="font-detective text-xs tracking-widest"
-            style={{ color: 'rgba(255,255,255,0.25)', fontSize: '0.62rem', letterSpacing: '0.2em', background: 'none', border: 'none', cursor: 'pointer' }}
+            style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em', background: 'none', border: 'none', cursor: 'pointer' }}
           >
             {t('mpBack')}
           </button>

@@ -10,7 +10,7 @@ interface Props {
 }
 
 export default function CreateRoom({ onRoomCreated, onBack, defaultName = '' }: Props) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const [name, setName] = useState(defaultName);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -24,21 +24,22 @@ export default function CreateRoom({ onRoomCreated, onBack, defaultName = '' }: 
       const playerId = getOrCreatePlayerId();
       const { code } = await createRoom(playerId, trimmed);
       onRoomCreated(code);
-    } catch {
-      setError(t('mpErrorGeneric'));
+    } catch (err) {
+      const isOffline = err instanceof Error && err.message === 'not_connected';
+      setError(t(isOffline ? 'mpErrorConnection' : 'mpErrorGeneric'));
       setLoading(false);
     }
   };
 
   return (
-    <div className="absolute inset-0 flex items-center justify-center" style={{ background: 'radial-gradient(ellipse at 50% 30%, rgba(14,10,30,0.98) 0%, #07050C 70%)' }}>
+    <div className="absolute inset-0 flex items-center justify-center" style={{ background: 'radial-gradient(ellipse at center, rgba(8,9,18,0.93) 0%, rgba(8,9,18,0.76) 100%), url(./characters/unit-main-room.webp) center / cover' }}>
       <div className="scanlines absolute inset-0 pointer-events-none opacity-30" />
       <div className="noise-overlay absolute inset-0 pointer-events-none" />
 
       <div className="relative z-10 w-full max-w-sm mx-auto px-6">
         <div className="text-center mb-8">
-          <div className="font-detective text-xs tracking-widest mb-3" style={{ color: 'rgba(245,166,35,0.4)', fontSize: '0.6rem', letterSpacing: '0.3em' }}>
-            CIU BERLIN · CREATE ROOM
+          <div className="font-detective text-xs tracking-widest mb-3" style={{ color: 'rgba(245,166,35,0.9)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}>
+            CIU BERLIN · {t('mpCreateRoom').toLocaleUpperCase(lang)}
           </div>
           <h1 className="font-detective text-3xl" style={{ color: 'var(--accent)', letterSpacing: '0.1em' }}>
             {t('mpCreateRoom')}
@@ -46,7 +47,7 @@ export default function CreateRoom({ onRoomCreated, onBack, defaultName = '' }: 
         </div>
 
         <div className="mb-6">
-          <label className="font-detective text-xs block mb-2" style={{ color: 'rgba(255,255,255,0.4)', letterSpacing: '0.18em', fontSize: '0.62rem' }}>
+          <label className="font-detective text-xs block mb-2" style={{ color: 'rgba(255,255,255,0.72)', letterSpacing: '0.08em', fontSize: 'var(--fs-label)' }}>
             {t('mpYourName')}
           </label>
           <input
@@ -66,14 +67,14 @@ export default function CreateRoom({ onRoomCreated, onBack, defaultName = '' }: 
             }}
           />
           {name.trim().length > 0 && name.trim().length < 2 && (
-            <div className="font-detective text-xs mt-1" style={{ color: 'var(--danger)', fontSize: '0.6rem' }}>
+            <div className="font-detective text-xs mt-1" style={{ color: 'var(--danger)', fontSize: 'var(--fs-label)' }}>
               {t('nameMinError')}
             </div>
           )}
         </div>
 
         {error && (
-          <div className="mb-4 px-4 py-3 font-detective text-xs" style={{ background: 'rgba(224,90,71,0.08)', border: '1px solid rgba(224,90,71,0.3)', color: 'var(--danger)', fontSize: '0.65rem' }}>
+          <div className="mb-4 px-4 py-3 font-detective text-xs" style={{ background: 'rgba(224,90,71,0.08)', border: '1px solid rgba(224,90,71,0.3)', color: 'var(--danger)', fontSize: 'var(--fs-label)' }}>
             {error}
           </div>
         )}
@@ -98,7 +99,7 @@ export default function CreateRoom({ onRoomCreated, onBack, defaultName = '' }: 
             onClick={onBack}
             disabled={loading}
             className="font-detective text-xs tracking-widest"
-            style={{ color: 'rgba(255,255,255,0.25)', fontSize: '0.62rem', letterSpacing: '0.2em', background: 'none', border: 'none', cursor: 'pointer' }}
+            style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em', background: 'none', border: 'none', cursor: 'pointer' }}
           >
             {t('mpBack')}
           </button>
