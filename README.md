@@ -1,12 +1,36 @@
 # CyberCrime Detective
 
-![Gameplay: quick start into case 1, examining clues, the evidence board and closing the case](docs/media/demo.gif)
-
 A narrative investigation game that teaches cyber security by letting students solve cases, not by reciting a list of rules. You play a detective in a cybercrime unit, walk illustrated crime scenes, collect evidence, and name the attack.
 
 **Game Design Document:** [CyberCrime_Detective_GDD.pdf](CyberCrime_Detective_GDD.pdf)
 
 Best EdGame and Best Design at the SEMCON26 demo day. Built as a team project for Design Thinking and UX at Hochschule Heilbronn (2026).
+
+**Showcase page:** [zelihaguven.github.io/cybercrime-detective](https://zelihaguven.github.io/cybercrime-detective/). It shows the films and the cases. The game itself is not hosted at the moment; to play it, [run it locally](#running-locally).
+
+---
+
+## Two ways to play
+
+### On your own
+
+Click what looks wrong, pin the clues to the evidence board, then name the attack.
+
+![Solo mode: clicking clues in Hilde's kitchen and filling the evidence board](docs/media/solo.gif)
+
+### In a team
+
+Open a room, share the four-digit code, and compare notes: the clues are dealt among the players, so nobody sees all of them.
+
+![Team mode: a phone joins the room by code, then two players compare different clues](docs/media/team.gif)
+
+### The films
+
+Click a picture to watch the film with sound.
+
+| Solo, 23 seconds | Team, 22 seconds |
+|---|---|
+| [![Watch the solo film](docs/media/solo-cover.jpg)](docs/media/solo.mp4) | [![Watch the team film](docs/media/team-cover.jpg)](docs/media/team.mp4) |
 
 ---
 
@@ -39,6 +63,15 @@ Cases 1 to 6 are solo and unlock in order. Cases 7 to 10 are played only in mult
 | 9 | The Voice That Wasn't Hers | AI voice fraud | Hard | Multiplayer |
 | 10 | The Free Poster | QR code phishing (quishing) | Hard | Multiplayer |
 
+### The six solo scenes
+
+| | | |
+|---|---|---|
+| ![Kitchen with a phone, a tablet and a fridge note](docs/media/case-1.webp) | ![Dark gaming room with two monitors](docs/media/case-2.webp) | ![Bright home office with pinboards](docs/media/case-3.webp) |
+| 1. The Morning Message | 2. Link in the Chat | 3. The Creative Compromise |
+| ![Café back office with a red warning on screen](docs/media/case-4.webp) | ![School IT room with a traffic spike](docs/media/case-5.webp) | ![Company IT room at night](docs/media/case-6.webp) |
+| 4. Wednesday Morning Crisis | 5. The Exam That Never Happened | 6. The Midnight Heist |
+
 ---
 
 ## Features
@@ -54,7 +87,7 @@ Cases 1 to 6 are solo and unlock in order. Cases 7 to 10 are played only in mult
 - **XP, ranks and badges:** five ranks from Junior Investigator to Chief Investigator, and seven badges.
 - **Multiplayer rooms:** create or join a room with a four-digit code. The host picks one of cases 7 to 10, the clues are dealt among the players, and the group makes a shared accusation. Rooms expire after two hours.
 
-![Evidence board of case 1 with seven pinned clues, some linked by red string](docs/media/evidence-board.png)
+![Evidence board of case 1 with seven pinned clues, some linked by red string](docs/media/evidence-board.webp)
 
 Add `?fast=1` to the URL to skip the intro and go straight to case 1 (used for demos).
 
@@ -128,7 +161,8 @@ server/
   index.js          # Express + WebSocket room server with SQLite
   package.json      # Server dependencies (npm workspace)
 tests/e2e/          # Playwright tests
-docs/media/         # README images
+docs/               # Showcase page for GitHub Pages
+  media/            # Films, GIFs and pictures (also used in this README)
 CyberCrime_Detective_GDD.pdf   # Game Design Document
 ```
 
@@ -163,7 +197,7 @@ npm start
 
 **Solo only:** any static file host. Run `npm run build` and upload `dist/`. To add multiplayer, build with `VITE_SERVER_URL` set to the URL of a running room server.
 
-For GitHub Pages, start the *Deploy to GitHub Pages* workflow by hand in the Actions tab. It does not run on push. It reads `VITE_SERVER_URL` from the repository variables.
+**Showcase page:** `docs/` is a static page with the films and pictures, without the game. To publish it on GitHub Pages, start the *Deploy to GitHub Pages* workflow by hand in the Actions tab. It does not run on push.
 
 ---
 
