@@ -11,23 +11,20 @@ interface UseRoomReturn {
 
 export function useRoom(roomCode: string | null, playerId: string): UseRoomReturn {
   const [room, setRoom] = useState<Room | null>(null);
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!roomCode) {
-      setLoading(false);
-      return;
-    }
+    setRoom(null);
+    setError(null);
+    if (!roomCode) return;
 
     function fetchRoom() {
       socket.emit('getRoom', { code: roomCode, playerId }, (err: string | null, data: { room?: Room }) => {
         if (err) {
           setError(err);
-          setLoading(false);
         } else if (data?.room) {
           setRoom(data.room);
-          setLoading(false);
+          setError(null);
         }
       });
     }
@@ -35,7 +32,6 @@ export function useRoom(roomCode: string | null, playerId: string): UseRoomRetur
     const handleUpdate = (updated: Room) => {
       if (updated.code === roomCode) {
         setRoom(updated);
-        setLoading(false);
         setError(null);
       }
     };
@@ -53,6 +49,7 @@ export function useRoom(roomCode: string | null, playerId: string): UseRoomRetur
     };
   }, [roomCode, playerId]);
 
+  const loading = roomCode !== null && !room && !error;
   const myPlayer = room?.players?.[playerId] ?? null;
   return { room, loading, error, myPlayer };
 }

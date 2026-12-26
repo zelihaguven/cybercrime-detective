@@ -7,6 +7,10 @@ export default function CafeOfficeScene() {
       className="absolute inset-0 w-full h-full"
     >
       <defs>
+        <radialGradient id="cf_vignette" >
+          <stop offset="50%" stopColor="#000000" stopOpacity="0"/>
+          <stop offset="100%" stopColor="#000000" stopOpacity="0.3"/>
+        </radialGradient>
         <linearGradient id="cf_wall" x1="0%" y1="0%" x2="0%" y2="100%">
           <stop offset="0%" stopColor="#3A2415"/>
           <stop offset="100%" stopColor="#2A1808"/>
@@ -365,7 +369,7 @@ export default function CafeOfficeScene() {
       {/* Warm amber lamp zone */}
       <rect x="0" y="0" width="700" height="900" fill="url(#cf_lampGlow)" opacity="0.6"/>
       {/* Dark vignette */}
-      <rect width="1440" height="900" fill="radial-gradient(ellipse at 50% 50%, transparent 40%, rgba(0,0,0,0.5) 100%)" fillOpacity="0.6"/>
+      <rect width="1440" height="900" fill="url(#cf_vignette)"/>
     </svg>
   );
 }

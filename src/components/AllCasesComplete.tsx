@@ -42,7 +42,7 @@ export default function AllCasesComplete({ detective, onComplete }: Props) {
       <div className="noise-overlay absolute inset-0 pointer-events-none" />
 
       {/* Header label */}
-      <div className="absolute top-6 left-8 font-detective text-xs" style={{ color: 'rgba(122,191,106,0.4)', letterSpacing: '0.3em', fontSize: '0.6rem' }}>
+      <div className="absolute top-6 left-8 font-detective text-xs" style={{ color: 'rgba(122,191,106,0.4)', letterSpacing: '0.08em', fontSize: 'var(--fs-label)' }}>
         {t('finalReportHeader')}
       </div>
 
@@ -65,7 +65,7 @@ export default function AllCasesComplete({ detective, onComplete }: Props) {
           </div>
           <div
             className="font-detective transition-opacity duration-500"
-            style={{ color: 'rgba(255,255,255,0.22)', letterSpacing: '0.25em', fontSize: '0.58rem', opacity: stampVisible ? 1 : 0 }}
+            style={{ color: 'rgba(255,255,255,0.72)', letterSpacing: '0.08em', fontSize: 'var(--fs-label)', opacity: stampVisible ? 1 : 0 }}
           >
             {t('allCasesSubline')}
           </div>
@@ -84,7 +84,7 @@ export default function AllCasesComplete({ detective, onComplete }: Props) {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
               {detective.photo
-                ? <img src={`/characters/${detective.photo}.png`} alt={detective.name} style={{ width: 52, height: 65, objectFit: 'contain', objectPosition: 'bottom' }} />
+                ? <img src={`./characters/${detective.photo}.webp`} alt={detective.name} style={{ width: 52, height: 65, objectFit: 'contain', objectPosition: 'bottom' }} />
                 : detective.appearance
                   ? <CharacterSVG appearance={detective.appearance} size={52} />
                   : <span className="text-4xl">🕵️</span>}
@@ -92,13 +92,13 @@ export default function AllCasesComplete({ detective, onComplete }: Props) {
                 <div className="font-detective text-xl" style={{ color: 'var(--text-primary)', letterSpacing: '0.06em' }}>
                   Det. {detective.name}
                 </div>
-                <div className="font-detective mt-0.5" style={{ color: rankColor, letterSpacing: '0.14em', fontSize: '0.63rem' }}>
+                <div className="font-detective mt-0.5" style={{ color: rankColor, letterSpacing: '0.08em', fontSize: 'var(--fs-label)' }}>
                   {detective.rank.toUpperCase()}
                 </div>
               </div>
             </div>
             <div className="text-right">
-              <div className="font-detective" style={{ color: 'rgba(255,255,255,0.28)', fontSize: '0.52rem', letterSpacing: '0.2em', marginBottom: 3 }}>TOTAL XP</div>
+              <div className="font-detective" style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em', marginBottom: 3 }}>TOTAL XP</div>
               <div className="font-detective text-3xl" style={{ color: avatarColor, letterSpacing: '0.04em' }}>{detective.xp}</div>
             </div>
           </div>
@@ -132,15 +132,15 @@ export default function AllCasesComplete({ detective, onComplete }: Props) {
                 }}
               >
                 <div className="flex items-center justify-between mb-1.5">
-                  <div className="font-detective" style={{ color: 'rgba(255,255,255,0.2)', fontSize: '0.5rem', letterSpacing: '0.22em' }}>
+                  <div className="font-detective" style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}>
                     {t('caseLabel')} {String(level.id).padStart(2, '0')}
                   </div>
-                  <span style={{ color: '#7ABF6A', fontSize: '0.75rem' }}>✓</span>
+                  <span style={{ color: '#7ABF6A', fontSize: 'var(--fs-label)' }}>✓</span>
                 </div>
-                <div className="font-detective" style={{ color: 'rgba(255,255,255,0.72)', letterSpacing: '0.04em', fontSize: '0.65rem', lineHeight: 1.35 }}>
+                <div className="font-detective" style={{ color: 'rgba(255,255,255,0.72)', letterSpacing: '0.04em', fontSize: 'var(--fs-label)', lineHeight: 1.35 }}>
                   {l.title}
                 </div>
-                <div className="font-detective mt-1" style={{ color: 'rgba(255,255,255,0.28)', fontSize: '0.5rem', letterSpacing: '0.1em' }}>
+                <div className="font-detective mt-1" style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}>
                   {l.caseType}
                 </div>
               </div>
@@ -153,10 +153,10 @@ export default function AllCasesComplete({ detective, onComplete }: Props) {
           className="text-center transition-opacity duration-500"
           style={{ opacity: ctaVisible ? 1 : 0 }}
         >
-          <p className="font-serif italic text-sm mb-2 whitespace-pre-line" style={{ color: 'rgba(255,255,255,0.42)', lineHeight: 1.9 }}>
+          <p className="font-serif italic text-sm mb-2 whitespace-pre-line" style={{ color: 'rgba(255,255,255,0.72)', lineHeight: 1.9 }}>
             {t('weberQuote')}
           </p>
-          <p className="font-detective text-xs mb-6" style={{ color: 'rgba(255,255,255,0.2)', letterSpacing: '0.2em', fontSize: '0.58rem' }}>
+          <p className="font-detective text-xs mb-6" style={{ color: 'rgba(255,255,255,0.72)', letterSpacing: '0.08em', fontSize: 'var(--fs-label)' }}>
             {t('weberCredit')}
           </p>
           <button

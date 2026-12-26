@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useMemo } from 'react';
 import type { Level } from '../types/game';
 import { useIsMobile } from '../utils/responsive';
 import { useLanguage } from '../contexts/LanguageContext';
+import VictimPortrait from './VictimPortrait';
 
 interface Props {
   level: Level;
@@ -36,11 +37,11 @@ export default function AccusationScreen({ level, onSubmit, onCancel }: Props) {
 
   return (
     <div
-      className="absolute inset-0 z-50 flex items-center justify-center overflow-y-auto"
-      style={{ background: 'rgba(4,3,2,0.92)' }}
+      className="absolute inset-0 z-50 flex justify-center overflow-y-auto"
+      style={{ background: 'rgba(8,8,14,0.97)' }}
     >
       <div
-        className="relative transition-all duration-600 w-full max-w-2xl mx-6 my-4"
+        className="relative transition-all duration-600 w-full max-w-2xl mx-6 my-auto py-4"
         style={{
           opacity: open ? 1 : 0,
           transform: open ? 'translateY(0)' : 'translateY(40px)',
@@ -54,7 +55,7 @@ export default function AccusationScreen({ level, onSubmit, onCancel }: Props) {
           <h2 className={`font-detective mb-3 ${isMobile ? 'text-2xl' : 'text-4xl'}`} style={{ color: 'var(--text-primary)' }}>
             {t('makeYourAccusation')}
           </h2>
-          <p className="font-serif italic text-sm" style={{ color: 'var(--text-muted)', fontSize: isMobile ? '0.78rem' : undefined }}>
+          <p className="font-serif italic text-sm" style={{ color: 'var(--text-muted)', fontSize: isMobile ? 'var(--fs-label)' : undefined }}>
             {t('accusationInstruction')} {level.victim.name}.
           </p>
         </div>
@@ -69,15 +70,15 @@ export default function AccusationScreen({ level, onSubmit, onCancel }: Props) {
           }}
         >
           <div className="flex items-start gap-4">
-            <div className="text-3xl">{level.victim.emoji}</div>
+            <VictimPortrait levelId={level.id} name={level.victim.name} emoji={level.victim.emoji} size={isMobile ? 64 : 88} />
             <div>
               <div className="font-detective text-sm mb-1" style={{ color: 'var(--accent)' }}>
-                {level.victim.name}, {level.victim.age}
+                {level.victim.name}{level.victim.age > 0 && `, ${level.victim.age}`}
               </div>
               <p className="font-sans text-sm" style={{ color: 'var(--text-muted)', lineHeight: 1.6 }}>
                 {level.victim.description}
               </p>
-              <p className="font-serif italic text-xs mt-2" style={{ color: 'var(--text-muted)', opacity: 0.6 }}>
+              <p className="font-serif italic text-xs mt-2" style={{ color: 'var(--text-secondary)' }}>
                 {level.briefing}
               </p>
             </div>
@@ -118,10 +119,10 @@ export default function AccusationScreen({ level, onSubmit, onCancel }: Props) {
             className="font-detective text-xs tracking-widest uppercase px-8 py-3 transition-all duration-300"
             style={{
               border: selected ? '1px solid rgba(245,166,35,0.8)' : '1px solid rgba(245,166,35,0.2)',
-              color: selected ? 'var(--accent)' : 'rgba(245,166,35,0.3)',
+              color: selected ? 'var(--accent)' : 'rgba(245,166,35,0.65)',
               background: selected ? 'rgba(245,166,35,0.12)' : 'transparent',
               boxShadow: selected ? '0 0 20px rgba(245,166,35,0.15)' : 'none',
-              letterSpacing: '0.2em',
+              letterSpacing: '0.1em',
               cursor: selected ? 'pointer' : 'not-allowed',
               opacity: 1,
             }}
@@ -169,10 +170,10 @@ function OptionCard({
     <div
       className="relative w-full text-left transition-all duration-300"
       style={{
-        background: selected ? 'rgba(245,166,35,0.1)' : 'rgba(255,255,255,0.02)',
+        background: selected ? 'rgba(245,166,35,0.1)' : 'rgba(255,255,255,0.05)',
         border: selected
           ? '1px solid rgba(245,166,35,0.7)'
-          : '1px solid rgba(255,255,255,0.08)',
+          : '1px solid rgba(255,255,255,0.2)',
         boxShadow: selected ? '0 0 20px rgba(245,166,35,0.12)' : 'none',
       }}
       onMouseEnter={() => setHovered(true)}
@@ -221,8 +222,8 @@ function OptionCard({
                     height: 17,
                     borderRadius: '50%',
                     border: `1px solid ${tooltipOpen ? 'rgba(245,166,35,0.7)' : 'rgba(255,255,255,0.22)'}`,
-                    color: tooltipOpen ? 'rgba(245,166,35,1)' : 'rgba(255,255,255,0.4)',
-                    fontSize: '0.6rem',
+                    color: tooltipOpen ? 'rgba(245,166,35,1)' : 'rgba(255,255,255,0.65)',
+                    fontSize: 'var(--fs-label)',
                     background: tooltipOpen ? 'rgba(245,166,35,0.1)' : 'transparent',
                     lineHeight: 1,
                   }}
@@ -244,7 +245,7 @@ function OptionCard({
                       border: '1px solid rgba(245,166,35,0.35)',
                       padding: '10px 12px',
                       color: 'rgba(255,255,255,0.82)',
-                      fontSize: '0.72rem',
+                      fontSize: 'var(--fs-label)',
                       lineHeight: 1.6,
                       boxShadow: '0 4px 24px rgba(0,0,0,0.7)',
                       pointerEvents: 'none',
@@ -275,12 +276,12 @@ function OptionCard({
           <p
             className="font-sans transition-all duration-200"
             style={{
-              color: selected ? 'rgba(255,255,255,0.75)' : 'rgba(255,255,255,0.45)',
+              color: 'rgba(255,255,255,0.78)',
               lineHeight: 1.6,
-              fontSize: isMobile ? '0.75rem' : '0.78rem',
+              fontSize: 'var(--fs-label)',
               maxHeight: showDesc ? '8rem' : (isMobile ? 0 : '8rem'),
               overflow: 'hidden',
-              opacity: showDesc ? 1 : (isMobile ? 0 : 0.5),
+              opacity: isMobile && !showDesc ? 0 : 1,
               marginTop: isMobile && !showDesc ? 0 : 4,
             }}
           >
@@ -299,8 +300,8 @@ function OptionCard({
             height: 22,
             borderRadius: '50%',
             border: `1px solid ${expanded ? 'rgba(245,166,35,0.6)' : 'rgba(255,255,255,0.15)'}`,
-            color: expanded ? 'rgba(245,166,35,0.9)' : 'rgba(255,255,255,0.3)',
-            fontSize: '0.6rem',
+            color: expanded ? 'rgba(245,166,35,0.9)' : 'rgba(255,255,255,0.65)',
+            fontSize: 'var(--fs-label)',
             background: expanded ? 'rgba(245,166,35,0.08)' : 'transparent',
           }}
         >

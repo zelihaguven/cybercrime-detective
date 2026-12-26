@@ -1,19 +1,20 @@
 import { useState, useEffect } from 'react';
 import { useLanguage } from '../../contexts/LanguageContext';
-import { useRoom } from '../../hooks/useRoom';
+import type { Room } from '../../types/room';
 import { setSelectedCase, startGame } from '../../utils/roomActions';
 import { LEVELS } from '../../data/levels';
 
 interface Props {
+  room: Room | null;
+  loading: boolean;
   roomCode: string;
   playerId: string;
   onGameStarted: () => void;
   onLeave: () => void;
 }
 
-export default function RoomLobby({ roomCode, playerId, onGameStarted, onLeave }: Props) {
+export default function RoomLobby({ room, loading, roomCode, playerId, onGameStarted, onLeave }: Props) {
   const { t } = useLanguage();
-  const { room, loading, error } = useRoom(roomCode, playerId);
   const [copied, setCopied] = useState(false);
   const [starting, setStarting] = useState(false);
 
@@ -61,31 +62,31 @@ export default function RoomLobby({ roomCode, playerId, onGameStarted, onLeave }
   if (loading) {
     return (
       <div className="absolute inset-0 flex items-center justify-center" style={{ background: '#07050C' }}>
-        <div className="font-detective text-xs" style={{ color: 'rgba(245,166,35,0.4)', letterSpacing: '0.3em' }}>{t('mpLoading')}</div>
+        <div className="font-detective text-xs" style={{ color: 'rgba(245,166,35,0.9)', letterSpacing: '0.3em' }}>{t('mpLoading')}</div>
       </div>
     );
   }
 
-  if (error || !room) {
+  if (!room) {
     return (
       <div className="absolute inset-0 flex items-center justify-center" style={{ background: '#07050C' }}>
         <div className="text-center">
           <div className="font-detective text-sm mb-4" style={{ color: 'var(--danger)' }}>{t('mpErrorNotFound')}</div>
-          <button onClick={onLeave} className="font-detective text-xs" style={{ color: 'rgba(255,255,255,0.4)', background: 'none', border: 'none', cursor: 'pointer' }}>{t('mpBack')}</button>
+          <button onClick={onLeave} className="font-detective text-xs" style={{ color: 'rgba(255,255,255,0.72)', background: 'none', border: 'none', cursor: 'pointer' }}>{t('mpBack')}</button>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="absolute inset-0 flex items-center justify-center" style={{ background: 'radial-gradient(ellipse at 50% 25%, rgba(14,10,30,0.98) 0%, #07050C 70%)' }}>
+    <div className="absolute inset-0 flex items-center justify-center" style={{ background: 'radial-gradient(ellipse at center, rgba(8,9,18,0.93) 0%, rgba(8,9,18,0.76) 100%), url(./characters/unit-main-room.webp) center / cover' }}>
       <div className="scanlines absolute inset-0 pointer-events-none opacity-30" />
       <div className="noise-overlay absolute inset-0 pointer-events-none" />
 
       <div className="relative z-10 w-full max-w-lg mx-auto px-6 py-8">
         {/* Header */}
         <div className="text-center mb-6">
-          <div className="font-detective text-xs mb-2" style={{ color: 'rgba(245,166,35,0.35)', letterSpacing: '0.3em', fontSize: '0.58rem' }}>
+          <div className="font-detective text-xs mb-2" style={{ color: 'rgba(245,166,35,0.9)', letterSpacing: '0.08em', fontSize: 'var(--fs-label)' }}>
             CIU BERLIN · DETECTIVE ROOM
           </div>
           <div className="font-detective text-5xl mb-1" style={{ color: 'var(--accent)', letterSpacing: '0.3em', fontVariantNumeric: 'tabular-nums' }}>
@@ -94,7 +95,7 @@ export default function RoomLobby({ roomCode, playerId, onGameStarted, onLeave }
           <button
             onClick={copyCode}
             className="font-detective text-xs transition-all duration-200"
-            style={{ color: copied ? '#7ABF6A' : 'rgba(245,166,35,0.4)', fontSize: '0.6rem', letterSpacing: '0.2em', background: 'none', border: 'none', cursor: 'pointer' }}
+            style={{ color: copied ? '#7ABF6A' : 'rgba(245,166,35,0.65)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em', background: 'none', border: 'none', cursor: 'pointer' }}
           >
             {copied ? t('mpCodeCopied') : t('mpCopyCode')}
           </button>
@@ -103,7 +104,7 @@ export default function RoomLobby({ roomCode, playerId, onGameStarted, onLeave }
         {/* Case selector (host or acting host) */}
         {canControl && (
           <div className="mb-5">
-            <div className="font-detective text-xs mb-2" style={{ color: 'rgba(255,255,255,0.3)', letterSpacing: '0.2em', fontSize: '0.62rem' }}>{t('mpCaseSelect')}</div>
+            <div className="font-detective text-xs mb-2" style={{ color: 'rgba(255,255,255,0.72)', letterSpacing: '0.08em', fontSize: 'var(--fs-label)' }}>{t('mpCaseSelect')}</div>
             <div className="grid grid-cols-2 gap-2">
               {([7, 8, 9, 10] as const).map((id) => (
                 <button
@@ -113,9 +114,9 @@ export default function RoomLobby({ roomCode, playerId, onGameStarted, onLeave }
                   style={{
                     background: room.selectedCase === id ? 'rgba(245,166,35,0.12)' : 'rgba(255,255,255,0.03)',
                     border: `1px solid rgba(245,166,35,${room.selectedCase === id ? '0.5' : '0.15'})`,
-                    color: room.selectedCase === id ? 'var(--accent)' : 'rgba(255,255,255,0.35)',
+                    color: room.selectedCase === id ? 'var(--accent)' : 'rgba(255,255,255,0.65)',
                     letterSpacing: '0.08em',
-                    fontSize: '0.62rem',
+                    fontSize: 'var(--fs-label)',
                     cursor: 'pointer',
                   }}
                 >
@@ -129,8 +130,8 @@ export default function RoomLobby({ roomCode, playerId, onGameStarted, onLeave }
         {/* Non-host case display */}
         {!canControl && (
           <div className="mb-5 px-4 py-3" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }}>
-            <div className="font-detective text-xs mb-1" style={{ color: 'rgba(255,255,255,0.3)', fontSize: '0.58rem', letterSpacing: '0.18em' }}>{t('mpCaseSelect')}</div>
-            <div className="font-detective text-sm" style={{ color: 'rgba(245,166,35,0.7)', letterSpacing: '0.08em', fontSize: '0.7rem' }}>
+            <div className="font-detective text-xs mb-1" style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}>{t('mpCaseSelect')}</div>
+            <div className="font-detective text-sm" style={{ color: 'rgba(245,166,35,0.9)', letterSpacing: '0.08em', fontSize: 'var(--fs-label)' }}>
               {caseLabel(room.selectedCase ?? 7)}
             </div>
           </div>
@@ -138,7 +139,7 @@ export default function RoomLobby({ roomCode, playerId, onGameStarted, onLeave }
 
         {/* Player list */}
         <div className="mb-5">
-          <div className="font-detective text-xs mb-3" style={{ color: 'rgba(255,255,255,0.3)', letterSpacing: '0.2em', fontSize: '0.62rem' }}>
+          <div className="font-detective text-xs mb-3" style={{ color: 'rgba(255,255,255,0.72)', letterSpacing: '0.08em', fontSize: 'var(--fs-label)' }}>
             {t('mpPlayers')} · {playerCount}/4
           </div>
           <div className="space-y-2">
@@ -157,12 +158,12 @@ export default function RoomLobby({ roomCode, playerId, onGameStarted, onLeave }
                     {player.name}
                   </span>
                   {player.isHost && (
-                    <span className="font-detective px-1.5 py-0.5" style={{ background: 'rgba(245,166,35,0.12)', border: '1px solid rgba(245,166,35,0.3)', color: 'rgba(245,166,35,0.7)', fontSize: '0.5rem', letterSpacing: '0.15em' }}>
+                    <span className="font-detective px-1.5 py-0.5" style={{ background: 'rgba(245,166,35,0.12)', border: '1px solid rgba(245,166,35,0.3)', color: 'rgba(245,166,35,0.9)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}>
                       {t('mpHost')}
                     </span>
                   )}
                   {id === playerId && (
-                    <span className="font-detective" style={{ color: 'rgba(255,255,255,0.3)', fontSize: '0.55rem', letterSpacing: '0.1em' }}>
+                    <span className="font-detective" style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}>
                       {t('mpYou')}
                     </span>
                   )}
@@ -174,8 +175,8 @@ export default function RoomLobby({ roomCode, playerId, onGameStarted, onLeave }
 
         {/* Waiting hint */}
         <div className="text-center mb-5">
-          <p className="font-serif italic text-xs" style={{ color: 'rgba(255,255,255,0.25)', lineHeight: 1.7 }}>
-            {t('mpShareCode')} <span className="font-detective not-italic" style={{ color: 'rgba(245,166,35,0.5)' }}>{roomCode}</span>
+          <p className="font-serif italic text-xs" style={{ color: 'rgba(255,255,255,0.72)', lineHeight: 1.7 }}>
+            {t('mpShareCode')} <span className="font-detective not-italic" style={{ color: 'rgba(245,166,35,0.9)' }}>{roomCode}</span>
           </p>
         </div>
 
@@ -189,7 +190,7 @@ export default function RoomLobby({ roomCode, playerId, onGameStarted, onLeave }
               style={{
                 background: playerCount >= 2 && !starting ? 'rgba(245,166,35,0.1)' : 'rgba(245,166,35,0.03)',
                 border: `1px solid rgba(245,166,35,${playerCount >= 2 && !starting ? '0.5' : '0.15'})`,
-                color: playerCount >= 2 && !starting ? 'var(--accent)' : 'rgba(245,166,35,0.25)',
+                color: playerCount >= 2 && !starting ? 'var(--accent)' : 'rgba(245,166,35,0.65)',
                 letterSpacing: '0.22em',
                 cursor: playerCount >= 2 && !starting ? 'pointer' : 'not-allowed',
               }}
@@ -198,12 +199,12 @@ export default function RoomLobby({ roomCode, playerId, onGameStarted, onLeave }
             </button>
           )}
           {canControl && playerCount < 2 && (
-            <div className="text-center font-detective text-xs" style={{ color: 'rgba(255,255,255,0.25)', fontSize: '0.6rem', letterSpacing: '0.12em' }}>
+            <div className="text-center font-detective text-xs" style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}>
               {t('mpStartRequires')}
             </div>
           )}
           {!canControl && (
-            <div className="text-center font-detective text-xs py-3" style={{ color: 'rgba(255,255,255,0.25)', fontSize: '0.62rem', letterSpacing: '0.18em' }}>
+            <div className="text-center font-detective text-xs py-3" style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}>
               {t('mpWaiting')}
             </div>
           )}
@@ -211,7 +212,7 @@ export default function RoomLobby({ roomCode, playerId, onGameStarted, onLeave }
             <button
               onClick={onLeave}
               className="font-detective text-xs tracking-widest"
-              style={{ color: 'rgba(255,255,255,0.2)', fontSize: '0.6rem', letterSpacing: '0.2em', background: 'none', border: 'none', cursor: 'pointer' }}
+              style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em', background: 'none', border: 'none', cursor: 'pointer' }}
             >
               {t('mpLeave')}
             </button>

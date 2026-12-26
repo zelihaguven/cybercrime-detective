@@ -137,13 +137,13 @@ export default function DialogueBox({ lines, detectiveName, detectiveEmoji, dete
             )}
             <span
               className="font-detective"
-              style={{ color: accent, fontSize: isMobile ? '0.55rem' : '0.65rem', letterSpacing: '0.12em' }}
+              style={{ color: accent, fontSize: isMobile ? 'var(--fs-label)' : 'var(--fs-label)', letterSpacing: '0.08em' }}
             >
               {displayName}
             </span>
             <span
               className="font-detective"
-              style={{ color: accent, opacity: 0.45, fontSize: '0.5rem', letterSpacing: '0.2em' }}
+              style={{ color: accent, opacity: 0.85, fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}
             >
               {displayTitle.toUpperCase()}
             </span>
@@ -201,7 +201,7 @@ export default function DialogueBox({ lines, detectiveName, detectiveEmoji, dete
               <p
                 className="font-serif italic"
                 style={{
-                  color: 'rgba(255,255,255,0.62)',
+                  color: 'rgba(255,255,255,0.72)',
                   letterSpacing: '0.04em',
                   lineHeight: 1.75,
                   fontSize: isMobile ? '0.82rem' : '0.9rem',
@@ -209,7 +209,7 @@ export default function DialogueBox({ lines, detectiveName, detectiveEmoji, dete
                 }}
               >
                 {displayed}
-                {isTyping && <span className="animate-pulse ml-0.5" style={{ color: 'rgba(255,255,255,0.3)' }}>▋</span>}
+                {isTyping && <span className="animate-pulse ml-0.5" style={{ color: 'rgba(255,255,255,0.72)' }}>▋</span>}
               </p>
             ) : (
               <p
@@ -234,13 +234,13 @@ export default function DialogueBox({ lines, detectiveName, detectiveEmoji, dete
                 position: 'absolute',
                 bottom: 8,
                 right: 10,
-                color: isLast ? accent : 'rgba(255,255,255,0.4)',
-                fontSize: '0.7rem',
+                color: isLast ? accent : 'rgba(255,255,255,0.65)',
+                fontSize: 'var(--fs-label)',
               }}
               className="next-chevron font-detective"
             >
               {isLast ? (
-                <span style={{ fontSize: '0.5rem', letterSpacing: '0.15em', color: accent }}>
+                <span style={{ fontSize: 'var(--fs-label)', letterSpacing: '0.08em', color: accent }}>
                   {t('dialogueContinue')}
                 </span>
               ) : '▼'}
@@ -254,8 +254,8 @@ export default function DialogueBox({ lines, detectiveName, detectiveEmoji, dete
                 position: 'absolute',
                 bottom: 8,
                 right: 10,
-                color: 'rgba(255,255,255,0.15)',
-                fontSize: '0.45rem',
+                color: 'rgba(255,255,255,0.72)',
+                fontSize: 'var(--fs-label)',
                 letterSpacing: '0.15em',
               }}
               className="font-detective"

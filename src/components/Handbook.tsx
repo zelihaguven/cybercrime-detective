@@ -49,7 +49,7 @@ export default function Handbook({ terms, onClose }: Props) {
                     background: i === selectedTerm ? 'rgba(139,105,20,0.15)' : 'transparent',
                     borderBottom: i === selectedTerm ? '2px solid #8B6914' : '2px solid transparent',
                     color: i === selectedTerm ? '#5A3E08' : '#7A6040',
-                    fontSize: '0.7rem',
+                    fontSize: 'var(--fs-label)',
                     letterSpacing: '0.05em',
                   }}
                 >
@@ -71,11 +71,11 @@ export default function Handbook({ terms, onClose }: Props) {
             <h2 className="font-detective mb-3" style={{ color: '#2A1A04', fontSize: '1.5rem', borderBottom: '2px solid rgba(139,105,20,0.3)', paddingBottom: '8px' }}>{term.term}</h2>
             <p className="font-serif text-base leading-relaxed mb-5" style={{ color: '#3A2510', fontStyle: 'italic' }}>{term.oneLiner}</p>
             <div className="mb-4">
-              <div className="font-detective text-xs tracking-widest uppercase mb-2" style={{ color: '#8B6914', opacity: 0.5, fontSize: '0.6rem' }}>{t('handbookAnalogy')}</div>
+              <div className="font-detective text-xs tracking-widest uppercase mb-2" style={{ color: '#8B6914', opacity: 0.85, fontSize: 'var(--fs-label)' }}>{t('handbookAnalogy')}</div>
               <div className="font-sans text-sm leading-relaxed pl-3" style={{ color: '#4A3418', borderLeft: '2px solid rgba(139,105,20,0.3)', lineHeight: 1.7 }}>{term.analogy}</div>
             </div>
             <div>
-              <div className="font-detective text-xs tracking-widest uppercase mb-2" style={{ color: '#8B6914', opacity: 0.5, fontSize: '0.6rem' }}>{t('handbookInThisCase')}</div>
+              <div className="font-detective text-xs tracking-widest uppercase mb-2" style={{ color: '#8B6914', opacity: 0.85, fontSize: 'var(--fs-label)' }}>{t('handbookInThisCase')}</div>
               <div className="font-sans text-sm leading-relaxed" style={{ color: '#3A2510', lineHeight: 1.7 }}>{term.inThisCase}</div>
             </div>
           </div>
@@ -192,7 +192,7 @@ export default function Handbook({ terms, onClose }: Props) {
                     className="font-detective text-xs"
                     style={{
                       color: i === selectedTerm ? '#5A3E08' : '#7A6040',
-                      fontSize: '0.72rem',
+                      fontSize: 'var(--fs-label)',
                       letterSpacing: '0.05em',
                     }}
                   >
@@ -277,7 +277,7 @@ export default function Handbook({ terms, onClose }: Props) {
               <div className="mb-5">
                 <div
                   className="font-detective text-xs tracking-widest uppercase mb-2"
-                  style={{ color: '#8B6914', opacity: 0.5, fontSize: '0.6rem' }}
+                  style={{ color: '#8B6914', opacity: 0.85, fontSize: 'var(--fs-label)' }}
                 >
                   {t('handbookAnalogy')}
                 </div>
@@ -297,7 +297,7 @@ export default function Handbook({ terms, onClose }: Props) {
               <div>
                 <div
                   className="font-detective text-xs tracking-widest uppercase mb-2"
-                  style={{ color: '#8B6914', opacity: 0.5, fontSize: '0.6rem' }}
+                  style={{ color: '#8B6914', opacity: 0.85, fontSize: 'var(--fs-label)' }}
                 >
                   {t('handbookInThisCase')}
                 </div>

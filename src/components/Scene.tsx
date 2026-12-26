@@ -1,10 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import type { Clue, Level, Detective } from '../types/game';
 import type { UIKey } from '../i18n/ui';
 import { getDetectiveAvatarEmoji } from '../utils/detective';
 import { AVATAR_COLORS } from '../data/characters';
 import { useIsMobile, useIsLandscape } from '../utils/responsive';
 import { useLanguage } from '../contexts/LanguageContext';
+import Inert from './Inert';
 import TutorialOverlay from './TutorialOverlay';
 import TermText from './TermText';
 import KitchenScene from './KitchenScene';
@@ -18,6 +19,8 @@ interface Props {
   level: Level;
   discoveredClues: string[];
   detective?: Detective | null;
+  showTutorial: boolean;
+  onTutorialDone: () => void;
   onClueDiscovered: (clue: Clue) => void;
   onOpenBoard: () => void;
   onOpenHandbook: () => void;
@@ -25,7 +28,11 @@ interface Props {
   onExit?: () => void;
 }
 
-export default function Scene({ level, discoveredClues, detective, onClueDiscovered, onOpenBoard, onOpenHandbook, onAccuse, onExit }: Props) {
+const MEMO_VISIBLE_MS = 12000;
+const SVG_W = 1440;
+const SVG_H = 900;
+
+export default function Scene({ level, discoveredClues, detective, showTutorial, onTutorialDone, onClueDiscovered, onOpenBoard, onOpenHandbook, onAccuse, onExit }: Props) {
   const isMobile = useIsMobile();
   const isLandscape = useIsLandscape();
   const { t } = useLanguage();
@@ -39,10 +46,11 @@ export default function Scene({ level, discoveredClues, detective, onClueDiscove
   const [detectiveComment, setDetectiveComment] = useState<string | null>(null);
   const [showMemo, setShowMemo] = useState(true);
   const [showExitConfirm, setShowExitConfirm] = useState(false);
-  const [showTutorial, setShowTutorial] = useState(() => level.id === 1);
+  const panRef = useRef<HTMLDivElement>(null);
 
   const allClues = [...level.clues, ...level.bonusClues];
-  const found = discoveredClues.length;
+  // Bonus clues are optional: they must not count towards unlocking the accusation
+  const found = level.clues.filter((c) => discoveredClues.includes(c.id)).length;
   const required = level.clues.length;
 
   const dismissHint = () => {
@@ -51,13 +59,29 @@ export default function Scene({ level, discoveredClues, detective, onClueDiscove
   };
 
   useEffect(() => {
-    if (!showHint) return;
-    const t1 = setTimeout(dismissHint, 3500);
-    const t2 = setTimeout(() => setShowMemo(false), 5000);
-    return () => { clearTimeout(t1); clearTimeout(t2); };
-  }, [showHint]);
+    if (!showHint || showTutorial) return;
+    const timer = setTimeout(dismissHint, 3500);
+    return () => clearTimeout(timer);
+  }, [showHint, showTutorial]);
+
+  // A narrow screen shows only part of the scene: open on the clue nearest the middle
+  const startX = level.clues.reduce((best, { x }) => (Math.abs(x - 50) < Math.abs(best - 50) ? x : best), Infinity);
+  useLayoutEffect(() => {
+    const pan = panRef.current;
+    if (pan) pan.scrollLeft = (pan.scrollWidth * startX) / 100 - pan.clientWidth / 2;
+  }, [startX]);
+
+  // Tutorial, hint and memo overlap on small screens, so they take turns in that order
+  const memoVisible = showMemo && !showTutorial && !showHint;
+  useEffect(() => {
+    if (!memoVisible) return;
+    const timer = setTimeout(() => setShowMemo(false), MEMO_VISIBLE_MS);
+    return () => clearTimeout(timer);
+  }, [memoVisible]);
 
   const handleClueClick = (clue: Clue) => {
+    if (showHint) dismissHint();
+    setShowMemo(false);
     setActiveClue(clue);
     setZoomed(true);
     if (!discoveredClues.includes(clue.id)) {
@@ -81,90 +105,97 @@ export default function Scene({ level, discoveredClues, detective, onClueDiscove
 
   return (
     <div className="relative w-full h-full overflow-hidden" style={{ background: '#0A0806' }}>
-      {/* Scene background */}
-      <div
-        className="absolute inset-0 transition-all duration-700"
-        style={{
-          transform: zoomed ? 'scale(1.06)' : 'scale(1)',
-          filter: zoomed ? 'blur(2px) brightness(0.6)' : 'brightness(1)',
-          transformOrigin: activeClue ? `${activeClue.x}% ${activeClue.y}%` : 'center center',
-        }}
-      >
-        {level.id === 1 && <KitchenScene />}
-        {level.id === 2 && <GamingRoomScene />}
-        {level.id === 3 && <PriyaHomeOfficeScene />}
-        {level.id === 4 && <CafeOfficeScene />}
-        {level.id === 5 && <SchoolITRoomScene />}
-        {level.id === 6 && <TechCorpOfficeScene />}
+      <Inert when={activeClue !== null || showExitConfirm}>
+        {/* Scene background — keeps its 1440×900 ratio, so narrow screens can pan to every clue */}
+        <div ref={panRef} className="absolute inset-0 overflow-x-auto overflow-y-hidden">
+          <div
+            className="relative transition-all duration-700"
+            style={{
+              height: '100%',
+              minWidth: '100%',
+              aspectRatio: `${SVG_W} / ${SVG_H}`,
+              transform: zoomed ? 'scale(1.06)' : 'scale(1)',
+              filter: zoomed ? 'blur(2px) brightness(0.6)' : 'brightness(1)',
+              transformOrigin: activeClue ? `${activeClue.x}% ${activeClue.y}%` : 'center center',
+            }}
+          >
+            {level.id === 1 && <KitchenScene />}
+            {level.id === 2 && <GamingRoomScene />}
+            {level.id === 3 && <PriyaHomeOfficeScene />}
+            {level.id === 4 && <CafeOfficeScene />}
+            {level.id === 5 && <SchoolITRoomScene />}
+            {level.id === 6 && <TechCorpOfficeScene />}
 
-        <AtmosphericParticles />
-        <div className="vignette" />
-        <div className="scanlines" />
-        <div className="noise-overlay" />
+            <AtmosphericParticles />
+            <div className="vignette" />
+            <div className="scanlines" />
+            <div className="noise-overlay" />
 
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{ background: 'radial-gradient(ellipse at 22% 45%, rgba(255,230,160,0.06) 0%, transparent 55%)' }}
-        />
-
-        <svg
-          className="absolute inset-0 w-full h-full"
-          viewBox="0 0 1440 900"
-          preserveAspectRatio="xMidYMid slice"
-          style={{ pointerEvents: 'none' }}
-        >
-          {allClues.map((clue) => (
-            <SVGHotspot
-              key={clue.id}
-              clue={clue}
-              discovered={discoveredClues.includes(clue.id)}
-              onClick={handleClueClick}
-              isMobile={isMobile}
+            <div
+              className="absolute inset-0 pointer-events-none"
+              style={{ background: 'radial-gradient(ellipse at 22% 45%, rgba(255,230,160,0.06) 0%, transparent 55%)' }}
             />
-          ))}
-        </svg>
-      </div>
 
-      {/* HUD */}
-      <HUD
-        level={level}
-        found={found}
-        required={required}
-        detective={detective}
-        onOpenBoard={onOpenBoard}
-        onOpenHandbook={onOpenHandbook}
-        onAccuse={onAccuse}
-        onExitRequest={onExit ? () => setShowExitConfirm(true) : undefined}
-        showHint={showHint}
-        onDismissHint={dismissHint}
-        newPin={newPin}
-        isMobile={isMobile}
-        isLandscape={isLandscape}
-        t={t}
-      />
+            <svg
+              className="absolute inset-0 w-full h-full"
+              viewBox={`0 0 ${SVG_W} ${SVG_H}`}
+              preserveAspectRatio="xMidYMid slice"
+              style={{ pointerEvents: 'none' }}
+            >
+              {allClues.map((clue) => (
+                <SVGHotspot
+                  key={clue.id}
+                  clue={clue}
+                  discovered={discoveredClues.includes(clue.id)}
+                  onClick={handleClueClick}
+                  isMobile={isMobile}
+                />
+              ))}
+            </svg>
+          </div>
+        </div>
+
+        {/* HUD */}
+        <HUD
+          level={level}
+          found={found}
+          required={required}
+          detective={detective}
+          onOpenBoard={onOpenBoard}
+          onOpenHandbook={onOpenHandbook}
+          onAccuse={onAccuse}
+          onExitRequest={onExit ? () => setShowExitConfirm(true) : undefined}
+          showHint={showHint && !showTutorial}
+          newPin={newPin}
+          isMobile={isMobile}
+          isLandscape={isLandscape}
+          t={t}
+        />
+      </Inert>
 
       {/* Exit confirmation */}
       {showExitConfirm && (
         <div className="absolute inset-0 z-50 flex items-center justify-center" style={{ background: 'rgba(4,3,2,0.88)' }}>
           <div style={{ background: '#14100A', border: '1px solid rgba(245,166,35,0.3)', padding: '28px 28px 24px', maxWidth: 360, width: '90%', boxShadow: '0 20px 60px rgba(0,0,0,0.8)' }}>
-            <div className="font-detective text-xs tracking-widest uppercase mb-3" style={{ color: 'rgba(245,166,35,0.5)', fontSize: '0.58rem' }}>
+            <div className="font-detective text-xs tracking-widest uppercase mb-3" style={{ color: 'var(--accent)', fontSize: 'var(--fs-label)' }}>
               {t('leaveInvestigation')}
             </div>
-            <p className="font-serif italic text-sm mb-6" style={{ color: 'rgba(255,255,255,0.55)', lineHeight: 1.8 }}>
+            <p className="font-serif italic mb-6" style={{ color: 'var(--text-secondary)', fontSize: 'var(--fs-body)', lineHeight: 1.6 }}>
               {t('leaveWarning')}
             </p>
             <div className="flex gap-3">
               <button
+                autoFocus
                 onClick={() => setShowExitConfirm(false)}
                 className="flex-1 font-detective text-xs tracking-widest uppercase py-2.5 transition-all duration-200"
-                style={{ border: '1px solid rgba(255,255,255,0.1)', color: 'rgba(255,255,255,0.4)', background: 'transparent', letterSpacing: '0.15em' }}
+                style={{ border: '1px solid rgba(255,255,255,0.3)', color: 'var(--text-secondary)', background: 'transparent', letterSpacing: '0.1em', fontSize: 'var(--fs-label)' }}
               >
                 {t('keepGoing')}
               </button>
               <button
                 onClick={onExit}
                 className="flex-1 font-detective text-xs tracking-widest uppercase py-2.5 transition-all duration-200"
-                style={{ border: '1px solid rgba(224,90,71,0.5)', color: 'var(--danger)', background: 'rgba(224,90,71,0.06)', letterSpacing: '0.15em' }}
+                style={{ border: '1px solid rgba(224,90,71,0.5)', color: 'var(--danger)', background: 'rgba(224,90,71,0.06)', letterSpacing: '0.1em', fontSize: 'var(--fs-label)' }}
               >
                 {t('returnToOfficeBtn')}
               </button>
@@ -174,28 +205,26 @@ export default function Scene({ level, discoveredClues, detective, onClueDiscove
       )}
 
       {/* Detective memo (first impression on entering scene) */}
-      {!isMobile && showMemo && level.detectiveMemo && (
+      {!isMobile && memoVisible && level.detectiveMemo && (
         <div
           className="absolute pointer-events-none z-30 fade-in"
           style={{
             bottom: 80,
             left: 24,
             right: 24,
-            maxWidth: 480,
-            background: `${avatarColor}0A`,
-            border: `1px solid ${avatarColor}25`,
-            padding: '12px 16px',
-            opacity: showMemo ? 1 : 0,
-            transition: 'opacity 1.2s ease',
+            maxWidth: 560,
+            background: 'var(--panel)',
+            border: `1px solid ${avatarColor}80`,
+            padding: '14px 18px',
           }}
         >
           <div className="flex items-start gap-2.5">
             <span className="text-lg flex-shrink-0">{avatarEmoji}</span>
             <div>
-              <div className="font-detective" style={{ color: avatarColor, fontSize: '0.55rem', letterSpacing: '0.2em', opacity: 0.65, marginBottom: 3 }}>
+              <div className="font-detective" style={{ color: avatarColor, fontSize: 'var(--fs-label)', letterSpacing: '0.1em', marginBottom: 4 }}>
                 {detective ? `DET. ${detective.name.toUpperCase()} · ${t('sceneInitialObs')}` : `DETECTIVE · ${t('sceneInitialObs')}`}
               </div>
-              <p className="font-serif italic text-xs" style={{ color: 'rgba(255,255,255,0.55)', lineHeight: 1.75, fontSize: '0.75rem' }}>
+              <p className="font-serif italic" style={{ color: 'var(--text-primary)', lineHeight: 1.55, fontSize: 'var(--fs-body)' }}>
                 "{level.detectiveMemo}"
               </p>
             </div>
@@ -210,15 +239,15 @@ export default function Scene({ level, discoveredClues, detective, onClueDiscove
           style={{
             bottom: 80,
             left: 24,
-            maxWidth: 400,
-            background: `${avatarColor}0C`,
-            border: `1px solid ${avatarColor}28`,
-            padding: '10px 14px',
+            maxWidth: 520,
+            background: 'var(--panel)',
+            border: `1px solid ${avatarColor}80`,
+            padding: '12px 16px',
           }}
         >
           <div className="flex items-start gap-2">
             <span className="text-base flex-shrink-0">{avatarEmoji}</span>
-            <p className="font-serif italic text-xs" style={{ color: 'rgba(255,255,255,0.65)', lineHeight: 1.7, fontSize: '0.74rem' }}>
+            <p className="font-serif italic" style={{ color: 'var(--text-primary)', lineHeight: 1.55, fontSize: 'var(--fs-body)' }}>
               "{detectiveComment}"
             </p>
           </div>
@@ -232,22 +261,19 @@ export default function Scene({ level, discoveredClues, detective, onClueDiscove
           onClose={handleClose}
           isNew={newPin === activeClue.id}
           detective={detective}
-          isMobile={isMobile}
         />
       )}
 
       {/* First-time tutorial (level 1 only) */}
       {showTutorial && !activeClue && !showExitConfirm && (
-        <TutorialOverlay onDone={() => setShowTutorial(false)} />
+        <TutorialOverlay onDone={onTutorialDone} />
       )}
     </div>
   );
 }
 
-const SVG_W = 1440;
-const SVG_H = 900;
-
 function SVGHotspot({ clue, discovered, onClick, isMobile }: { clue: Clue; discovered: boolean; onClick: (c: Clue) => void; isMobile: boolean }) {
+  const { t } = useLanguage();
   const [hovered, setHovered] = useState(false);
 
   // Convert percentage clue coordinates to SVG viewBox units so the browser
@@ -260,18 +286,27 @@ function SVGHotspot({ clue, discovered, onClick, isMobile }: { clue: Clue; disco
   const hh = isMobile ? hhBase * 1.35 : hhBase;
 
   const r = hovered ? (isMobile ? 24 : 14) : (isMobile ? 18 : 8);
-  // Bug 2: 40% opacity at idle for all devices (was 0 on desktop)
-  const opacity = hovered ? 1 : 0.4;
+  const opacity = hovered ? 1 : 0.9;
   const fill = discovered ? 'rgba(122,191,106,0.9)' : 'rgba(245,166,35,1)';
   const glowFull = discovered ? 'rgba(122,191,106,0.8)' : 'rgba(245,166,35,0.8)';
   const glowIdle = discovered ? 'rgba(122,191,106,0.3)' : 'rgba(245,166,35,0.3)';
 
   return (
     <g
-      style={{ cursor: 'pointer', pointerEvents: 'all' }}
+      className="clue-hotspot"
+      role="button"
+      tabIndex={0}
+      aria-label={discovered ? `${clue.label}, ${t('hotspotExamined')}` : clue.label}
       onClick={() => onClick(clue)}
+      onKeyDown={(e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        onClick(clue);
+      }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
+      onFocus={() => setHovered(true)}
+      onBlur={() => setHovered(false)}
     >
       {/* Invisible hit area */}
       <rect
@@ -281,12 +316,26 @@ function SVGHotspot({ clue, discovered, onClick, isMobile }: { clue: Clue; disco
         height={hh}
         fill="transparent"
       />
+      <rect
+        className="focus-ring"
+        x={cx - hw / 2}
+        y={cy - hh / 2}
+        width={hw}
+        height={hh}
+        rx={6}
+        fill="none"
+        stroke="#FFFFFF"
+        strokeWidth={4}
+        style={{ filter: 'drop-shadow(0 0 3px #000)' }}
+      />
       {/* Visual indicator dot */}
       <circle
         cx={cx}
         cy={cy}
         r={r}
         fill={fill}
+        stroke="#0A0806"
+        strokeWidth={2.5}
         opacity={opacity}
         style={{
           transition: 'opacity 0.3s',
@@ -312,9 +361,9 @@ function SVGHotspot({ clue, discovered, onClick, isMobile }: { clue: Clue; disco
               background: 'rgba(10,8,6,0.92)',
               border: '1px solid rgba(245,166,35,0.4)',
               color: '#F5A623',
-              fontSize: '0.72rem',
-              letterSpacing: '0.1em',
-              padding: '4px 12px',
+              fontSize: '1.1rem',
+              letterSpacing: '0.05em',
+              padding: '4px 14px',
               whiteSpace: 'nowrap',
               display: 'inline-block',
               position: 'absolute',
@@ -334,12 +383,12 @@ function SVGHotspot({ clue, discovered, onClick, isMobile }: { clue: Clue; disco
 }
 
 function HUD({
-  level, found, required, detective, onOpenBoard, onOpenHandbook, onAccuse, onExitRequest, showHint, onDismissHint, newPin, isMobile, isLandscape, t,
+  level, found, required, detective, onOpenBoard, onOpenHandbook, onAccuse, onExitRequest, showHint, newPin, isMobile, isLandscape, t,
 }: {
   level: Level; found: number; required: number; detective?: Detective | null;
   onOpenBoard: () => void; onOpenHandbook: () => void; onAccuse: () => void;
   onExitRequest?: () => void;
-  showHint: boolean; onDismissHint: () => void; newPin: string | null; isMobile: boolean; isLandscape: boolean;
+  showHint: boolean; newPin: string | null; isMobile: boolean; isLandscape: boolean;
   t: (key: UIKey) => string;
 }) {
   const canAccuse = found >= required;
@@ -365,32 +414,32 @@ function HUD({
               onClick={onExitRequest}
               className="font-detective text-xs tracking-widest uppercase flex-shrink-0 transition-all duration-200"
               style={{
-                color: 'rgba(255,255,255,0.3)',
-                letterSpacing: '0.18em',
-                fontSize: isMobile ? '0.55rem' : '0.6rem',
-                marginTop: isMobile ? 1 : 3,
-                padding: '10px 8px',
+                color: 'var(--text-primary)',
+                background: 'var(--panel)',
+                letterSpacing: '0.1em',
+                fontSize: 'var(--fs-label)',
+                padding: '10px 14px',
                 minHeight: 44,
+                minWidth: 44,
                 pointerEvents: 'auto',
               }}
-              onMouseEnter={(e) => (e.currentTarget.style.color = 'rgba(224,90,71,0.8)')}
-              onMouseLeave={(e) => (e.currentTarget.style.color = 'rgba(255,255,255,0.3)')}
+              aria-label={t('returnToOfficeBtn')}
             >
-              ← {isMobile ? '' : 'OFFICE'}
+              {isMobile ? '←' : t('returnToOffice')}
             </button>
           )}
-          <div style={{ pointerEvents: 'none' }}>
+          <div style={{ pointerEvents: 'none', background: 'var(--panel)', padding: isMobile ? '6px 10px' : '8px 14px' }}>
             {!isMobile && detective && (
-              <div className="font-detective text-xs mb-0.5" style={{ color: 'rgba(245,166,35,0.45)', letterSpacing: '0.2em', fontSize: '0.58rem' }}>
+              <div className="font-detective text-xs mb-0.5" style={{ color: 'var(--text-secondary)', letterSpacing: '0.08em', fontSize: 'var(--fs-label)' }}>
                 Det. {detective.name} · {level.investigationLabel}
               </div>
             )}
-            <div className="font-detective text-xs tracking-[0.25em] uppercase" style={{ color: 'var(--accent)', opacity: detective ? 0.85 : 0.7, fontSize: isMobile ? '0.6rem' : undefined }}>
+            <div className="font-detective uppercase" style={{ color: 'var(--accent)', letterSpacing: '0.08em', fontSize: isMobile ? 'var(--fs-label)' : 'var(--fs-body)' }}>
               Case {String(level.id).padStart(2, '0')} — {level.title}
             </div>
             {!isMobile && (
-              <div className="font-serif italic text-sm mt-0.5" style={{ color: 'var(--text-muted)' }}>
-                Victim: {level.victim.name}, {level.victim.age}
+              <div className="font-serif italic mt-0.5" style={{ color: 'var(--text-secondary)', fontSize: 'var(--fs-body)' }}>
+                Victim: {level.victim.name}{level.victim.age > 0 && `, ${level.victim.age}`}
               </div>
             )}
           </div>
@@ -398,15 +447,15 @@ function HUD({
 
         {/* Clue indicator */}
         {isMobile ? (
-          <span className="font-detective text-xs" style={{ color: 'var(--accent)', opacity: 0.8, fontSize: '0.7rem', pointerEvents: 'none' }}>
+          <span className="font-detective" style={{ color: 'var(--accent)', background: 'var(--panel)', padding: '6px 10px', fontSize: 'var(--fs-body)', pointerEvents: 'none' }}>
             {found}/{required}
           </span>
         ) : (
-          <div className="flex items-center gap-2" style={{ pointerEvents: 'none' }}>
+          <div className="flex items-center gap-2" style={{ pointerEvents: 'none', background: 'var(--panel)', padding: '10px 14px' }}>
             {Array.from({ length: required }).map((_, i) => (
-              <div key={i} className="transition-all duration-500" style={{ width: 10, height: 10, borderRadius: '50%', background: i < found ? 'var(--accent)' : 'rgba(245,166,35,0.2)', boxShadow: i < found ? '0 0 8px rgba(245,166,35,0.6)' : 'none' }} />
+              <div key={i} className="transition-all duration-500" style={{ width: 10, height: 10, borderRadius: '50%', background: i < found ? 'var(--accent)' : 'rgba(245,166,35,0.35)', boxShadow: i < found ? '0 0 8px rgba(245,166,35,0.6)' : 'none' }} />
             ))}
-            <span className="font-detective text-xs ml-2 tracking-widest" style={{ color: 'var(--text-muted)' }}>
+            <span className="font-detective ml-2" style={{ color: 'var(--text-primary)', letterSpacing: '0.08em', fontSize: 'var(--fs-body)' }}>
               {found}/{required} {t('sceneCluesHUD')}
             </span>
           </div>
@@ -427,7 +476,7 @@ function HUD({
         }}
       >
         {!isMobile && (
-          <div className="font-detective text-xs tracking-widest uppercase" style={{ color: 'var(--text-muted)', opacity: 0.5, pointerEvents: 'none' }}>
+          <div className="font-detective uppercase" style={{ color: 'var(--text-secondary)', background: 'var(--panel)', padding: '8px 14px', letterSpacing: '0.08em', fontSize: 'var(--fs-label)', pointerEvents: 'none' }}>
             {level.location}
           </div>
         )}
@@ -438,24 +487,23 @@ function HUD({
         </div>
       </div>
 
-      {/* Hint */}
+      {/* Hint — sits above clues, so it must let clicks through */}
       {showHint && (
         <div
-          className="absolute bottom-28 left-1/2 -translate-x-1/2 z-30 text-center fade-in"
-          style={{ cursor: 'pointer' }}
-          onClick={onDismissHint}
+          className="absolute bottom-28 left-1/2 -translate-x-1/2 z-30 text-center fade-in pointer-events-none"
         >
           <div
             className="font-detective tracking-widest uppercase"
             style={{
-              color: 'rgba(245,166,35,0.92)',
-              background: 'rgba(10,8,4,0.82)',
+              color: 'var(--accent)',
+              background: 'var(--panel)',
               border: '1px solid rgba(245,166,35,0.45)',
               padding: isMobile ? '10px 20px' : '12px 28px',
-              letterSpacing: '0.22em',
-              fontSize: isMobile ? '0.62rem' : '0.68rem',
+              letterSpacing: '0.1em',
+              fontSize: 'var(--fs-label)',
               boxShadow: '0 0 24px rgba(245,166,35,0.12), 0 4px 20px rgba(0,0,0,0.6)',
-              whiteSpace: 'nowrap',
+              whiteSpace: isMobile ? 'normal' : 'nowrap',
+              width: isMobile ? '80vw' : undefined,
             }}
           >
             ✦ {isMobile ? t('sceneTapHint') : t('sceneClickHint')}
@@ -466,7 +514,7 @@ function HUD({
       {/* New clue notification */}
       {newPin && (
         <div className="absolute top-20 right-6 z-40 pin-drop" style={{ background: 'rgba(10,8,6,0.95)', border: '1px solid rgba(245,166,35,0.6)', padding: isMobile ? '6px 10px' : '10px 18px', boxShadow: '0 0 30px rgba(245,166,35,0.2)' }}>
-          <span className="font-detective text-xs tracking-widest uppercase" style={{ color: 'var(--accent)', fontSize: isMobile ? '0.55rem' : undefined }}>
+          <span className="font-detective uppercase" style={{ color: 'var(--accent)', letterSpacing: '0.08em', fontSize: 'var(--fs-label)' }}>
             {t('sceneEvidencePinned')}
           </span>
         </div>
@@ -482,14 +530,17 @@ function HudButton({ onClick, label, icon, highlight = false, danger = false, is
       onClick={onClick}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      className={`font-detective text-xs tracking-widest uppercase transition-all duration-300 flex items-center gap-1 ${highlight ? 'glow-pulse' : ''}`}
+      aria-label={label}
+      className={`font-detective uppercase transition-all duration-300 flex items-center justify-center gap-2 ${highlight ? 'glow-pulse' : ''}`}
       style={{
-        border: `1px solid ${danger ? hovered ? 'rgba(224,90,71,0.9)' : 'rgba(224,90,71,0.5)' : hovered ? 'rgba(245,166,35,0.8)' : 'rgba(245,166,35,0.3)'}`,
-        background: danger ? hovered ? 'rgba(224,90,71,0.2)' : 'rgba(224,90,71,0.05)' : hovered ? 'rgba(245,166,35,0.1)' : 'rgba(10,8,6,0.6)',
-        color: danger ? 'var(--danger)' : 'var(--accent)',
-        letterSpacing: '0.15em',
-        fontSize: '0.65rem',
-        padding: isMobile ? '8px 10px' : '8px 16px',
+        border: `1px solid ${danger ? hovered ? 'rgba(224,90,71,1)' : 'rgba(224,90,71,0.8)' : hovered ? 'rgba(245,166,35,1)' : 'rgba(245,166,35,0.6)'}`,
+        background: hovered ? (danger ? '#3A1712' : '#33250F') : 'var(--panel)',
+        color: danger ? '#FF9484' : 'var(--accent)',
+        letterSpacing: '0.08em',
+        fontSize: 'var(--fs-label)',
+        minHeight: 44,
+        minWidth: 44,
+        padding: isMobile ? '8px 10px' : '8px 18px',
         pointerEvents: 'auto',
       }}
     >
@@ -499,165 +550,86 @@ function HudButton({ onClick, label, icon, highlight = false, danger = false, is
   );
 }
 
-function ClueCard({ clue, onClose, isNew, detective, isMobile }: { clue: Clue; onClose: () => void; isNew: boolean; detective?: Detective | null; isMobile: boolean }) {
-  const [visible, setVisible] = useState(false);
-  useEffect(() => { setTimeout(() => setVisible(true), 50); }, []);
+// One responsive card: a bottom sheet on phones, a centred dialog from `sm` up
+function ClueCard({ clue, onClose, isNew, detective }: { clue: Clue; onClose: () => void; isNew: boolean; detective?: Detective | null }) {
   const { t } = useLanguage();
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => { closeRef.current?.focus({ preventScroll: true }); }, []);
 
-  const typeColor = { photo: '#7ABF6A', note: '#F5A623', screenshot: '#4A90D9', witness: '#B98FD4' }[clue.type];
+  const typeColor = { photo: '#7ABF6A', note: '#F5A623', screenshot: '#6FAEEA', witness: '#C9A5E0' }[clue.type];
   const typeLabel = { photo: t('boardPhotograph'), note: t('boardFieldNote'), screenshot: t('boardScreenshot'), witness: t('boardStatement') }[clue.type];
-  const avatarEmoji = detective ? getDetectiveAvatarEmoji(detective.avatar) : null;
   const avatarColor = detective ? (AVATAR_COLORS[detective.avatar] ?? '#F5A623') : '#F5A623';
 
-  if (isMobile) {
-    return (
-      <div
-        className="absolute inset-0 z-50"
-        style={{
-          position: 'fixed',
-          bottom: 0,
-          left: 0,
-          right: 0,
-          top: 0,
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'flex-end',
-        }}
-        onClick={onClose}
-      >
-        <div className="absolute inset-0 transition-opacity duration-500" style={{ background: 'rgba(5,4,3,0.65)', opacity: visible ? 1 : 0 }} />
-        <div
-          style={{
-            position: 'relative',
-            maxHeight: '80vh',
-            overflowY: 'auto',
-            background: 'linear-gradient(135deg, #14100A 0%, #0E0C08 100%)',
-            border: `1px solid ${typeColor}40`,
-            borderRadius: '12px 12px 0 0',
-            boxShadow: `0 -10px 40px rgba(0,0,0,0.8), 0 0 40px ${typeColor}15`,
-            opacity: visible ? 1 : 0,
-            transform: visible ? 'translateY(0)' : 'translateY(40px)',
-            transition: 'opacity 0.3s ease, transform 0.3s ease',
-          }}
-          onClick={(e) => e.stopPropagation()}
-        >
-          {/* Header */}
-          <div className="px-4 py-3 flex items-center justify-between" style={{ borderBottom: `1px solid ${typeColor}25`, background: `${typeColor}08` }}>
-            <div>
-              <div className="font-detective tracking-widest uppercase mb-0.5" style={{ color: typeColor, opacity: 0.7, fontSize: '0.55rem' }}>{typeLabel}</div>
-              <h3 className="font-detective" style={{ color: 'var(--text-primary)', fontSize: '0.95rem' }}>{clue.label}</h3>
-            </div>
-            <div className="text-2xl">{clue.icon}</div>
-          </div>
-
-          {/* Short desc */}
-          <div className="px-4 py-2.5 font-serif italic" style={{ color: 'var(--text-muted)', borderBottom: `1px solid rgba(255,255,255,0.05)`, fontSize: '0.75rem' }}>
-            "{clue.shortDesc}"
-          </div>
-
-          {/* Detail */}
-          <div className="px-4 py-3">
-            <p className="font-sans leading-relaxed" style={{ color: 'var(--text-primary)', lineHeight: 1.75, fontSize: '0.78rem' }}>
-              <TermText text={clue.detail} />
-            </p>
-          </div>
-
-          {/* Footer */}
-          <div className="px-4 py-3 flex items-center justify-between" style={{ borderTop: `1px solid rgba(255,255,255,0.05)` }}>
-            {isNew ? (
-              <span className="font-detective tracking-widest uppercase" style={{ color: 'var(--success)', fontSize: '0.55rem' }}>{t('scenePinnedMobile')}</span>
-            ) : (
-              <span className="font-detective tracking-widest uppercase" style={{ color: 'var(--text-muted)', opacity: 0.4, fontSize: '0.55rem' }}>{t('scenePreviousExamined')}</span>
-            )}
-            <button
-              onClick={onClose}
-              className="font-detective tracking-widest uppercase px-4 py-2 transition-all duration-200"
-              style={{ border: '1px solid rgba(245,166,35,0.3)', color: 'var(--accent)', background: 'transparent', fontSize: '0.65rem' }}
-            >
-              {t('sceneClose')}
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="absolute inset-0 z-50 flex items-center justify-center" onClick={onClose}>
-      <div className="absolute inset-0 transition-opacity duration-500" style={{ background: 'rgba(5,4,3,0.65)', opacity: visible ? 1 : 0 }} />
-
+    <div
+      className="absolute inset-0 z-50 flex items-end sm:items-center justify-center fade-in-fast"
+      style={{ background: 'rgba(5,4,3,0.72)' }}
+      onClick={onClose}
+      onKeyDown={(e) => { if (e.key === 'Escape') onClose(); }}
+    >
       <div
-        className="relative max-w-lg w-full mx-6 transition-all duration-500"
-        style={{ opacity: visible ? 1 : 0, transform: visible ? 'translateY(0) scale(1)' : 'translateY(30px) scale(0.96)' }}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="clue-card-title"
+        className="w-full sm:max-w-2xl sm:mx-6 flex flex-col rounded-t-xl sm:rounded-none"
+        style={{
+          maxHeight: '88%',
+          background: 'linear-gradient(135deg, #14100A 0%, #0E0C08 100%)',
+          border: `1px solid ${typeColor}80`,
+          boxShadow: `0 20px 60px rgba(0,0,0,0.8), 0 0 40px ${typeColor}15`,
+        }}
         onClick={(e) => e.stopPropagation()}
       >
-        <div style={{ background: 'linear-gradient(135deg, #14100A 0%, #0E0C08 100%)', border: `1px solid ${typeColor}40`, boxShadow: `0 20px 60px rgba(0,0,0,0.8), 0 0 40px ${typeColor}15` }}>
-          {/* Header */}
-          <div className="px-6 py-4 flex items-center justify-between" style={{ borderBottom: `1px solid ${typeColor}25`, background: `${typeColor}08` }}>
-            <div>
-              <div className="font-detective text-xs tracking-widest uppercase mb-1" style={{ color: typeColor, opacity: 0.7 }}>{typeLabel}</div>
-              <h3 className="font-detective text-lg" style={{ color: 'var(--text-primary)' }}>{clue.label}</h3>
-            </div>
-            <div className="text-3xl">{clue.icon}</div>
+        {/* Header */}
+        <div className="px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between flex-shrink-0" style={{ borderBottom: `1px solid ${typeColor}40`, background: `${typeColor}10` }}>
+          <div>
+            <div className="font-detective uppercase mb-1" style={{ color: typeColor, letterSpacing: '0.1em', fontSize: 'var(--fs-label)' }}>{typeLabel}</div>
+            <h3 id="clue-card-title" className="font-detective" style={{ color: 'var(--text-primary)', fontSize: 'var(--fs-title)' }}>{clue.label}</h3>
           </div>
+          <div className="text-3xl" aria-hidden="true">{clue.icon}</div>
+        </div>
 
+        <div className="overflow-y-auto min-h-0">
           {/* Short desc */}
-          <div className="px-6 py-3 font-serif italic text-sm" style={{ color: 'var(--text-muted)', borderBottom: `1px solid rgba(255,255,255,0.05)` }}>
+          <div className="px-4 sm:px-6 py-3 font-serif italic" style={{ color: 'var(--text-secondary)', borderBottom: '1px solid rgba(255,255,255,0.12)', fontSize: 'var(--fs-body)' }}>
             "{clue.shortDesc}"
           </div>
 
           {/* Detail */}
-          <div className="px-6 py-5">
-            <p className="font-sans text-sm leading-relaxed" style={{ color: 'var(--text-primary)', lineHeight: 1.8 }}>
-              <TermText text={clue.detail} />
-            </p>
-          </div>
+          <p className="px-4 sm:px-6 py-4 sm:py-5 font-sans" style={{ color: 'var(--text-primary)', lineHeight: 1.65, fontSize: 'var(--fs-body)' }}>
+            <TermText text={clue.detail} />
+          </p>
 
           {/* Detective observation */}
           {clue.detectiveComment && (
-            <div
-              className="px-6 py-3 mx-6 mb-4"
-              style={{
-                background: `${avatarColor}08`,
-                border: `1px solid ${avatarColor}20`,
-              }}
-            >
-              <div className="flex items-start gap-2">
-                {avatarEmoji && <span className="text-base flex-shrink-0">{avatarEmoji}</span>}
-                <div>
-                  <div className="font-detective mb-1.5" style={{ color: avatarColor, fontSize: '0.52rem', letterSpacing: '0.2em', opacity: 0.65 }}>
-                    {detective ? `DET. ${detective.name.toUpperCase()}` : 'DETECTIVE'} · {t('sceneObservation')}
-                  </div>
-                  <p className="font-serif italic text-xs" style={{ color: 'rgba(255,255,255,0.6)', lineHeight: 1.75, fontSize: '0.74rem' }}>
-                    "<TermText text={clue.detectiveComment} />"
-                  </p>
+            <div className="px-4 py-3 mx-4 sm:mx-6 mb-4 flex items-start gap-2" style={{ background: `${avatarColor}14`, border: `1px solid ${avatarColor}60` }}>
+              {detective && <span className="text-base flex-shrink-0" aria-hidden="true">{getDetectiveAvatarEmoji(detective.avatar)}</span>}
+              <div>
+                <div className="font-detective mb-1" style={{ color: avatarColor, fontSize: 'var(--fs-label)', letterSpacing: '0.1em' }}>
+                  {detective ? `DET. ${detective.name.toUpperCase()}` : 'DETECTIVE'} · {t('sceneObservation')}
                 </div>
+                <p className="font-serif italic" style={{ color: 'var(--text-primary)', lineHeight: 1.55, fontSize: 'var(--fs-body)' }}>
+                  "<TermText text={clue.detectiveComment} />"
+                </p>
               </div>
             </div>
           )}
-
-          {/* Footer */}
-          <div className="px-6 py-3 flex items-center justify-between" style={{ borderTop: `1px solid rgba(255,255,255,0.05)` }}>
-            {isNew ? (
-              <span className="font-detective text-xs tracking-widest uppercase" style={{ color: 'var(--success)' }}>{t('scenePinnedBoard')}</span>
-            ) : (
-              <span className="font-detective text-xs tracking-widest uppercase" style={{ color: 'var(--text-muted)', opacity: 0.4 }}>{t('scenePreviousExamined')}</span>
-            )}
-            <button
-              onClick={onClose}
-              className="font-detective text-xs tracking-widest uppercase px-4 py-1.5 transition-all duration-200"
-              style={{ border: '1px solid rgba(245,166,35,0.3)', color: 'var(--accent)', background: 'transparent' }}
-            >
-              {t('sceneClose')}
-            </button>
-          </div>
         </div>
 
-        {/* Corner decorations */}
-        <div className="absolute top-0 left-0 w-4 h-4 pointer-events-none" style={{ borderTop: `2px solid ${typeColor}60`, borderLeft: `2px solid ${typeColor}60` }} />
-        <div className="absolute top-0 right-0 w-4 h-4 pointer-events-none" style={{ borderTop: `2px solid ${typeColor}60`, borderRight: `2px solid ${typeColor}60` }} />
-        <div className="absolute bottom-0 left-0 w-4 h-4 pointer-events-none" style={{ borderBottom: `2px solid ${typeColor}60`, borderLeft: `2px solid ${typeColor}60` }} />
-        <div className="absolute bottom-0 right-0 w-4 h-4 pointer-events-none" style={{ borderBottom: `2px solid ${typeColor}60`, borderRight: `2px solid ${typeColor}60` }} />
+        {/* Footer */}
+        <div className="px-4 sm:px-6 py-3 flex items-center justify-between gap-3 flex-shrink-0" style={{ borderTop: '1px solid rgba(255,255,255,0.12)' }}>
+          <span className="font-detective uppercase" style={{ color: isNew ? 'var(--success)' : 'var(--text-secondary)', letterSpacing: '0.08em', fontSize: 'var(--fs-label)' }}>
+            {isNew ? t('scenePinnedBoard') : t('scenePreviousExamined')}
+          </span>
+          <button
+            ref={closeRef}
+            onClick={onClose}
+            className="font-detective uppercase px-5 transition-all duration-200"
+            style={{ border: '1px solid rgba(245,166,35,0.7)', color: 'var(--accent)', background: 'transparent', letterSpacing: '0.1em', fontSize: 'var(--fs-label)', minHeight: 44 }}
+          >
+            {t('sceneClose')}
+          </button>
+        </div>
       </div>
     </div>
   );

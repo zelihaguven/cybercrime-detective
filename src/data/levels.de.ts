@@ -277,7 +277,7 @@ export const DE: Record<number, LevelTranslation> = {
       background: 'Marcus führt sein Café seit 12 Jahren. Ein gutes Geschäft — Stammkunden, Lieferanten, die ihm vertrauen, und ein digitales Kassensystem, das er 2019 eingerichtet hat. Er hat nie an IT-Sicherheit gedacht. Sein Backup lief automatisch — oder so dachte er.',
     },
     location: 'Berlin-Prenzlauer Berg — Café Hartmann — Dienstag, 09:14 Uhr',
-    investigationLabel: 'Ransomware-Angriff · Physischer Vektor',
+    investigationLabel: 'Betriebsstörung · Datenverschlüsselung',
     briefing: 'Dienstagmorgen. Der Computer im Café zeigt einen roten Ransomware-Bildschirm. 3.847 Dateien sind verschlüsselt — inklusive aller Kassendaten, Lieferantenverträge und acht Jahre Buchhaltung. Eine Mitarbeiterin hat am Morgen einen USB-Stick im Café gefunden. Untersuche den Tatort. Finde heraus, wie es passiert ist.',
     detectiveMemo: 'Betriebsbüro des Cafés. Drei Workstations, Kaffeemaschinen-Geräusche von nebenan. Auf dem Monitor leuchtet ein roter Bildschirm mit einem Countdown. Irgendwo in diesem Raum liegt das erste Beweisstück.',
     openingDialogue: [

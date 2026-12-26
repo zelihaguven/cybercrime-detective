@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import type { Level, Detective } from '../types/game';
+import VictimPortrait from './VictimPortrait';
 import DialogueBox from './DialogueBox';
 import { getDetectiveAvatarEmoji } from '../utils/detective';
 import { useIsMobile } from '../utils/responsive';
@@ -55,19 +56,19 @@ export default function CaseBriefing({ level, detective, onBegin, onBack }: Prop
             {/* Screen content area */}
             <div style={{ position: 'absolute', inset: '5%', background: 'rgba(6,8,18,0.6)', border: '1px solid rgba(100,130,200,0.1)' }}>
               {/* Case number — top */}
-              <div style={{ position: 'absolute', top: '5%', left: 0, right: 0, textAlign: 'center', fontFamily: 'monospace', color: 'rgba(120,155,230,0.22)', fontSize: '0.5rem', letterSpacing: '0.35em' }}>
+              <div style={{ position: 'absolute', top: '5%', left: 0, right: 0, textAlign: 'center', fontFamily: 'monospace', color: 'rgba(120,155,230,0.22)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}>
                 CASE {String(level.id).padStart(2, '0')}
               </div>
               {/* Victim photo placeholder */}
               <div style={{ position: 'absolute', top: '16%', left: '50%', transform: 'translateX(-50%)', textAlign: 'center' }}>
-                <div style={{ fontSize: '3.2rem', opacity: 0.14, filter: 'grayscale(70%) brightness(0.8)' }}>{level.victim.emoji}</div>
+                <div style={{ opacity: 0.55 }}><VictimPortrait levelId={level.id} name={level.victim.name} emoji={level.victim.emoji} size={110} /></div>
               </div>
               {/* Document scan lines */}
               {([38, 57, 66, 74, 82] as const).map((top, i) => (
                 <div key={i} style={{ position: 'absolute', top: `${top}%`, left: '10%', right: '10%', height: 1, background: `rgba(100,140,220,${[0.14, 0.09, 0.09, 0.07, 0.06][i]})` }} />
               ))}
               {/* ACTIVE stamp */}
-              <div style={{ position: 'absolute', bottom: '7%', right: '7%', border: '2px solid rgba(200,60,50,0.18)', color: 'rgba(200,60,50,0.18)', fontFamily: 'monospace', fontSize: '0.4rem', letterSpacing: '0.2em', padding: '2px 5px', transform: 'rotate(-8deg)' }}>
+              <div style={{ position: 'absolute', bottom: '7%', right: '7%', border: '2px solid rgba(200,60,50,0.18)', color: 'rgba(200,60,50,0.18)', fontFamily: 'monospace', fontSize: 'var(--fs-label)', letterSpacing: '0.08em', padding: '2px 5px', transform: 'rotate(-8deg)' }}>
                 ACTIVE
               </div>
             </div>
@@ -97,7 +98,7 @@ export default function CaseBriefing({ level, detective, onBegin, onBack }: Prop
         <div className="noise-overlay absolute inset-0 pointer-events-none" />
 
         {/* Scene label */}
-        <div className="absolute top-6 left-8 font-detective text-xs" style={{ color: 'rgba(245,166,35,0.4)', letterSpacing: '0.3em', fontSize: '0.6rem' }}>
+        <div className="absolute top-6 left-8 font-detective text-xs" style={{ color: 'rgba(245,166,35,0.9)', letterSpacing: '0.08em', fontSize: 'var(--fs-label)' }}>
           {t('caseLabel')} {String(level.id).padStart(2, '0')} · {t('briefingRoom')}
         </div>
 
@@ -114,9 +115,9 @@ export default function CaseBriefing({ level, detective, onBegin, onBack }: Prop
 
   return (
     <div
-      className="absolute inset-0 flex items-center justify-center overflow-y-auto transition-opacity duration-600"
+      className="absolute inset-0 flex justify-center overflow-y-auto transition-opacity duration-600"
       style={{
-        background: 'radial-gradient(ellipse at 50% 40%, rgba(20,14,30,0.9) 0%, #07050C 70%)',
+        background: 'radial-gradient(ellipse at center, rgba(8,9,18,0.93) 0%, rgba(8,9,18,0.76) 100%), url(./characters/unit-main-room.webp) center / cover',
         opacity: mounted ? 1 : 0,
       }}
     >
@@ -127,19 +128,19 @@ export default function CaseBriefing({ level, detective, onBegin, onBack }: Prop
       <button
         onClick={onBack}
         className="absolute top-4 left-4 font-detective text-xs tracking-widest uppercase transition-all duration-200"
-        style={{ color: 'rgba(255,255,255,0.3)', letterSpacing: '0.2em', fontSize: '0.6rem', zIndex: 20, padding: '10px 8px', minHeight: 44, display: 'flex', alignItems: 'center' }}
+        style={{ color: 'rgba(255,255,255,0.72)', letterSpacing: '0.08em', fontSize: 'var(--fs-label)', zIndex: 20, padding: '10px 8px', minHeight: 44, display: 'flex', alignItems: 'center' }}
         onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--accent)')}
-        onMouseLeave={(e) => (e.currentTarget.style.color = 'rgba(255,255,255,0.3)')}
+        onMouseLeave={(e) => (e.currentTarget.style.color = 'rgba(255,255,255,0.72)')}
       >
-        ← {t('returnToBoard')}
+        {t('returnToBoard')}
       </button>
 
       {/* Case number badge — top right */}
-      <div className="absolute top-6 right-6 z-20 font-detective text-xs" style={{ color: 'rgba(245,166,35,0.4)', letterSpacing: '0.3em', fontSize: '0.58rem' }}>
+      <div className="absolute top-6 right-6 z-20 font-detective text-xs" style={{ color: 'rgba(245,166,35,0.9)', letterSpacing: '0.08em', fontSize: 'var(--fs-label)' }}>
         CASE {String(level.id).padStart(2, '0')}
       </div>
 
-      <div className={`relative z-10 w-full max-w-2xl mx-auto ${isMobile ? 'px-4 py-20' : 'px-6 py-8'}`}>
+      <div className={`relative z-10 w-full max-w-2xl m-auto ${isMobile ? 'px-4 pt-16 pb-6' : 'px-6 py-8'}`}>
 
         {/* ── DOSSIER CARD — victim-first layout ── */}
         <div
@@ -163,25 +164,23 @@ export default function CaseBriefing({ level, detective, onBegin, onBack }: Prop
                 style={{
                   background: 'rgba(255,255,255,0.05)',
                   border: '1px solid rgba(255,255,255,0.12)',
-                  padding: isMobile ? '14px 18px 10px' : '18px 24px 14px',
+                  padding: isMobile ? '10px 10px 12px' : '12px 12px 14px',
                   boxShadow: '6px 6px 24px rgba(0,0,0,0.6)',
                   transform: 'rotate(-1deg)',
                   display: 'inline-block',
                   marginBottom: isMobile ? 14 : 18,
                 }}
               >
-                <div style={{ fontSize: isMobile ? '5rem' : '6.5rem', lineHeight: 1, marginBottom: 10 }}>
-                  {level.victim.emoji}
+                <div className="flex justify-center" style={{ marginBottom: 10 }}>
+                  <VictimPortrait levelId={level.id} name={level.victim.name} emoji={level.victim.emoji} size={isMobile ? 150 : 190} />
                 </div>
-                <div className="font-detective" style={{ color: 'rgba(245,166,35,0.6)', fontSize: '0.44rem', letterSpacing: '0.26em', marginBottom: 3 }}>
+                <div className="font-detective" style={{ color: 'rgba(245,166,35,0.9)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em', marginBottom: 3 }}>
                   {t('victimLabel')}
                 </div>
                 <div className="font-detective" style={{ color: 'rgba(255,255,255,0.9)', fontSize: isMobile ? '0.8rem' : '0.95rem', letterSpacing: '0.08em' }}>
                   {level.victim.name}
                 </div>
-                <div className="font-detective" style={{ color: 'rgba(255,255,255,0.4)', fontSize: '0.6rem', marginTop: 2 }}>
-                  {level.victim.age} yrs
-                </div>
+                {level.victim.age > 0 && <div className="font-detective" style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)', marginTop: 2 }}>{level.victim.age} yrs</div>}
               </div>
 
               {/* Atmospheric subtitle — "victim's voice" */}
@@ -199,7 +198,7 @@ export default function CaseBriefing({ level, detective, onBegin, onBack }: Prop
                 marginBottom: 20,
               }}
             >
-              <p className="font-serif" style={{ color: 'rgba(255,255,255,0.62)', lineHeight: 1.75, fontSize: isMobile ? '0.8rem' : '0.88rem' }}>
+              <p className="font-serif" style={{ color: 'rgba(255,255,255,0.72)', lineHeight: 1.75, fontSize: isMobile ? '0.8rem' : '0.88rem' }}>
                 {level.briefing}
               </p>
             </div>
@@ -208,25 +207,25 @@ export default function CaseBriefing({ level, detective, onBegin, onBack }: Prop
             <div className="flex flex-wrap gap-2 mb-6">
               <span
                 className="font-detective px-2 py-1"
-                style={{ background: `${diffColor}15`, border: `1px solid ${diffColor}55`, color: diffColor, letterSpacing: '0.16em', fontSize: '0.5rem', transform: 'rotate(-0.5deg)', display: 'inline-block' }}
+                style={{ background: `${diffColor}15`, border: `1px solid ${diffColor}55`, color: diffColor, letterSpacing: '0.08em', fontSize: 'var(--fs-label)', transform: 'rotate(-0.5deg)', display: 'inline-block' }}
               >
                 {t(DIFFICULTY_LABEL_KEYS[level.difficulty])}
               </span>
               <span
                 className="font-detective px-2 py-1"
-                style={{ background: 'rgba(245,166,35,0.06)', border: '1px solid rgba(245,166,35,0.3)', color: 'rgba(245,166,35,0.75)', letterSpacing: '0.12em', fontSize: '0.5rem' }}
+                style={{ background: 'rgba(245,166,35,0.06)', border: '1px solid rgba(245,166,35,0.3)', color: 'rgba(245,166,35,0.9)', letterSpacing: '0.08em', fontSize: 'var(--fs-label)' }}
               >
-                {level.caseType}
+                {level.investigationLabel}
               </span>
               <span
                 className="font-detective px-2 py-1"
-                style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', color: 'rgba(255,255,255,0.4)', letterSpacing: '0.1em', fontSize: '0.5rem' }}
+                style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', color: 'rgba(255,255,255,0.72)', letterSpacing: '0.08em', fontSize: 'var(--fs-label)' }}
               >
                 📍 {level.location}
               </span>
               <span
                 className="font-detective px-2 py-1"
-                style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', color: 'rgba(255,255,255,0.4)', letterSpacing: '0.1em', fontSize: '0.5rem' }}
+                style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', color: 'rgba(255,255,255,0.72)', letterSpacing: '0.08em', fontSize: 'var(--fs-label)' }}
               >
                 🔍 {level.clues.length} {t('evidenceCount')}
               </span>
@@ -243,8 +242,9 @@ export default function CaseBriefing({ level, detective, onBegin, onBack }: Prop
                   background: 'rgba(245,166,35,0.1)',
                   border: '1px solid rgba(245,166,35,0.55)',
                   color: 'var(--accent)',
-                  letterSpacing: '0.25em',
-                  fontSize: '0.72rem',
+                  letterSpacing: '0.1em',
+                  whiteSpace: 'nowrap',
+                  fontSize: 'var(--fs-label)',
                   boxShadow: '0 0 30px rgba(245,166,35,0.08)',
                 }}
                 onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(245,166,35,0.18)'; e.currentTarget.style.boxShadow = '0 0 40px rgba(245,166,35,0.15)'; }}
@@ -258,13 +258,13 @@ export default function CaseBriefing({ level, detective, onBegin, onBack }: Prop
                 style={{
                   padding: isMobile ? '12px' : '16px 20px',
                   background: 'transparent',
-                  border: '1px solid rgba(255,255,255,0.08)',
-                  color: 'rgba(255,255,255,0.3)',
-                  letterSpacing: '0.2em',
-                  fontSize: '0.62rem',
+                  border: '1px solid rgba(255,255,255,0.25)',
+                  color: 'rgba(255,255,255,0.72)',
+                  letterSpacing: '0.06em',
+                  fontSize: 'var(--fs-label)',
                 }}
-                onMouseEnter={(e) => { e.currentTarget.style.color = 'rgba(255,255,255,0.6)'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.2)'; }}
-                onMouseLeave={(e) => { e.currentTarget.style.color = 'rgba(255,255,255,0.3)'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)'; }}
+                onMouseEnter={(e) => { e.currentTarget.style.color = 'rgba(255,255,255,0.72)'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.2)'; }}
+                onMouseLeave={(e) => { e.currentTarget.style.color = 'rgba(255,255,255,0.72)'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)'; }}
               >
                 {t('skipBriefing')} →
               </button>

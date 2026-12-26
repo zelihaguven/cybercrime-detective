@@ -60,19 +60,18 @@ function TooltipCard({ termKey, pos, onClose }: { termKey: string; pos: TooltipP
   if (!entry) return null;
 
   const content = entry[lang as 'en' | 'de' | 'tr'] ?? entry.en;
-  const TOOLTIP_W = 280;
-  const TOOLTIP_H = 160; // approx
+  const TOOLTIP_W = Math.min(340, window.innerWidth - 16);
 
   let left = pos.x - TOOLTIP_W / 2;
   left = Math.max(8, Math.min(left, window.innerWidth - TOOLTIP_W - 8));
 
-  const top = pos.above ? pos.y - TOOLTIP_H - 6 : pos.y;
 
   return createPortal(
     <div
       style={{
         position: 'fixed',
-        top,
+        top: pos.y,
+        transform: pos.above ? 'translateY(-100%)' : undefined,
         left,
         width: TOOLTIP_W,
         zIndex: 9999,
@@ -88,12 +87,12 @@ function TooltipCard({ termKey, pos, onClose }: { termKey: string; pos: TooltipP
 
       {/* Header */}
       <div style={{ padding: '8px 12px 6px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid rgba(245,166,35,0.12)' }}>
-        <span className="font-detective" style={{ color: 'rgba(245,166,35,0.9)', fontSize: '0.6rem', letterSpacing: '0.2em', textTransform: 'uppercase' }}>
+        <span className="font-detective" style={{ color: 'var(--accent)', fontSize: 'var(--fs-label)', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
           {termKey}
         </span>
         <button
           onClick={(e) => { e.stopPropagation(); onClose(); }}
-          style={{ color: 'rgba(255,255,255,0.3)', fontSize: '0.75rem', lineHeight: 1, background: 'none', border: 'none', cursor: 'pointer', padding: '0 2px' }}
+          style={{ color: 'var(--text-secondary)', fontSize: '1rem', lineHeight: 1, background: 'none', border: 'none', cursor: 'pointer', padding: '0 2px' }}
         >
           ✕
         </button>
@@ -101,10 +100,10 @@ function TooltipCard({ termKey, pos, onClose }: { termKey: string; pos: TooltipP
 
       {/* Body */}
       <div style={{ padding: '8px 12px 10px' }}>
-        <p style={{ color: 'rgba(255,255,255,0.82)', fontSize: '0.72rem', lineHeight: 1.6, fontFamily: 'sans-serif', margin: '0 0 6px 0' }}>
+        <p style={{ color: 'var(--text-primary)', fontSize: '0.95rem', lineHeight: 1.55, fontFamily: 'sans-serif', margin: '0 0 6px 0' }}>
           {content.definition}
         </p>
-        <p className="font-serif" style={{ color: 'rgba(245,166,35,0.55)', fontSize: '0.65rem', lineHeight: 1.55, fontStyle: 'italic', margin: 0 }}>
+        <p className="font-serif" style={{ color: 'var(--accent)', fontSize: '0.95rem', lineHeight: 1.5, fontStyle: 'italic', margin: 0 }}>
           {content.analogy}
         </p>
       </div>
@@ -137,7 +136,7 @@ export default function TermText({ text }: Props) {
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
     const x = rect.left + rect.width / 2;
     const yBelow = rect.bottom + 8;
-    const above = yBelow + 170 > window.innerHeight;
+    const above = yBelow + 260 > window.innerHeight;
     setTooltipPos({ x, y: above ? rect.top - 8 : yBelow, above });
     setActiveKey(key);
   };
@@ -184,13 +183,13 @@ export default function TermText({ text }: Props) {
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                width: 13,
-                height: 13,
+                width: 16,
+                height: 16,
                 borderRadius: '50%',
                 background: isActive ? 'rgba(245,166,35,0.9)' : 'rgba(245,166,35,0.18)',
                 border: '1px solid rgba(245,166,35,0.45)',
                 color: isActive ? '#0A0806' : 'rgba(245,166,35,0.8)',
-                fontSize: '0.48rem',
+                fontSize: 'var(--fs-label)',
                 fontFamily: 'sans-serif',
                 fontWeight: 700,
                 marginLeft: 2,

@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect } from 'react';
 import type { GameScreen, GameState, Clue, Detective } from './types/game';
 import { LEVELS, getLevelById } from './data/levels';
-import { getRank } from './utils/detective';
+import { createQuickStartDetective, getRank } from './utils/detective';
 import { checkNewBadges } from './data/badges';
 import { LanguageProvider, useLanguage } from './contexts/LanguageContext';
 import LangToggle from './components/LangToggle';
@@ -24,6 +24,8 @@ import RoomLobby from './components/multiplayer/RoomLobby';
 import MultiplayerGame from './components/multiplayer/MultiplayerGame';
 import MultiplayerResult from './components/multiplayer/MultiplayerResult';
 import IncidentScreen from './components/IncidentScreen';
+import Inert from './components/Inert';
+import { useRoom } from './hooks/useRoom';
 import { getOrCreatePlayerId } from './utils/roomCode';
 
 const STORAGE_DETECTIVE = 'ciu-detective-v1';
@@ -80,9 +82,12 @@ export default function App() {
 }
 
 function AppInner() {
-  const { lang } = useLanguage();
+  const { lang, t } = useLanguage();
   const [state, setState] = useState<GameState>(init);
   const [overlay, setOverlay] = useState<'board' | 'handbook' | null>(null);
+  const [titleMenuOpen, setTitleMenuOpen] = useState(false);
+  // Case 1 opens with the tutorial, except after a quick start or a retry
+  const [showTutorial, setShowTutorial] = useState(false);
 
   // Activate SamCon mode via ?fast=1 URL param — persists in localStorage
   useEffect(() => {
@@ -95,13 +100,25 @@ function AppInner() {
   // Multiplayer state
   const [mpRoomCode, setMpRoomCode] = useState<string | null>(null);
   const [mpPlayerId] = useState<string>(getOrCreatePlayerId);
+  const { room: mpRoom, loading: mpLoading } = useRoom(mpRoomCode, mpPlayerId);
 
   const go = useCallback((screen: GameScreen) => setState((s) => ({ ...s, screen })), []);
+  const goToMpGame = useCallback(() => go('mp-game'), [go]);
 
   // Title → check for existing detective
   const handleNewGame = useCallback(() => {
     go('detective-creation');
   }, [go]);
+
+  // Title → straight into case 1: no name entry, intro, briefing or tutorial
+  const handleQuickStart = useCallback(() => {
+    const detective = state.detective ?? createQuickStartDetective(t('quickStartName'));
+    saveDetective(detective);
+    localStorage.setItem(STORAGE_INTRO, 'true');
+    setShowTutorial(false);
+    setOverlay(null);
+    setState((s) => ({ ...s, detective, hasSeenIntro: true, screen: 'scene', currentLevel: 1, discoveredClues: [], accusationCorrect: null, pendingXP: 0 }));
+  }, [state.detective, t]);
 
   const handleContinue = useCallback(() => {
     go(state.detective ? 'detective-office' : 'detective-creation');
@@ -112,6 +129,7 @@ function AppInner() {
     saveDetective(detective);
     if (isSamcon()) {
       try { localStorage.setItem(STORAGE_INTRO, 'true'); } catch {}
+      setShowTutorial(true);
       setState((s) => ({ ...s, detective, hasSeenIntro: true, screen: 'scene', currentLevel: 1, discoveredClues: [], accusationCorrect: null, pendingXP: 0 }));
     } else {
       setState((s) => ({ ...s, detective, screen: 'intro-sequence' }));
@@ -136,9 +154,10 @@ function AppInner() {
 
   // Briefing → scene
   const handleBeginInvestigation = useCallback(() => {
+    setShowTutorial(state.currentLevel === 1);
     setState((s) => ({ ...s, screen: 'scene', discoveredClues: [], accusationCorrect: null, pendingXP: 0 }));
     setOverlay(null);
-  }, []);
+  }, [state.currentLevel]);
 
   const handleClueDiscovered = useCallback((clue: Clue) => {
     setState((s) => {
@@ -238,7 +257,10 @@ function AppInner() {
 
       <ScreenLayer active={state.screen === 'title'}>
         <TitleScreen
+          menuOpen={titleMenuOpen}
+          onOpenMenu={() => setTitleMenuOpen(true)}
           onNewGame={handleNewGame}
+          onQuickStart={handleQuickStart}
           onContinue={handleContinue}
           onHandbook={() => setOverlay('handbook')}
           onMultiplayer={() => go('mp-modal')}
@@ -289,17 +311,22 @@ function AppInner() {
         )}
       </ScreenLayer>
 
-      <ScreenLayer active={state.screen === 'scene'}>
-        <Scene
-          level={level}
-          discoveredClues={state.discoveredClues}
-          detective={state.detective}
-          onClueDiscovered={handleClueDiscovered}
-          onOpenBoard={() => setOverlay('board')}
-          onOpenHandbook={() => setOverlay('handbook')}
-          onAccuse={() => go('accusation')}
-          onExit={() => go('detective-office')}
-        />
+      {/* The scene stays mounted behind the accusation, so returning to it keeps its state */}
+      <ScreenLayer active={state.screen === 'scene' || state.screen === 'accusation'}>
+        <Inert when={state.screen === 'accusation' || overlay !== null}>
+          <Scene
+            level={level}
+            discoveredClues={state.discoveredClues}
+            detective={state.detective}
+            showTutorial={showTutorial}
+            onTutorialDone={() => setShowTutorial(false)}
+            onClueDiscovered={handleClueDiscovered}
+            onOpenBoard={() => setOverlay('board')}
+            onOpenHandbook={() => setOverlay('handbook')}
+            onAccuse={() => go('accusation')}
+            onExit={() => go('detective-office')}
+          />
+        </Inert>
         {overlay === 'board' && (
           <EvidenceBoard
             clues={[...level.clues, ...level.bonusClues]}
@@ -307,26 +334,16 @@ function AppInner() {
             onClose={() => setOverlay(null)}
           />
         )}
+        {state.screen === 'accusation' && (
+          <AccusationScreen
+            level={level}
+            onSubmit={handleAccusation}
+            onCancel={() => go('scene')}
+          />
+        )}
       </ScreenLayer>
 
-      <ScreenLayer active={state.screen === 'accusation'}>
-        <Scene
-          level={level}
-          discoveredClues={state.discoveredClues}
-          detective={state.detective}
-          onClueDiscovered={handleClueDiscovered}
-          onOpenBoard={() => setOverlay('board')}
-          onOpenHandbook={() => setOverlay('handbook')}
-          onAccuse={() => {}}
-        />
-        <AccusationScreen
-          level={level}
-          onSubmit={handleAccusation}
-          onCancel={() => go('scene')}
-        />
-      </ScreenLayer>
-
-      <ScreenLayer active={state.screen === 'case-conclusion'}>
+      <ScreenLayer active={state.screen === 'case-conclusion'} instant>
         {state.detective && (
           <CaseConclusion
             level={level}
@@ -385,9 +402,11 @@ function AppInner() {
       <ScreenLayer active={state.screen === 'mp-lobby'}>
         {mpRoomCode && (
           <RoomLobby
+            room={mpRoom}
+            loading={mpLoading}
             roomCode={mpRoomCode}
             playerId={mpPlayerId}
-            onGameStarted={() => go('mp-game')}
+            onGameStarted={goToMpGame}
             onLeave={() => { setMpRoomCode(null); go('mp-modal'); }}
           />
         )}
@@ -396,6 +415,7 @@ function AppInner() {
       <ScreenLayer active={state.screen === 'mp-game'}>
         {mpRoomCode && (
           <MultiplayerGame
+            room={mpRoom}
             roomCode={mpRoomCode}
             playerId={mpPlayerId}
             onResult={() => go('mp-result')}
@@ -404,9 +424,11 @@ function AppInner() {
         )}
       </ScreenLayer>
 
-      <ScreenLayer active={state.screen === 'mp-result'}>
-        {mpRoomCode && (
+      <ScreenLayer active={state.screen === 'mp-result'} instant>
+        {mpRoomCode && mpRoom && (
           <MultiplayerResult
+            room={mpRoom}
+            onGameStarted={goToMpGame}
             roomCode={mpRoomCode}
             playerId={mpPlayerId}
             onPlayAgain={() => go('mp-lobby')}
@@ -426,13 +448,9 @@ function AppInner() {
   );
 }
 
-function ScreenLayer({ active, children }: { active: boolean; children: React.ReactNode }) {
-  return (
-    <div
-      className="absolute inset-0 transition-opacity duration-200"
-      style={{ opacity: active ? 1 : 0, pointerEvents: active ? 'auto' : 'none', zIndex: active ? 1 : 0 }}
-    >
-      {children}
-    </div>
-  );
+// Only the active screen is mounted. Keeping them all in the DOM duplicated
+// inputs, buttons and SVG gradient ids, and let hidden screens run their timers.
+function ScreenLayer({ active, instant = false, children }: { active: boolean; instant?: boolean; children: React.ReactNode }) {
+  if (!active) return null;
+  return <div className={`absolute inset-0 ${instant ? '' : 'screen-enter'}`}>{children}</div>;
 }

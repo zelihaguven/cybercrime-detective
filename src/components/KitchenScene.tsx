@@ -7,33 +7,33 @@ export default function KitchenScene() {
       xmlns="http://www.w3.org/2000/svg"
     >
       <defs>
-        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id="kitchen-skyGrad" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#87CEEB" />
           <stop offset="55%" stopColor="#D4EEF8" />
           <stop offset="100%" stopColor="#FFF4D6" />
         </linearGradient>
-        <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id="kitchen-wallGrad" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#D8CAA8" />
           <stop offset="100%" stopColor="#EDE0C8" />
         </linearGradient>
-        <linearGradient id="cabinetFaceGrad" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id="kitchen-cabinetFaceGrad" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#7B5230" />
           <stop offset="100%" stopColor="#5C3D1E" />
         </linearGradient>
-        <linearGradient id="tableTopGrad" x1="0" y1="0" x2="0.4" y2="1">
+        <linearGradient id="kitchen-tableTopGrad" x1="0" y1="0" x2="0.4" y2="1">
           <stop offset="0%" stopColor="#B87A40" />
           <stop offset="40%" stopColor="#A06830" />
           <stop offset="100%" stopColor="#7B5028" />
         </linearGradient>
-        <linearGradient id="countertopGrad" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id="kitchen-countertopGrad" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#EEE4D4" />
           <stop offset="100%" stopColor="#D8CCBC" />
         </linearGradient>
-        <linearGradient id="fridgeGrad" x1="0" y1="0" x2="0.3" y2="1">
+        <linearGradient id="kitchen-fridgeGrad" x1="0" y1="0" x2="0.3" y2="1">
           <stop offset="0%" stopColor="#F0EAE0" />
           <stop offset="100%" stopColor="#D8D0C4" />
         </linearGradient>
-        <linearGradient id="sunbeamGrad" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id="kitchen-sunbeamGrad" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="#FFEF90" stopOpacity="0.45" />
           <stop offset="100%" stopColor="#FFEF90" stopOpacity="0" />
         </linearGradient>
@@ -41,15 +41,15 @@ export default function KitchenScene() {
           <stop offset="0%" stopColor="#FFF8C0" stopOpacity="0.18" />
           <stop offset="100%" stopColor="#FFF8C0" stopOpacity="0" />
         </linearGradient>
-        <radialGradient id="windowGlow" cx="50%" cy="50%" r="50%">
+        <radialGradient id="kitchen-windowGlow" cx="50%" cy="50%" r="50%">
           <stop offset="0%" stopColor="#FFFBE8" stopOpacity="0.7" />
           <stop offset="100%" stopColor="#FFF4A0" stopOpacity="0" />
         </radialGradient>
-        <radialGradient id="tableLightPool" cx="35%" cy="30%" r="65%">
+        <radialGradient id="kitchen-tableLightPool" cx="35%" cy="30%" r="65%">
           <stop offset="0%" stopColor="#FFEF80" stopOpacity="0.18" />
           <stop offset="100%" stopColor="#FFEF80" stopOpacity="0" />
         </radialGradient>
-        <pattern id="wallpaperPat" x="0" y="0" width="64" height="64" patternUnits="userSpaceOnUse">
+        <pattern id="kitchen-wallpaperPat" x="0" y="0" width="64" height="64" patternUnits="userSpaceOnUse">
           <rect width="64" height="64" fill="#EDE0C8" />
           <circle cx="32" cy="32" r="13" fill="none" stroke="#D4C4A4" strokeWidth="0.6" strokeOpacity="0.45" />
           <circle cx="0" cy="0" r="13" fill="none" stroke="#D4C4A4" strokeWidth="0.6" strokeOpacity="0.45" />
@@ -57,7 +57,7 @@ export default function KitchenScene() {
           <circle cx="0" cy="64" r="13" fill="none" stroke="#D4C4A4" strokeWidth="0.6" strokeOpacity="0.45" />
           <circle cx="64" cy="64" r="13" fill="none" stroke="#D4C4A4" strokeWidth="0.6" strokeOpacity="0.45" />
         </pattern>
-        <pattern id="backsplashPat" x="0" y="0" width="52" height="26" patternUnits="userSpaceOnUse">
+        <pattern id="kitchen-backsplashPat" x="0" y="0" width="52" height="26" patternUnits="userSpaceOnUse">
           <rect width="52" height="26" fill="#E8DED0" />
           <rect x="1" y="1" width="50" height="24" rx="1" fill="#EDE5D5" />
           <line x1="0" y1="0" x2="52" y2="0" stroke="#C4B8A8" strokeWidth="0.7" />
@@ -65,7 +65,7 @@ export default function KitchenScene() {
           <line x1="0" y1="0" x2="0" y2="26" stroke="#C4B8A8" strokeWidth="0.7" />
           <line x1="52" y1="0" x2="52" y2="26" stroke="#C4B8A8" strokeWidth="0.7" />
         </pattern>
-        <pattern id="oakFloorPat" x="0" y="0" width="140" height="28" patternUnits="userSpaceOnUse">
+        <pattern id="kitchen-oakFloorPat" x="0" y="0" width="140" height="28" patternUnits="userSpaceOnUse">
           <rect width="140" height="28" fill="#9A6230" />
           <rect x="1" y="1" width="138" height="26" fill="#A46C38" />
           <line x1="0" y1="9" x2="140" y2="8.5" stroke="#865425" strokeWidth="0.6" strokeOpacity="0.5" />
@@ -73,7 +73,7 @@ export default function KitchenScene() {
           <line x1="46" y1="0" x2="44" y2="28" stroke="#865425" strokeWidth="0.4" strokeOpacity="0.22" />
           <line x1="94" y1="0" x2="96" y2="28" stroke="#865425" strokeWidth="0.4" strokeOpacity="0.18" />
         </pattern>
-        <clipPath id="tableClip">
+        <clipPath id="kitchen-tableClip">
           <ellipse cx="660" cy="738" rx="428" ry="107" />
         </clipPath>
       </defs>
@@ -90,7 +90,7 @@ export default function KitchenScene() {
       <rect y="67" width="1440" height="2" fill="#A89070" />
 
       {/* Wall — warm cream wallpaper */}
-      <rect y="69" width="1440" height="513" fill="url(#wallpaperPat)" />
+      <rect y="69" width="1440" height="513" fill="url(#kitchen-wallpaperPat)" />
       {/* Subtle warm tint overlay */}
       <rect y="69" width="1440" height="513" fill="#EDE0C8" opacity="0.25" />
 
@@ -100,7 +100,7 @@ export default function KitchenScene() {
       <rect y="586" width="1440" height="3" fill="#A89070" />
 
       {/* Floor — oak planks */}
-      <rect y="589" width="1440" height="311" fill="url(#oakFloorPat)" />
+      <rect y="589" width="1440" height="311" fill="url(#kitchen-oakFloorPat)" />
 
       {/* Floor plank horizontal dividers with perspective spacing */}
       {[0,1,2,3,4,5,6,7,8,9,10].map((i) => (
@@ -129,7 +129,7 @@ export default function KitchenScene() {
       <rect x="62" y="88" width="358" height="432" fill="#B8A880" />
 
       {/* Sky through glass */}
-      <rect x="78" y="96" width="326" height="418" fill="url(#skyGrad)" />
+      <rect x="78" y="96" width="326" height="418" fill="url(#kitchen-skyGrad)" />
 
       {/* Garden outside — soft foliage silhouettes */}
       <ellipse cx="142" cy="480" rx="72" ry="58" fill="#6A9248" opacity="0.65" />
@@ -218,14 +218,14 @@ export default function KitchenScene() {
 
       {/* Main broad sunbeam fan from upper window */}
       <polygon points="78,96 398,96 820,589 -140,589"
-        fill="url(#sunbeamGrad)" />
+        fill="url(#kitchen-sunbeamGrad)" />
       {/* Tighter bright shaft */}
       <polygon points="120,96 280,96 640,589 60,589"
         fill="url(#sunbeam2Grad)" />
       {/* Bright light pool on floor */}
       <ellipse cx="360" cy="720" rx="310" ry="72" fill="#FFEF80" opacity="0.09" />
       {/* Window bloom glow */}
-      <ellipse cx="241" cy="200" rx="190" ry="210" fill="url(#windowGlow)" />
+      <ellipse cx="241" cy="200" rx="190" ry="210" fill="url(#kitchen-windowGlow)" />
 
       {/* ══════════════════════════════════════════════════
           LAYER 3 — WALL CLOCK
@@ -338,7 +338,7 @@ export default function KitchenScene() {
       <rect x="424" y="98" width="238" height="492" rx="6" fill="#3A2810" opacity="0.28" />
 
       {/* Fridge body */}
-      <rect x="420" y="94" width="238" height="492" rx="7" fill="url(#fridgeGrad)" />
+      <rect x="420" y="94" width="238" height="492" rx="7" fill="url(#kitchen-fridgeGrad)" />
 
       {/* Freezer door (top) */}
       <rect x="424" y="98" width="230" height="178" rx="5" fill="#EDE5D9" stroke="#C4BEB2" strokeWidth="1.5" />
@@ -454,7 +454,7 @@ export default function KitchenScene() {
           BACKSPLASH TILES
       ══════════════════════════════════════════════════ */}
 
-      <rect x="760" y="310" width="680" height="248" fill="url(#backsplashPat)" />
+      <rect x="760" y="310" width="680" height="248" fill="url(#kitchen-backsplashPat)" />
       <rect x="760" y="310" width="680" height="248" fill="#EEE8DC" opacity="0.12" />
 
       {/* ══════════════════════════════════════════════════
@@ -462,7 +462,7 @@ export default function KitchenScene() {
       ══════════════════════════════════════════════════ */}
 
       {/* Countertop surface */}
-      <rect x="755" y="556" width="690" height="34" rx="2" fill="url(#countertopGrad)" />
+      <rect x="755" y="556" width="690" height="34" rx="2" fill="url(#kitchen-countertopGrad)" />
       {/* Front edge — bevelled */}
       <rect x="755" y="553" width="692" height="12" rx="2" fill="#F4EAD8" />
       {/* Shadow under front edge */}
@@ -646,7 +646,7 @@ export default function KitchenScene() {
       <ellipse cx="658" cy="754" rx="430" ry="110" fill="#5A3C1A" />
 
       {/* Table top surface */}
-      <ellipse cx="658" cy="742" rx="428" ry="108" fill="url(#tableTopGrad)" />
+      <ellipse cx="658" cy="742" rx="428" ry="108" fill="url(#kitchen-tableTopGrad)" />
 
       {/* Wood grain radials on table */}
       {[...Array(18)].map((_, i) => {
@@ -657,13 +657,13 @@ export default function KitchenScene() {
             x2={658 + Math.cos(angle) * 420}
             y2={742 + Math.sin(angle) * 102}
             stroke="#5A3818" strokeWidth="1" strokeOpacity="0.22"
-            clipPath="url(#tableClip)"
+            clipPath="url(#kitchen-tableClip)"
           />
         );
       })}
 
       {/* Table light pool — morning sun falls on left portion */}
-      <ellipse cx="560" cy="726" rx="220" ry="58" fill="url(#tableLightPool)" />
+      <ellipse cx="560" cy="726" rx="220" ry="58" fill="url(#kitchen-tableLightPool)" />
 
       {/* Table edge highlight */}
       <ellipse cx="658" cy="742" rx="428" ry="108" fill="none" stroke="#AC7840" strokeWidth="3.5" />

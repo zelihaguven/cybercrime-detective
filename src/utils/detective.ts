@@ -1,4 +1,4 @@
-import type { DetectiveRank } from '../types/game';
+import type { Detective, DetectiveRank } from '../types/game';
 import { AVATAR_EMOJIS } from '../data/characters';
 
 const RANK_THRESHOLDS: { xp: number; rank: DetectiveRank }[] = [
@@ -15,6 +15,20 @@ export function getRank(xp: number): DetectiveRank {
     if (xp >= tier.xp) rank = tier.rank;
   }
   return rank;
+}
+
+export function createQuickStartDetective(name: string): Detective {
+  return {
+    name,
+    avatar: 0,
+    badge: 0,
+    specialty: 0,
+    photo: 'man1',
+    xp: 0,
+    rank: getRank(0),
+    completedCases: [],
+    earnedBadges: [],
+  };
 }
 
 export function getRankColor(rank: DetectiveRank): string {

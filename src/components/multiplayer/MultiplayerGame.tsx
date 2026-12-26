@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useLanguage } from '../../contexts/LanguageContext';
-import { useRoom } from '../../hooks/useRoom';
+import type { Room } from '../../types/room';
 import { setPlayerReady, advanceToAccusation, submitAccusation } from '../../utils/roomActions';
 import { getLevelById } from '../../data/levels';
 import { useIsMobile } from '../../utils/responsive';
@@ -8,15 +8,15 @@ import type { Clue } from '../../types/game';
 import Handbook from '../Handbook';
 
 interface Props {
+  room: Room | null;
   roomCode: string;
   playerId: string;
   onResult: () => void;
   onLeave: () => void;
 }
 
-export default function MultiplayerGame({ roomCode, playerId, onResult, onLeave }: Props) {
+export default function MultiplayerGame({ room, roomCode, playerId, onResult, onLeave }: Props) {
   const { t, lang } = useLanguage();
-  const { room, loading } = useRoom(roomCode, playerId);
   const [expandedClue, setExpandedClue] = useState<string | null>(null);
   const [markingReady, setMarkingReady] = useState(false);
   const [selectedAccusation, setSelectedAccusation] = useState<string | null>(null);
@@ -60,10 +60,10 @@ export default function MultiplayerGame({ roomCode, playerId, onResult, onLeave 
     submitAccusation(roomCode, selectedAccusation, correct);
   };
 
-  if (loading || !room || !level) {
+  if (!room || !level) {
     return (
       <div className="absolute inset-0 flex items-center justify-center" style={{ background: '#07050C' }}>
-        <div className="font-detective text-xs" style={{ color: 'rgba(245,166,35,0.4)', letterSpacing: '0.3em' }}>{t('mpLoading')}</div>
+        <div className="font-detective text-xs" style={{ color: 'rgba(245,166,35,0.9)', letterSpacing: '0.3em' }}>{t('mpLoading')}</div>
       </div>
     );
   }
@@ -84,26 +84,26 @@ export default function MultiplayerGame({ roomCode, playerId, onResult, onLeave 
           <div className="flex items-start gap-3 px-4 py-3">
             <span style={{ fontSize: '1.1rem', flexShrink: 0, marginTop: 2 }}>{clue.icon}</span>
             <div className="flex-1 min-w-0">
-              <div className="font-detective text-sm mb-0.5" style={{ color: 'var(--accent)', letterSpacing: '0.06em', fontSize: '0.72rem', wordBreak: 'break-word' }}>
+              <div className="font-detective text-sm mb-0.5" style={{ color: 'var(--accent)', letterSpacing: '0.06em', fontSize: 'var(--fs-label)', wordBreak: 'break-word' }}>
                 {clue.label}
               </div>
-              <div className="font-sans text-xs" style={{ color: 'rgba(255,255,255,0.45)', lineHeight: 1.5, wordBreak: 'break-word' }}>
+              <div className="font-sans text-xs" style={{ color: 'rgba(255,255,255,0.72)', lineHeight: 1.5, wordBreak: 'break-word' }}>
                 {clue.shortDesc}
               </div>
             </div>
-            <span className="font-detective text-xs flex-shrink-0" style={{ color: 'rgba(255,255,255,0.2)', fontSize: '0.6rem' }}>
+            <span className="font-detective text-xs flex-shrink-0" style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)' }}>
               {expandedClue === clue.id ? '▲' : '▼'}
             </span>
           </div>
 
           {expandedClue === clue.id && (
             <div className="px-4 pb-4" style={{ borderTop: '1px solid rgba(255,255,255,0.05)' }}>
-              <p className="font-sans text-sm mt-3 mb-3" style={{ color: 'rgba(255,255,255,0.7)', lineHeight: 1.7, wordBreak: 'break-word', overflowWrap: 'break-word' }}>
+              <p className="font-sans text-sm mt-3 mb-3" style={{ color: 'rgba(255,255,255,0.72)', lineHeight: 1.7, wordBreak: 'break-word', overflowWrap: 'break-word' }}>
                 {clue.detail}
               </p>
               {clue.detectiveComment && (
                 <div className="px-3 py-2" style={{ background: 'rgba(245,166,35,0.05)', borderLeft: '2px solid rgba(245,166,35,0.3)' }}>
-                  <p className="font-serif italic text-xs" style={{ color: 'rgba(245,166,35,0.7)', lineHeight: 1.6, wordBreak: 'break-word', overflowWrap: 'break-word' }}>
+                  <p className="font-serif italic text-xs" style={{ color: 'rgba(245,166,35,0.9)', lineHeight: 1.6, wordBreak: 'break-word', overflowWrap: 'break-word' }}>
                     "{clue.detectiveComment}"
                   </p>
                 </div>
@@ -138,12 +138,12 @@ export default function MultiplayerGame({ roomCode, playerId, onResult, onLeave 
 
   const accusationContent = (
     <>
-      <div className="font-detective text-xs mb-4" style={{ color: 'rgba(255,255,255,0.3)', letterSpacing: '0.22em', fontSize: '0.62rem' }}>
+      <div className="font-detective text-xs mb-4" style={{ color: 'rgba(255,255,255,0.72)', letterSpacing: '0.08em', fontSize: 'var(--fs-label)' }}>
         — {t('finalDeduction')} —
       </div>
       {isHost ? (
         <>
-          <p className="font-sans text-sm mb-5" style={{ color: 'rgba(255,255,255,0.5)', lineHeight: 1.7 }}>
+          <p className="font-sans text-sm mb-5" style={{ color: 'rgba(255,255,255,0.72)', lineHeight: 1.7 }}>
             {t('accusationInstruction')} {level.victim.name}
           </p>
           <div className="space-y-3 mb-6">
@@ -157,10 +157,10 @@ export default function MultiplayerGame({ roomCode, playerId, onResult, onLeave 
                   border: `1px solid rgba(245,166,35,${selectedAccusation === opt.id ? '0.5' : '0.12'})`,
                 }}
               >
-                <div className="font-detective text-sm mb-1" style={{ color: selectedAccusation === opt.id ? 'var(--accent)' : 'var(--text-primary)', fontSize: '0.72rem', letterSpacing: '0.05em', wordBreak: 'break-word' }}>
+                <div className="font-detective text-sm mb-1" style={{ color: selectedAccusation === opt.id ? 'var(--accent)' : 'var(--text-primary)', fontSize: 'var(--fs-label)', letterSpacing: '0.05em', wordBreak: 'break-word' }}>
                   {opt.label}
                 </div>
-                <div className="font-sans text-xs" style={{ color: 'rgba(255,255,255,0.4)', lineHeight: 1.5, wordBreak: 'break-word' }}>
+                <div className="font-sans text-xs" style={{ color: 'rgba(255,255,255,0.72)', lineHeight: 1.5, wordBreak: 'break-word' }}>
                   {opt.description}
                 </div>
               </button>
@@ -173,7 +173,7 @@ export default function MultiplayerGame({ roomCode, playerId, onResult, onLeave 
             style={{
               background: selectedAccusation && !submitting ? 'rgba(245,166,35,0.1)' : 'rgba(245,166,35,0.03)',
               border: `1px solid rgba(245,166,35,${selectedAccusation && !submitting ? '0.5' : '0.15'})`,
-              color: selectedAccusation && !submitting ? 'var(--accent)' : 'rgba(245,166,35,0.25)',
+              color: selectedAccusation && !submitting ? 'var(--accent)' : 'rgba(245,166,35,0.65)',
               letterSpacing: '0.22em',
               cursor: selectedAccusation && !submitting ? 'pointer' : 'not-allowed',
             }}
@@ -183,10 +183,10 @@ export default function MultiplayerGame({ roomCode, playerId, onResult, onLeave 
         </>
       ) : (
         <div className="text-center py-8">
-          <div className="font-detective text-sm mb-3" style={{ color: 'rgba(255,255,255,0.35)', letterSpacing: '0.18em' }}>
+          <div className="font-detective text-sm mb-3" style={{ color: 'rgba(255,255,255,0.72)', letterSpacing: '0.18em' }}>
             {t('mpLeadOnly')}
           </div>
-          <div className="font-detective text-xs" style={{ color: 'rgba(255,255,255,0.2)', fontSize: '0.62rem' }}>
+          <div className="font-detective text-xs" style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)' }}>
             {t('mpWaiting')}
           </div>
         </div>
@@ -194,7 +194,7 @@ export default function MultiplayerGame({ roomCode, playerId, onResult, onLeave 
     </>
   );
 
-  const bgStyle = { background: 'radial-gradient(ellipse at 50% 10%, rgba(14,10,30,0.98) 0%, #07050C 65%)' };
+  const bgStyle = { background: 'radial-gradient(ellipse at center, rgba(8,9,18,0.93) 0%, rgba(8,9,18,0.76) 100%), url(./characters/unit-main-room.webp) center / cover' };
 
   // ── Mobile layout ───────────────────────────────────────────────────
   if (isMobile) {
@@ -211,7 +211,7 @@ export default function MultiplayerGame({ roomCode, playerId, onResult, onLeave 
         {/* Top bar */}
         <div className="relative z-10 flex-shrink-0 flex items-center justify-between px-4 py-3" style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
           <div className="min-w-0 flex-1">
-            <div className="font-detective" style={{ color: 'rgba(245,166,35,0.4)', letterSpacing: '0.2em', fontSize: '0.55rem' }}>
+            <div className="font-detective" style={{ color: 'rgba(245,166,35,0.9)', letterSpacing: '0.08em', fontSize: 'var(--fs-label)' }}>
               {level.caseType.toUpperCase()} · {roomCode}
             </div>
             <div className="font-detective text-sm truncate" style={{ color: 'var(--text-primary)', letterSpacing: '0.04em' }}>
@@ -222,14 +222,14 @@ export default function MultiplayerGame({ roomCode, playerId, onResult, onLeave 
             <button
               onClick={() => setShowHandbook(true)}
               className="font-detective text-xs"
-              style={{ color: 'rgba(245,166,35,0.5)', fontSize: '0.6rem', letterSpacing: '0.15em', background: 'rgba(245,166,35,0.05)', border: '1px solid rgba(245,166,35,0.2)', padding: '4px 8px', cursor: 'pointer' }}
+              style={{ color: 'rgba(245,166,35,0.9)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em', background: 'rgba(245,166,35,0.05)', border: '1px solid rgba(245,166,35,0.2)', padding: '4px 8px', cursor: 'pointer' }}
             >
               📓
             </button>
             <button
               onClick={onLeave}
               className="font-detective text-xs"
-              style={{ color: 'rgba(255,255,255,0.2)', fontSize: '0.6rem', letterSpacing: '0.2em', background: 'none', border: 'none', cursor: 'pointer' }}
+              style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em', background: 'none', border: 'none', cursor: 'pointer' }}
             >
               {t('mpLeave')}
             </button>
@@ -240,7 +240,7 @@ export default function MultiplayerGame({ roomCode, playerId, onResult, onLeave 
         <div className="relative z-10 flex-1 overflow-y-auto px-4 py-4">
           {phase === 'clue-review' && (
             <>
-              <div className="font-detective text-xs mb-4" style={{ color: 'rgba(255,255,255,0.3)', letterSpacing: '0.22em', fontSize: '0.62rem' }}>
+              <div className="font-detective text-xs mb-4" style={{ color: 'rgba(255,255,255,0.72)', letterSpacing: '0.08em', fontSize: 'var(--fs-label)' }}>
                 {t('mpYourClues')} · {myClues.length} {t('mpClueCount')}
               </div>
               {clueList}
@@ -253,16 +253,16 @@ export default function MultiplayerGame({ roomCode, playerId, onResult, onLeave 
         {/* Bottom team bar */}
         <div className="relative z-10 flex-shrink-0 px-4 py-3" style={{ borderTop: '1px solid rgba(255,255,255,0.06)', background: 'rgba(0,0,0,0.4)' }}>
           <div className="flex items-center gap-1 flex-wrap mb-2">
-            <span className="font-detective" style={{ color: 'rgba(255,255,255,0.25)', fontSize: '0.52rem', letterSpacing: '0.15em', marginRight: 4 }}>
+            <span className="font-detective" style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em', marginRight: 4 }}>
               {t('mpTeamStatus')} {readyCount}/{players.length}
             </span>
             {players.map(([id, player]) => (
               <div key={id} className="flex items-center gap-1 px-2 py-1" style={{ background: id === playerId ? 'rgba(245,166,35,0.06)' : 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}>
                 <div className="w-1 h-1 rounded-full" style={{ background: player.connected ? '#7ABF6A' : 'rgba(255,255,255,0.2)' }} />
-                <span className="font-detective" style={{ color: id === playerId ? 'var(--accent)' : 'var(--text-primary)', fontSize: '0.58rem' }}>
+                <span className="font-detective" style={{ color: id === playerId ? 'var(--accent)' : 'var(--text-primary)', fontSize: 'var(--fs-label)' }}>
                   {player.name}
                 </span>
-                <span className="font-detective" style={{ color: player.ready ? '#7ABF6A' : 'rgba(255,255,255,0.2)', fontSize: '0.52rem' }}>
+                <span className="font-detective" style={{ color: player.ready ? '#7ABF6A' : 'rgba(255,255,255,0.65)', fontSize: 'var(--fs-label)' }}>
                   {player.ready ? '✓' : '○'}
                 </span>
               </div>
@@ -272,13 +272,13 @@ export default function MultiplayerGame({ roomCode, playerId, onResult, onLeave 
             <button
               onClick={handleAdvanceToAccusation}
               className="w-full font-detective text-xs tracking-widest uppercase py-2.5 transition-all duration-200"
-              style={{ background: 'rgba(245,166,35,0.1)', border: '1px solid rgba(245,166,35,0.4)', color: 'var(--accent)', letterSpacing: '0.15em', fontSize: '0.6rem', cursor: 'pointer' }}
+              style={{ background: 'rgba(245,166,35,0.1)', border: '1px solid rgba(245,166,35,0.4)', color: 'var(--accent)', letterSpacing: '0.08em', fontSize: 'var(--fs-label)', cursor: 'pointer' }}
             >
               {t('makeAccusation')} →
             </button>
           )}
           {phase === 'clue-review' && !allReady && (
-            <div className="text-center font-detective text-xs" style={{ color: 'rgba(255,255,255,0.18)', fontSize: '0.55rem' }}>
+            <div className="text-center font-detective text-xs" style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)' }}>
               {t('mpWaitingForTeam')}
             </div>
           )}
@@ -303,7 +303,7 @@ export default function MultiplayerGame({ roomCode, playerId, onResult, onLeave 
         {/* Top bar */}
         <div className="flex-shrink-0 flex items-center justify-between px-5 py-3" style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
           <div>
-            <div className="font-detective text-xs" style={{ color: 'rgba(245,166,35,0.4)', letterSpacing: '0.25em', fontSize: '0.58rem' }}>
+            <div className="font-detective text-xs" style={{ color: 'rgba(245,166,35,0.9)', letterSpacing: '0.08em', fontSize: 'var(--fs-label)' }}>
               {level.caseType.toUpperCase()} · ROOM {roomCode}
             </div>
             <div className="font-detective text-base" style={{ color: 'var(--text-primary)', letterSpacing: '0.06em' }}>
@@ -314,14 +314,14 @@ export default function MultiplayerGame({ roomCode, playerId, onResult, onLeave 
             <button
               onClick={() => setShowHandbook(true)}
               className="font-detective text-xs tracking-widest uppercase transition-all duration-200"
-              style={{ color: 'rgba(245,166,35,0.6)', fontSize: '0.6rem', letterSpacing: '0.18em', background: 'rgba(245,166,35,0.05)', border: '1px solid rgba(245,166,35,0.25)', padding: '5px 12px', cursor: 'pointer' }}
+              style={{ color: 'rgba(245,166,35,0.9)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em', background: 'rgba(245,166,35,0.05)', border: '1px solid rgba(245,166,35,0.25)', padding: '5px 12px', cursor: 'pointer' }}
             >
               📓 {t('mpHandbook')}
             </button>
             <button
               onClick={onLeave}
               className="font-detective text-xs"
-              style={{ color: 'rgba(255,255,255,0.2)', fontSize: '0.6rem', letterSpacing: '0.2em', background: 'none', border: 'none', cursor: 'pointer' }}
+              style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em', background: 'none', border: 'none', cursor: 'pointer' }}
             >
               {t('mpLeave')}
             </button>
@@ -331,7 +331,7 @@ export default function MultiplayerGame({ roomCode, playerId, onResult, onLeave 
         {/* Clue review phase */}
         {phase === 'clue-review' && (
           <div className="flex-1 overflow-y-auto px-5 py-5">
-            <div className="font-detective text-xs mb-4" style={{ color: 'rgba(255,255,255,0.3)', letterSpacing: '0.22em', fontSize: '0.62rem' }}>
+            <div className="font-detective text-xs mb-4" style={{ color: 'rgba(255,255,255,0.72)', letterSpacing: '0.08em', fontSize: 'var(--fs-label)' }}>
               {t('mpYourClues')} · {myClues.length} {t('mpClueCount')}
             </div>
             {clueList}
@@ -350,10 +350,10 @@ export default function MultiplayerGame({ roomCode, playerId, onResult, onLeave 
       {/* Sidebar — team status */}
       <div className="relative z-10 w-52 flex-shrink-0 flex flex-col" style={{ borderLeft: '1px solid rgba(255,255,255,0.06)', background: 'rgba(0,0,0,0.3)' }}>
         <div className="px-4 py-3" style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
-          <div className="font-detective text-xs" style={{ color: 'rgba(255,255,255,0.3)', letterSpacing: '0.2em', fontSize: '0.6rem' }}>
+          <div className="font-detective text-xs" style={{ color: 'rgba(255,255,255,0.72)', letterSpacing: '0.08em', fontSize: 'var(--fs-label)' }}>
             {t('mpTeamStatus')}
           </div>
-          <div className="font-detective text-xs mt-0.5" style={{ color: 'rgba(255,255,255,0.18)', fontSize: '0.55rem' }}>
+          <div className="font-detective text-xs mt-0.5" style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)' }}>
             {readyCount}/{players.length} {t('mpReady')}
           </div>
         </div>
@@ -362,16 +362,16 @@ export default function MultiplayerGame({ roomCode, playerId, onResult, onLeave 
             <div key={id} className="flex items-center gap-2 px-3 py-2" style={{ background: id === playerId ? 'rgba(245,166,35,0.05)' : 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)' }}>
               <div className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: player.connected ? '#7ABF6A' : 'rgba(255,255,255,0.2)' }} />
               <div className="flex-1 min-w-0">
-                <div className="font-detective truncate" style={{ color: id === playerId ? 'var(--accent)' : 'var(--text-primary)', fontSize: '0.65rem', letterSpacing: '0.05em' }}>
+                <div className="font-detective truncate" style={{ color: id === playerId ? 'var(--accent)' : 'var(--text-primary)', fontSize: 'var(--fs-label)', letterSpacing: '0.05em' }}>
                   {player.name}
                 </div>
                 {player.isHost && (
-                  <div className="font-detective" style={{ color: 'rgba(245,166,35,0.4)', fontSize: '0.5rem', letterSpacing: '0.1em' }}>
+                  <div className="font-detective" style={{ color: 'rgba(245,166,35,0.9)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}>
                     {t('mpHost')}
                   </div>
                 )}
               </div>
-              <div className="font-detective flex-shrink-0" style={{ color: player.ready ? '#7ABF6A' : 'rgba(255,255,255,0.2)', fontSize: '0.55rem' }}>
+              <div className="font-detective flex-shrink-0" style={{ color: player.ready ? '#7ABF6A' : 'rgba(255,255,255,0.65)', fontSize: 'var(--fs-label)' }}>
                 {player.ready ? '✓' : '○'}
               </div>
             </div>
@@ -384,7 +384,7 @@ export default function MultiplayerGame({ roomCode, playerId, onResult, onLeave 
             <button
               onClick={handleAdvanceToAccusation}
               className="w-full font-detective text-xs tracking-widest uppercase py-2.5 transition-all duration-200"
-              style={{ background: 'rgba(245,166,35,0.1)', border: '1px solid rgba(245,166,35,0.4)', color: 'var(--accent)', letterSpacing: '0.15em', fontSize: '0.6rem', cursor: 'pointer' }}
+              style={{ background: 'rgba(245,166,35,0.1)', border: '1px solid rgba(245,166,35,0.4)', color: 'var(--accent)', letterSpacing: '0.08em', fontSize: 'var(--fs-label)', cursor: 'pointer' }}
             >
               {t('makeAccusation')} →
             </button>
@@ -392,7 +392,7 @@ export default function MultiplayerGame({ roomCode, playerId, onResult, onLeave 
         )}
         {phase === 'clue-review' && !allReady && (
           <div className="p-3 text-center" style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}>
-            <div className="font-detective text-xs" style={{ color: 'rgba(255,255,255,0.2)', fontSize: '0.58rem', lineHeight: 1.5 }}>
+            <div className="font-detective text-xs" style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)', lineHeight: 1.5 }}>
               {t('mpWaitingForTeam')}
             </div>
           </div>
