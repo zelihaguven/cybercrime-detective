@@ -1,5 +1,7 @@
 # CyberCrime Detective
 
+![Gameplay: quick start into case 1, examining clues, the evidence board and closing the case](docs/media/demo.gif)
+
 A narrative investigation game that teaches cyber security by letting students solve cases, not by reciting a list of rules. You play a detective in a cybercrime unit, walk illustrated crime scenes, collect evidence, and name the attack.
 
 **Live demo:** [cybercrime-detective.onrender.com](https://cybercrime-detective.onrender.com)
@@ -44,12 +46,16 @@ Cases 1 to 6 are solo and unlock in order. Cases 7 to 10 are played only in mult
 
 - **Interactive crime scenes:** required and bonus clues are hidden as hotspots in illustrated rooms (kitchen, gaming room, home office, café, school IT room, company office).
 - **Evidence board:** found clues stay pinned so you can re-read them before accusing.
+- **Quick start:** one click on the title screen opens case 1 directly, without name entry, intro or tutorial.
+- **Keyboard and screen reader:** every clue is a labelled button. Tab moves between clues, Enter opens one, Escape closes it.
 - **Handbook:** each case has a glossary with a short definition, an everyday analogy, and an "in this case" note for every term.
 - **Accusation:** the button appears only after all required clues are found. A wrong answer can be retried.
 - **Tutorial:** a four-step tutorial on case 1.
 - **Detective creation:** name, portrait, badge, and a specialty. The specialty gives +5 XP for each found clue of its matching type.
 - **XP, ranks and badges:** five ranks from Junior Investigator to Chief Investigator, and seven badges.
 - **Multiplayer rooms:** create or join a room with a four-digit code. The host picks one of cases 7 to 10, the clues are dealt among the players, and the group makes a shared accusation. Rooms expire after two hours.
+
+![Evidence board of case 1 with seven pinned clues, some linked by red string](docs/media/evidence-board.png)
 
 Add `?fast=1` to the URL to skip the intro and go straight to case 1 (used for demos).
 
@@ -63,7 +69,7 @@ Add `?fast=1` to the URL to skip the intro and go straight to case 1 (used for d
 | Realtime | Native WebSocket client, `ws` server on Express |
 | Room storage | SQLite (`better-sqlite3`) |
 | Solo progress | Browser `localStorage` |
-| Hosting | Render (Node 20). One process serves the built frontend and the room server. |
+| Hosting | One Node 20 process serves the built frontend and the room server. Solo play also runs on any static host. |
 
 ---
 
@@ -86,6 +92,17 @@ npm run dev
 ```
 
 Open `http://localhost:5173`. Solo play works without the server; multiplayer needs it.
+
+`npm install` in the root installs both the frontend and the room server, which is an npm workspace in `server/`. Add a server package with `npm install <package> --workspace server`.
+
+### End-to-end tests
+
+```bash
+npx playwright install chromium   # once
+npm run test:e2e
+```
+
+The tests build the app, start the server on port 4173 and play it at desktop and phone size. Set `PW_CHANNEL=chrome` to use an installed Chrome instead of downloading Chromium.
 
 ---
 
@@ -110,6 +127,9 @@ src/
   socket.ts         # WebSocket client
 server/
   index.js          # Express + WebSocket room server with SQLite
+  package.json      # Server dependencies (npm workspace)
+tests/e2e/          # Playwright tests
+docs/media/         # README images
 CyberCrime_Detective_GDD.pdf   # Game Design Document
 ```
 
@@ -125,12 +145,26 @@ CyberCrime_Detective_GDD.pdf   # Game Design Document
 
 ## Deployment
 
-`render.yaml` deploys the app to [Render](https://render.com):
+The build uses relative paths, so it runs at a domain root or in a subfolder. There are two ways to host it.
 
-```yaml
-buildCommand: npm install && npm run build
-startCommand: node server/index.js
+**With multiplayer:** any host that runs Node 20. One process serves the game and the room server.
+
+```bash
+npm ci
+npm run build
+npm start
 ```
+
+| Variable | Purpose |
+|----------|---------|
+| `PORT` | Port to listen on (default 3001) |
+| `DATA_DIR` | Folder for the SQLite room database (default: current folder) |
+
+`.npmrc` installs the build tools even when the host sets `NODE_ENV=production`. `render.yaml` holds these steps for [Render](https://render.com).
+
+**Solo only:** any static file host. Run `npm run build` and upload `dist/`. To add multiplayer, build with `VITE_SERVER_URL` set to the URL of a running room server.
+
+For GitHub Pages, start the *Deploy to GitHub Pages* workflow by hand in the Actions tab. It does not run on push. It reads `VITE_SERVER_URL` from the repository variables.
 
 ---
 
