@@ -30,7 +30,7 @@ Click a picture to watch the film with sound.
 
 | Solo, 23 seconds | Team, 22 seconds |
 |---|---|
-| [![Watch the solo film](docs/media/solo-cover.jpg)](docs/media/solo.mp4) | [![Watch the team film](docs/media/team-cover.jpg)](docs/media/team.mp4) |
+| [![Watch the solo film](docs/media/solo-cover.jpg)](https://zelihaguven.github.io/cybercrime-detective/media/solo.mp4) | [![Watch the team film](docs/media/team-cover.jpg)](https://zelihaguven.github.io/cybercrime-detective/media/team.mp4) |
 
 ---
 
