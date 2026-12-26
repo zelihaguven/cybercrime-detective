@@ -4,7 +4,6 @@
 
 A narrative investigation game that teaches cyber security by letting students solve cases, not by reciting a list of rules. You play a detective in a cybercrime unit, walk illustrated crime scenes, collect evidence, and name the attack.
 
-**Live demo:** [cybercrime-detective.onrender.com](https://cybercrime-detective.onrender.com)
 **Game Design Document:** [CyberCrime_Detective_GDD.pdf](CyberCrime_Detective_GDD.pdf)
 
 Best EdGame and Best Design at the SEMCON26 demo day. Built as a team project for Design Thinking and UX at Hochschule Heilbronn (2026).
