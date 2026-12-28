@@ -106,6 +106,19 @@ test('every clue can be brought on screen', async ({ page }) => {
   }
 });
 
+test('clicking the dot of a clue opens that clue', async ({ page }) => {
+  await quickStart(page);
+  for (const hotspot of await hotspots(page).all()) {
+    const label = (await hotspot.getAttribute('aria-label'))!;
+    const dot = hotspot.locator('circle');
+    await dot.scrollIntoViewIfNeeded();
+    const box = (await dot.boundingBox())!;
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(page.getByRole('dialog', { name: label })).toBeVisible();
+    await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
+  }
+});
+
 test('scene text is at least 13px', async ({ page }) => {
   await quickStart(page);
   await hotspots(page).first().focus();

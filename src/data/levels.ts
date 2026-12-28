@@ -158,7 +158,7 @@ export const LEVELS: Level[] = [
         icon: '📰',
         x: 36,
         y: 80,
-        hitW: 14,
+        hitW: 9,
         hitH: 16,
         discovered: false,
         boardX: 560,
