@@ -134,6 +134,9 @@ const httpServer = createServer(app);
 const wss = new WebSocketServer({ server: httpServer, path: '/ws' });
 
 wss.on('connection', (ws) => {
+  // See the heartbeat below
+  ws.alive = true;
+  ws.on('pong', () => { ws.alive = true; });
   // Without these two, one bad frame or message ends the process and every room with it
   ws.on('error', (err) => console.error('[ws]', err.message));
   ws.on('message', (raw) => {
@@ -299,6 +302,8 @@ wss.on('connection', (ws) => {
     unsubscribe(ws, roomCode);
     const room = fromRow(stmtGet.get(roomCode));
     if (!room?.players?.[playerId]) return;
+    // Already back on a new connection, while the old one took its time to end
+    if (!left && [...wsToPlayer.values()].some((p) => p.playerId === playerId && p.roomCode === roomCode)) return;
     if (left && room.status !== 'active') delete room.players[playerId];
     else room.players[playerId].connected = false;
     saveRoom(room);
@@ -307,6 +312,15 @@ wss.on('connection', (ws) => {
 
   ws.on('close', () => removePlayer(false));
 });
+
+// A phone that loses its network does not say goodbye, and its team would wait for it.
+// Browsers answer a ping by themselves; whoever stays silent until the next one is gone.
+const HEARTBEAT_MS = 10_000;
+setInterval(() => wss.clients.forEach((ws) => {
+  if (!ws.alive) { ws.terminate(); return; }
+  ws.alive = false;
+  ws.ping();
+}), HEARTBEAT_MS);
 
 // Purge expired rooms every 10 minutes
 setInterval(() => stmtClean.run(Date.now()), 10 * 60 * 1000);

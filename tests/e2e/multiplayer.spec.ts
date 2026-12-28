@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { connect } from 'node:net';
 import { expect, test, type Browser, type Page } from '@playwright/test';
+import WebSocket, { type ClientOptions } from 'ws';
 
 const PHASE_BUTTON = { start: 'Start Investigation', ready: /Mark as Ready/, accuse: /Make Accusation/ };
 
@@ -131,6 +132,39 @@ test('a malformed message does not take the room server down', async ({ page, re
   });
 
   expect((await request.get('/health')).ok()).toBe(true);
+});
+
+/** A player without a browser, whose connection can go silent */
+async function rawPlayer(baseURL: string | undefined, options?: ClientOptions) {
+  const ws = new WebSocket(`${baseURL!.replace(/^http/, 'ws')}/ws`, options);
+  await new Promise((resolve) => ws.once('open', resolve));
+  const ask = (msg: object) => new Promise<{ code: string; room: { players: Record<string, { connected: boolean }> } }>((resolve) => {
+    const onMessage = (raw: Buffer) => {
+      const { type, data } = JSON.parse(raw.toString());
+      if (type === '_ack') { ws.off('message', onMessage); resolve(data); }
+    };
+    ws.on('message', onMessage);
+    ws.send(JSON.stringify({ ...msg, _reqId: '1' }));
+  });
+  return { ask, close: () => ws.terminate() };
+}
+
+test('a player whose connection died counts as gone, unless back on a new one', async ({ baseURL }) => {
+  test.setTimeout(45_000);
+  const silent = await rawPlayer(baseURL, { autoPong: false });
+  const { code } = await silent.ask({ type: 'createRoom', playerId: 'ada', playerName: 'Ada' });
+  const flaky = await rawPlayer(baseURL, { autoPong: false });
+  await flaky.ask({ type: 'joinRoom', code, playerId: 'can', playerName: 'Can' });
+  const back = await rawPlayer(baseURL);
+  await back.ask({ type: 'getRoom', code, playerId: 'can' });
+
+  const connected = async () => {
+    const { room } = await back.ask({ type: 'getRoom', code });
+    return { ada: room.players.ada.connected, can: room.players.can.connected };
+  };
+  expect(await connected()).toEqual({ ada: true, can: true });
+  await expect.poll(connected, { timeout: 30_000 }).toEqual({ ada: false, can: true });
+  back.close();
 });
 
 test('the server compresses the script, and still serves it plain on request', async ({ request }) => {
