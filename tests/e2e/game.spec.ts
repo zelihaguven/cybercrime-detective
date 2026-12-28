@@ -196,6 +196,25 @@ test('a wrong accusation can be retried without the tutorial or losing clues', a
   await expect(page.getByText('Skip Tutorial')).toHaveCount(0);
 });
 
+test('starting a new detective keeps the old one until the new one is made', async ({ page }) => {
+  const saved = JSON.stringify({
+    name: 'Ada', avatar: 0, badge: 0, specialty: 0, photo: 'man1',
+    xp: 640, rank: 'Senior Investigator', completedCases: [1, 2, 3], earnedBadges: [],
+  });
+  await page.goto('/');
+  await page.evaluate((detective) => {
+    localStorage.setItem('ciu-detective-v1', detective);
+    localStorage.setItem('ciu-intro-v1', 'true');
+  }, saved);
+  await page.reload();
+  await page.getByRole('button', { name: '↺' }).click();
+
+  await expect(page.getByRole('textbox')).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('ciu-detective-v1'))).toBe(saved);
+  await page.reload();
+  await expect(page.getByText('Det. Ada')).toBeVisible();
+});
+
 test('the normal route still asks for a name and shows the tutorial on case 1', async ({ page }) => {
   await page.goto('/?fast=1');
   await page.getByRole('button', { name: /CLICK TO BEGIN/ }).click();

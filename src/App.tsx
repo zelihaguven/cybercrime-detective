@@ -111,7 +111,7 @@ function AppInner() {
   const goToMpGame = useCallback(() => go('mp-game'), [go]);
   const leaveMpRoom = (screen: GameScreen) => { leaveRoom(); setMpRoomCode(null); go(screen); };
 
-  // Title → check for existing detective
+  // Title or office → creation; the saved detective stays until the new one is made
   const handleNewGame = useCallback(() => {
     go('detective-creation');
   }, [go]);
@@ -145,12 +145,6 @@ function AppInner() {
   const handleIntroComplete = useCallback(() => {
     save(STORAGE_INTRO, 'true');
     setState((s) => ({ ...s, hasSeenIntro: true, screen: 'detective-office' }));
-  }, []);
-
-  const handleNewDetective = useCallback(() => {
-    localStorage.removeItem(STORAGE_DETECTIVE);
-    localStorage.removeItem(STORAGE_INTRO);
-    setState((s) => ({ ...s, screen: 'title', detective: null, hasSeenIntro: false, currentLevel: 1, discoveredClues: [], accusationCorrect: null, pendingXP: 0 }));
   }, []);
 
   // Office → case briefing
@@ -290,7 +284,7 @@ function AppInner() {
             detective={state.detective}
             levels={translatedLevels}
             onSelectCase={handleSelectCase}
-            onNewDetective={handleNewDetective}
+            onNewDetective={handleNewGame}
           />
         )}
       </ScreenLayer>
