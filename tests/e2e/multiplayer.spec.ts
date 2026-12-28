@@ -167,6 +167,24 @@ test('a player whose connection died counts as gone, unless back on a new one', 
   back.close();
 });
 
+test('the room code can be copied on a plain http address', async ({ page }) => {
+  // Browsers offer the clipboard only on https and localhost
+  await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'clipboard', { get: () => undefined }));
+  await openDetectiveRoom(page);
+  await press(page, /Create/i);
+  await page.getByRole('textbox').fill('Ada');
+  await press(page, /Create/i);
+  const code = (await page.getByText(/^\d{4}$/).first().textContent())!;
+  await press(page, 'Copy Code');
+  await expect(page.getByText('Copied!')).toBeVisible();
+
+  await press(page, 'Leave Room');
+  await press(page, /Join/i);
+  await page.getByRole('textbox').first().focus();
+  await page.keyboard.press('ControlOrMeta+V');
+  await expect(page.getByRole('textbox').first()).toHaveValue(code);
+});
+
 test('the server compresses the script, and still serves it plain on request', async ({ request }) => {
   const script = /src="\.\/(assets\/[^"]+\.js)"/.exec(await (await request.get('/')).text())![1];
   const packed = await request.get(`/${script}`, { headers: { 'Accept-Encoding': 'gzip' } });

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useLanguage } from '../../contexts/LanguageContext';
 import type { Room } from '../../types/room';
 import { setSelectedCase, startGame } from '../../utils/roomActions';
@@ -16,6 +16,7 @@ interface Props {
 export default function RoomLobby({ room, loading, roomCode, playerId, onGameStarted, onLeave }: Props) {
   const { t, lang } = useLanguage();
   const [copied, setCopied] = useState(false);
+  const codeRef = useRef<HTMLDivElement>(null);
   const [starting, setStarting] = useState(false);
 
   const myPlayer = room?.players?.[playerId];
@@ -25,11 +26,16 @@ export default function RoomLobby({ room, loading, roomCode, playerId, onGameSta
   const hostOnline = players.some(([, p]) => p.isHost && p.connected);
   const canControl = isHost || !hostOnline;
 
-  const copyCode = () => {
-    navigator.clipboard.writeText(roomCode).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    });
+  const copyCode = async () => {
+    try {
+      await navigator.clipboard.writeText(roomCode);
+    } catch {
+      // No clipboard on plain http: copy the code on screen. If that fails too, it stays selected.
+      getSelection()?.selectAllChildren(codeRef.current!);
+      if (!document.execCommand('copy')) return;
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   };
 
   useEffect(() => {
@@ -89,7 +95,7 @@ export default function RoomLobby({ room, loading, roomCode, playerId, onGameSta
           <div className="font-detective text-xs mb-2" style={{ color: 'rgba(245,166,35,0.9)', letterSpacing: '0.08em', fontSize: 'var(--fs-label)' }}>
             CIU BERLIN · {t('multiplayerMode').toLocaleUpperCase(lang)}
           </div>
-          <div className="font-detective text-5xl mb-1" style={{ color: 'var(--accent)', letterSpacing: '0.3em', fontVariantNumeric: 'tabular-nums' }}>
+          <div ref={codeRef} className="font-detective text-5xl mb-1" style={{ color: 'var(--accent)', letterSpacing: '0.3em', fontVariantNumeric: 'tabular-nums' }}>
             {roomCode}
           </div>
           <button
