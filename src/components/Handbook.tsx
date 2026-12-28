@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import type { HandbookTerm } from '../types/game';
 import { useIsPhone } from '../utils/responsive';
+import { useEscape } from '../utils/keyboard';
 import { useLanguage } from '../contexts/LanguageContext';
 
 interface Props {
@@ -21,6 +22,7 @@ export default function Handbook({ terms, onClose }: Props) {
     setOpen(false);
     setTimeout(onClose, 600);
   };
+  useEscape(handleClose);
 
   const selectTerm = (i: number) => {
     if (i === selectedTerm) return;

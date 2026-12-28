@@ -68,6 +68,7 @@ function TooltipCard({ termKey, pos, onClose }: { termKey: string; pos: TooltipP
 
   return createPortal(
     <div
+      role="tooltip"
       style={{
         position: 'fixed',
         top: pos.y,
@@ -129,7 +130,7 @@ export default function TermText({ text }: Props) {
 
   const close = useCallback(() => setActiveKey(null), []);
 
-  const handleTermClick = (key: string, e: React.MouseEvent) => {
+  const toggleTerm = (key: string, e: React.SyntheticEvent) => {
     e.stopPropagation();
     if (activeKey === key) { setActiveKey(null); return; }
 
@@ -164,7 +165,19 @@ export default function TermText({ text }: Props) {
         return (
           <span
             key={i}
-            onClick={(e) => handleTermClick(seg.key, e)}
+            role="button"
+            tabIndex={0}
+            aria-expanded={isActive}
+            onClick={(e) => toggleTerm(seg.key, e)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggleTerm(seg.key, e);
+              } else if (e.key === 'Escape' && activeKey) {
+                e.stopPropagation(); // the clue below stays open
+                close();
+              }
+            }}
             style={{
               cursor: 'pointer',
               display: 'inline',

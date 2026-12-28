@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import type { Clue } from '../types/game';
 import { useIsPhone } from '../utils/responsive';
+import { useEscape } from '../utils/keyboard';
 import { useLanguage } from '../contexts/LanguageContext';
 import type { UIKey } from '../i18n/ui';
 
@@ -52,6 +53,7 @@ export default function EvidenceBoard({ clues, discoveredIds, onClose }: Props) 
     setOpen(false);
     setTimeout(onClose, 500);
   };
+  useEscape(handleClose);
 
   // A clue keeps its place on the board, whatever order the clues are found in
   const pinOf = (id: string) => PINS[clues.findIndex((c) => c.id === id) % PINS.length];
