@@ -185,6 +185,16 @@ test('the room code can be copied on a plain http address', async ({ page }) => 
   await expect(page.getByRole('textbox').first()).toHaveValue(code);
 });
 
+test('joining with a one-letter name says why the button is off', async ({ page }) => {
+  await openDetectiveRoom(page);
+  await press(page, /Join/i);
+  await page.getByRole('textbox').first().fill('1234');
+  await page.getByRole('textbox').last().fill('A');
+  await expect(page.getByText('Name requires at least 2 characters.')).toBeVisible();
+  await page.getByRole('textbox').last().fill('Al');
+  await expect(page.getByText('Name requires at least 2 characters.')).toHaveCount(0);
+});
+
 test('the server compresses the script, and still serves it plain on request', async ({ request }) => {
   const script = /src="\.\/(assets\/[^"]+\.js)"/.exec(await (await request.get('/')).text())![1];
   const packed = await request.get(`/${script}`, { headers: { 'Accept-Encoding': 'gzip' } });

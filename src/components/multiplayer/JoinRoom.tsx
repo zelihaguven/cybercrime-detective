@@ -68,6 +68,7 @@ export default function JoinRoom({ onRoomJoined, onBack, defaultName = '' }: Pro
           </label>
           <input
             type="text"
+            inputMode="numeric"
             maxLength={4}
             value={code}
             onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
@@ -102,6 +103,11 @@ export default function JoinRoom({ onRoomJoined, onBack, defaultName = '' }: Pro
               letterSpacing: '0.06em',
             }}
           />
+          {name.trim().length === 1 && (
+            <div className="font-detective text-xs mt-1" style={{ color: 'var(--danger)', fontSize: 'var(--fs-label)' }}>
+              {t('nameMinError')}
+            </div>
+          )}
         </div>
 
         {error && (
