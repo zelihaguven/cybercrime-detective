@@ -143,3 +143,25 @@ test('the scene shows where clues wait outside the screen', async ({ page }) => 
   await right.click();
   await expect(left).toBeVisible();
 });
+
+test('a long line of dialogue fits its box on the smallest phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await openOffice(page, [1, 2, 3, 4, 5]);
+  await press(page, /Open Case File/i);
+  await press(page, /Receive Briefing/i);
+  const text = page.locator('p.font-serif');
+  while (await text.count()) {
+    await page.getByText('CLICK TO SKIP').click();
+    // The bottom edge belongs to the sign that leads to the next line
+    const free = await text.evaluate((p) => {
+      const box = p.closest('.cursor-pointer')!.getBoundingClientRect();
+      const { top, bottom } = p.getBoundingClientRect();
+      return { above: top - box.top, below: box.bottom - bottom };
+    });
+    expect(free.above).toBeGreaterThan(0);
+    expect(free.below).toBeGreaterThan(20);
+    const line = await text.textContent();
+    await text.click();
+    await expect(text.filter({ hasText: line! })).toHaveCount(0);
+  }
+});

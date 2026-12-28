@@ -90,6 +90,8 @@ export default function DialogueBox({ lines, detectiveName, detectiveEmoji, dete
   const accent = charDef.accentColor;
 
   const displayed = fullText.slice(0, charIndex);
+  // The rest of the line keeps its place, so the box has its full height from the first letter
+  const untyped = isTyping && <span style={{ visibility: 'hidden' }}>{fullText.slice(charIndex)}</span>;
   const isDone = !isTyping;
   const isLast = lineIndex === lines.length - 1;
 
@@ -182,7 +184,7 @@ export default function DialogueBox({ lines, detectiveName, detectiveEmoji, dete
             background: isNarrator ? 'rgba(4,3,6,0.96)' : charDef.bgColor,
             border: `1px solid ${accent}35`,
             boxShadow: `0 0 60px rgba(0,0,0,0.85), 0 0 30px ${accent}12`,
-            height: boxHeight,
+            minHeight: boxHeight,
             display: 'flex',
             alignItems: 'center',
             position: 'relative',
@@ -191,7 +193,7 @@ export default function DialogueBox({ lines, detectiveName, detectiveEmoji, dete
         >
           <div
             style={{
-              padding: isMobile ? '0 16px' : '0 20px',
+              padding: isMobile ? '16px 16px 32px' : '16px 20px 32px',
               width: '100%',
               opacity: textVisible ? 1 : 0,
               transition: 'opacity 80ms ease',
@@ -204,24 +206,26 @@ export default function DialogueBox({ lines, detectiveName, detectiveEmoji, dete
                   color: 'rgba(255,255,255,0.72)',
                   letterSpacing: '0.04em',
                   lineHeight: 1.75,
-                  fontSize: isMobile ? '0.82rem' : '0.9rem',
+                  fontSize: 'var(--fs-body)',
                   textAlign: 'center',
                 }}
               >
                 {displayed}
-                {isTyping && <span className="animate-pulse ml-0.5" style={{ color: 'rgba(255,255,255,0.72)' }}>▋</span>}
+                {isTyping && <span className="animate-pulse ml-0.5 absolute" style={{ color: 'rgba(255,255,255,0.72)' }}>▋</span>}
+                {untyped}
               </p>
             ) : (
               <p
                 className="font-serif"
                 style={{
                   color: 'rgba(255,255,255,0.87)',
-                  lineHeight: 1.75,
-                  fontSize: isMobile ? '0.88rem' : '1rem',
+                  lineHeight: 1.6,
+                  fontSize: 'var(--fs-body)',
                 }}
               >
                 &ldquo;{displayed}
-                {isTyping && <span className="animate-pulse" style={{ color: accent, opacity: 0.7 }}>▋</span>}
+                {isTyping && <span className="animate-pulse absolute" style={{ color: accent, opacity: 0.7 }}>▋</span>}
+                {untyped}
                 {!isTyping && '"'}
               </p>
             )}
