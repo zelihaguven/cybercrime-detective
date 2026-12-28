@@ -49,8 +49,12 @@ function loadDetective(): Detective | null {
     return d;
   } catch { return null; }
 }
+// The game must stay playable when the browser blocks storage; only the progress is lost then
+function save(key: string, value: string) {
+  try { localStorage.setItem(key, value); } catch { /* storage is blocked or full */ }
+}
 function saveDetective(d: Detective) {
-  localStorage.setItem(STORAGE_DETECTIVE, JSON.stringify(d));
+  save(STORAGE_DETECTIVE, JSON.stringify(d));
 }
 function loadHasSeenIntro(): boolean {
   try { return localStorage.getItem(STORAGE_INTRO) === 'true'; }
@@ -94,7 +98,7 @@ function AppInner() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get('fast') === '1') {
-      try { localStorage.setItem(STORAGE_SAMCON, 'true'); } catch {}
+      save(STORAGE_SAMCON, 'true');
     }
   }, []);
 
@@ -116,7 +120,7 @@ function AppInner() {
   const handleQuickStart = useCallback(() => {
     const detective = state.detective ?? createQuickStartDetective(t('quickStartName'));
     saveDetective(detective);
-    localStorage.setItem(STORAGE_INTRO, 'true');
+    save(STORAGE_INTRO, 'true');
     setShowTutorial(false);
     setOverlay(null);
     setState((s) => ({ ...s, detective, hasSeenIntro: true, screen: 'scene', currentLevel: 1, discoveredClues: [], accusationCorrect: null, pendingXP: 0 }));
@@ -130,7 +134,7 @@ function AppInner() {
   const handleDetectiveCreated = useCallback((detective: Detective) => {
     saveDetective(detective);
     if (isSamcon()) {
-      try { localStorage.setItem(STORAGE_INTRO, 'true'); } catch {}
+      save(STORAGE_INTRO, 'true');
       setShowTutorial(true);
       setState((s) => ({ ...s, detective, hasSeenIntro: true, screen: 'scene', currentLevel: 1, discoveredClues: [], accusationCorrect: null, pendingXP: 0 }));
     } else {
@@ -139,7 +143,7 @@ function AppInner() {
   }, []);
 
   const handleIntroComplete = useCallback(() => {
-    localStorage.setItem(STORAGE_INTRO, 'true');
+    save(STORAGE_INTRO, 'true');
     setState((s) => ({ ...s, hasSeenIntro: true, screen: 'detective-office' }));
   }, []);
 

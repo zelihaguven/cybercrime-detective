@@ -20,7 +20,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
 
   const setLang = useCallback((l: Lang) => {
-    localStorage.setItem('ciu-detective-language', l);
+    try { localStorage.setItem('ciu-detective-language', l); } catch { /* storage is blocked */ }
     setLangState(l);
   }, []);
 
