@@ -32,6 +32,7 @@ import { getOrCreatePlayerId } from './utils/roomCode';
 const STORAGE_DETECTIVE = 'ciu-detective-v1';
 const STORAGE_INTRO = 'ciu-intro-v1';
 const STORAGE_SAMCON = 'ciu-samcon-v1';
+const STORAGE_CLUES = 'ciu-clues-v1';
 
 function isSamcon(): boolean {
   try { return localStorage.getItem(STORAGE_SAMCON) === 'true'; }
@@ -55,6 +56,20 @@ function save(key: string, value: string) {
 }
 function saveDetective(d: Detective) {
   save(STORAGE_DETECTIVE, JSON.stringify(d));
+}
+// Clues found in cases that are not solved yet: { caseId: clueIds }
+function loadAllClues(): Record<string, unknown> {
+  try { return JSON.parse(localStorage.getItem(STORAGE_CLUES) ?? '{}') ?? {}; }
+  catch { return {}; }
+}
+function loadClues(levelId: number): string[] {
+  const saved = loadAllClues()[levelId];
+  const level = getLevelById(levelId, 'en');
+  if (!Array.isArray(saved) || !level) return [];
+  return [...level.clues, ...level.bonusClues].map((c) => c.id).filter((id) => saved.includes(id));
+}
+function saveClues(levelId: number, ids: string[]) {
+  save(STORAGE_CLUES, JSON.stringify({ ...loadAllClues(), [levelId]: ids }));
 }
 function loadHasSeenIntro(): boolean {
   try { return localStorage.getItem(STORAGE_INTRO) === 'true'; }
@@ -119,11 +134,12 @@ function AppInner() {
   // Title → straight into case 1: no name entry, intro, briefing or tutorial
   const handleQuickStart = useCallback(() => {
     const detective = state.detective ?? createQuickStartDetective(t('quickStartName'));
+    if (!state.detective) save(STORAGE_CLUES, '{}');
     saveDetective(detective);
     save(STORAGE_INTRO, 'true');
     setShowTutorial(false);
     setOverlay(null);
-    setState((s) => ({ ...s, detective, hasSeenIntro: true, screen: 'scene', currentLevel: 1, discoveredClues: [], accusationCorrect: null, pendingXP: 0 }));
+    setState((s) => ({ ...s, detective, hasSeenIntro: true, screen: 'scene', currentLevel: 1, discoveredClues: loadClues(1), accusationCorrect: null, pendingXP: 0 }));
   }, [state.detective, t]);
 
   const handleContinue = useCallback(() => {
@@ -133,6 +149,7 @@ function AppInner() {
   // Detective created → samcon skips intro straight to scene; normal goes to intro
   const handleDetectiveCreated = useCallback((detective: Detective) => {
     saveDetective(detective);
+    save(STORAGE_CLUES, '{}');
     if (isSamcon()) {
       save(STORAGE_INTRO, 'true');
       setShowTutorial(true);
@@ -154,17 +171,18 @@ function AppInner() {
 
   // Briefing → scene
   const handleBeginInvestigation = useCallback(() => {
-    setShowTutorial(state.currentLevel === 1);
-    setState((s) => ({ ...s, screen: 'scene', discoveredClues: [], accusationCorrect: null, pendingXP: 0 }));
+    const discoveredClues = loadClues(state.currentLevel);
+    setShowTutorial(state.currentLevel === 1 && discoveredClues.length === 0);
+    setState((s) => ({ ...s, screen: 'scene', discoveredClues, accusationCorrect: null, pendingXP: 0 }));
     setOverlay(null);
   }, [state.currentLevel]);
 
   const handleClueDiscovered = useCallback((clue: Clue) => {
-    setState((s) => {
-      if (s.discoveredClues.includes(clue.id)) return s;
-      return { ...s, discoveredClues: [...s.discoveredClues, clue.id] };
-    });
-  }, []);
+    if (state.discoveredClues.includes(clue.id)) return;
+    const discoveredClues = [...state.discoveredClues, clue.id];
+    saveClues(state.currentLevel, discoveredClues);
+    setState((s) => ({ ...s, discoveredClues }));
+  }, [state.currentLevel, state.discoveredClues]);
 
   // Accusation → calculate XP → conclusion
   const handleAccusation = useCallback((answerId: string) => {
@@ -212,6 +230,7 @@ function AppInner() {
       const earnedBadges = [...(state.detective.earnedBadges ?? []), ...newBadges];
       const updated = { ...state.detective, xp: newXP, rank: getRank(newXP), completedCases, earnedBadges };
       saveDetective(updated);
+      saveClues(state.currentLevel, []);
       setState((s) => ({ ...s, detective: updated, screen: 'case-conclusion', accusationCorrect: correct, pendingXP: xp, pendingSpecialtyBonus: specialtyBonus, pendingBadges: newBadges }));
     } else {
       // Wrong accusation — still check clue-finding badges
