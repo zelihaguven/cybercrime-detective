@@ -79,11 +79,11 @@ export default function RoomLobby({ room, loading, roomCode, playerId, onGameSta
   }
 
   return (
-    <div className="absolute inset-0 flex items-center justify-center" style={{ background: 'radial-gradient(ellipse at center, rgba(8,9,18,0.93) 0%, rgba(8,9,18,0.76) 100%), url(./characters/unit-main-room.webp) center / cover' }}>
+    <div className="absolute inset-0 flex overflow-y-auto" style={{ background: 'radial-gradient(ellipse at center, rgba(8,9,18,0.93) 0%, rgba(8,9,18,0.76) 100%), url(./characters/unit-main-room.webp) center / cover' }}>
       <div className="scanlines absolute inset-0 pointer-events-none opacity-30" />
       <div className="noise-overlay absolute inset-0 pointer-events-none" />
 
-      <div className="relative z-10 w-full max-w-lg mx-auto px-6 py-8">
+      <div className="relative z-10 w-full max-w-lg m-auto px-6 py-8">
         {/* Header */}
         <div className="text-center mb-6">
           <div className="font-detective text-xs mb-2" style={{ color: 'rgba(245,166,35,0.9)', letterSpacing: '0.08em', fontSize: 'var(--fs-label)' }}>

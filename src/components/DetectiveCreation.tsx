@@ -89,11 +89,11 @@ export default function DetectiveCreation({ onComplete, onBack, fastMode = false
   // ── FAST MODE (multiplayer / samcon) ──
   if (fastMode) {
     return (
-      <div className="absolute inset-0 flex flex-col items-center justify-center overflow-y-auto"
+      <div className="absolute inset-0 flex overflow-y-auto"
         style={{ background: 'linear-gradient(180deg, #07050A 0%, #0A0710 100%)' }}>
         <div className="scanlines fixed inset-0 pointer-events-none opacity-20" />
         <div
-          className="relative w-full max-w-sm mx-auto px-8 flex flex-col items-center gap-6 transition-all duration-700"
+          className="relative w-full max-w-sm m-auto px-8 py-6 flex flex-col items-center gap-6 transition-all duration-700"
           style={{ opacity: mounted ? 1 : 0, transform: mounted ? 'none' : 'translateY(20px)' }}
         >
           <div className="text-center">

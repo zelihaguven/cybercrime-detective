@@ -32,7 +32,7 @@ export default function AllCasesComplete({ detective, onComplete }: Props) {
 
   return (
     <div
-      className="absolute inset-0 flex items-center justify-center transition-opacity duration-700"
+      className="absolute inset-0 flex overflow-y-auto transition-opacity duration-700"
       style={{
         background: 'radial-gradient(ellipse at 50% 25%, rgba(18,30,18,0.97) 0%, #07050C 60%)',
         opacity: mounted ? 1 : 0,
@@ -46,7 +46,7 @@ export default function AllCasesComplete({ detective, onComplete }: Props) {
         {t('finalReportHeader')}
       </div>
 
-      <div className="relative z-10 w-full max-w-3xl mx-auto px-6 py-8">
+      <div className="relative z-10 w-full max-w-3xl m-auto px-6 py-8">
 
         {/* Stamp */}
         <div className="text-center mb-7">

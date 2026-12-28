@@ -39,7 +39,7 @@ export default function MultiplayerResult({ room, roomCode, playerId, onGameStar
 
   return (
     <div
-      className="absolute inset-0 flex items-center justify-center"
+      className="absolute inset-0 flex overflow-y-auto"
       style={{
         background: correct
           ? 'radial-gradient(ellipse at 50% 25%, rgba(18,30,18,0.97) 0%, #07050C 65%)'
@@ -49,7 +49,7 @@ export default function MultiplayerResult({ room, roomCode, playerId, onGameStar
       <div className="scanlines absolute inset-0 pointer-events-none opacity-30" />
       <div className="noise-overlay absolute inset-0 pointer-events-none" />
 
-      <div className="relative z-10 w-full max-w-lg mx-auto px-6 py-8">
+      <div className="relative z-10 w-full max-w-lg m-auto px-6 py-8">
         {/* Verdict stamp */}
         <div className="text-center mb-7">
           <div
