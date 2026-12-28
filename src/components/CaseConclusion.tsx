@@ -246,7 +246,7 @@ export default function CaseConclusion({ level, detective, correct, xpEarned, sp
         )}
 
         {/* ── Action buttons ── */}
-        <div className="flex flex-col sm:flex-row gap-3">
+        <div className="phone-actions flex flex-col sm:flex-row gap-3">
           {correct ? (
             <>
               <button

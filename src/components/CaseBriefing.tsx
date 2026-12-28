@@ -3,7 +3,7 @@ import type { Level, Detective } from '../types/game';
 import VictimPortrait from './VictimPortrait';
 import DialogueBox from './DialogueBox';
 import { getDetectiveAvatarEmoji } from '../utils/detective';
-import { useIsMobile } from '../utils/responsive';
+import { useIsPhone } from '../utils/responsive';
 import { useLanguage } from '../contexts/LanguageContext';
 const DIFFICULTY_COLOR = { easy: '#7ABF6A', medium: '#F5A623', hard: '#E05A47' };
 
@@ -19,7 +19,7 @@ type Phase = 'dossier' | 'dialogue';
 const DIFFICULTY_LABEL_KEYS = { easy: 'difficultyEasy' as const, medium: 'difficultyMedium' as const, hard: 'difficultyHard' as const };
 
 export default function CaseBriefing({ level, detective, onBegin, onBack }: Props) {
-  const isMobile = useIsMobile();
+  const isMobile = useIsPhone();
   const { t } = useLanguage();
   const [phase, setPhase] = useState<Phase>('dossier');
   const [mounted, setMounted] = useState(false);
@@ -149,7 +149,7 @@ export default function CaseBriefing({ level, detective, onBegin, onBack }: Prop
             border: '1px solid rgba(245,166,35,0.18)',
             boxShadow: '0 0 60px rgba(245,166,35,0.06), 0 24px 60px rgba(0,0,0,0.5)',
             position: 'relative',
-            overflow: 'hidden',
+            overflow: 'clip',
           }}
         >
           {/* Top amber stripe */}
@@ -172,7 +172,7 @@ export default function CaseBriefing({ level, detective, onBegin, onBack }: Prop
                 }}
               >
                 <div className="flex justify-center" style={{ marginBottom: 10 }}>
-                  <VictimPortrait levelId={level.id} name={level.victim.name} emoji={level.victim.emoji} size={isMobile ? 150 : 190} />
+                  <VictimPortrait levelId={level.id} name={level.victim.name} emoji={level.victim.emoji} size={isMobile ? 110 : 190} />
                 </div>
                 <div className="font-detective" style={{ color: 'rgba(245,166,35,0.9)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em', marginBottom: 3 }}>
                   {t('victimLabel')}
@@ -198,7 +198,7 @@ export default function CaseBriefing({ level, detective, onBegin, onBack }: Prop
                 marginBottom: 20,
               }}
             >
-              <p className="font-serif" style={{ color: 'rgba(255,255,255,0.72)', lineHeight: 1.75, fontSize: isMobile ? '0.8rem' : '0.88rem' }}>
+              <p className="font-serif" style={{ color: 'rgba(255,255,255,0.72)', lineHeight: 1.6, fontSize: isMobile ? 'var(--fs-body)' : '0.88rem' }}>
                 {level.briefing}
               </p>
             </div>
@@ -232,12 +232,12 @@ export default function CaseBriefing({ level, detective, onBegin, onBack }: Prop
             </div>
 
             {/* ── CTA BUTTONS ── */}
-            <div className={`flex ${isMobile ? 'flex-col' : 'flex-row'} gap-3`}>
+            <div className="phone-actions flex flex-col sm:flex-row gap-3">
               <button
                 onClick={() => setPhase('dialogue')}
                 className="font-detective tracking-widest uppercase transition-all duration-300"
                 style={{
-                  flex: isMobile ? undefined : 1,
+                  flex: '1 0 auto',
                   padding: isMobile ? '14px' : '16px 24px',
                   background: 'rgba(245,166,35,0.1)',
                   border: '1px solid rgba(245,166,35,0.55)',

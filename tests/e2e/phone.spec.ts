@@ -104,3 +104,12 @@ test('an explanation on the accusation screen opens without choosing the answer'
   expect(box.x + box.width).toBeLessThanOrEqual(UPRIGHT.width);
   await expect(page.getByRole('button', { name: /Submit Accusation/ })).toBeDisabled();
 });
+
+test('a new detective sees the name field and the start button without scrolling', async ({ page }) => {
+  await page.setViewportSize(UPRIGHT);
+  await openMenu(page);
+  await press(page, /Begin Investigation/);
+  await expect(page.getByRole('heading')).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('textbox')).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('button', { name: /Begin Investigation/ })).toBeInViewport({ ratio: 1 });
+});

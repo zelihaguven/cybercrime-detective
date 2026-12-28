@@ -99,7 +99,7 @@ export default function AccusationScreen({ level, onSubmit, onCancel }: Props) {
         </div>
 
         {/* Actions */}
-        <div className="flex gap-3 justify-between">
+        <div className="phone-actions flex gap-3 justify-between">
           <button
             onClick={handleCancel}
             className="font-detective text-xs tracking-widest uppercase px-6 py-3 transition-all duration-200"

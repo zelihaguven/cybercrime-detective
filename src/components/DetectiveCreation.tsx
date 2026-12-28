@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import type { Detective, DetectivePhoto } from '../types/game';
 import { SPECIALTIES } from '../data/characters';
 import { OUTFIT_ACCENT_COLORS } from './CharacterSVG';
-import { useIsMobile } from '../utils/responsive';
+import { useIsMobile, useIsPhone } from '../utils/responsive';
 import { useLanguage } from '../contexts/LanguageContext';
 import type { UIKey } from '../i18n/ui';
 
@@ -57,6 +57,7 @@ interface Props {
 
 export default function DetectiveCreation({ onComplete, onBack, fastMode = false }: Props) {
   const isMobile = useIsMobile();
+  const isPhone = useIsPhone();
   const { t, lang } = useLanguage();
   const [name, setName] = useState('');
   const [badge, setBadge] = useState(0);
@@ -202,7 +203,7 @@ export default function DetectiveCreation({ onComplete, onBack, fastMode = false
         style={{ opacity: mounted ? 1 : 0, transform: mounted ? 'none' : 'translateY(20px)' }}
       >
         {/* Header */}
-        <div className={`text-center mb-8 relative ${isMobile && onBack ? 'pt-10' : ''}`}>
+        <div className={`text-center mb-4 sm:mb-8 relative ${isMobile && onBack ? 'pt-10' : ''}`}>
           {onBack && (
             <button
               onClick={onBack}
@@ -225,8 +226,8 @@ export default function DetectiveCreation({ onComplete, onBack, fastMode = false
         <div className={isMobile ? 'grid grid-cols-1 gap-6' : 'grid grid-cols-2 gap-10'}>
           {/* ── LEFT: Agent photo selection ── */}
           <div>
-            {/* Large photo preview */}
-            <div className="relative flex justify-center mb-6" style={{ height: isMobile ? 180 : 240 }}>
+            {/* Large photo preview — a phone held sideways has no height for it */}
+            <div className={`relative justify-center mb-4 sm:mb-6 ${isPhone && !isMobile ? 'hidden' : 'flex'}`} style={{ height: isPhone ? 110 : 240 }}>
               <div
                 className="absolute inset-0 pointer-events-none"
                 style={{
@@ -249,12 +250,12 @@ export default function DetectiveCreation({ onComplete, onBack, fastMode = false
             </div>
 
             {/* Section label */}
-            <div className="font-detective text-xs mb-4 tracking-widest uppercase" style={{ color: 'rgba(245,166,35,0.9)' }}>
+            <div className="font-detective text-xs mb-2 sm:mb-4 tracking-widest uppercase" style={{ color: 'rgba(245,166,35,0.9)' }}>
               {t('selectAgent')}
             </div>
 
             {/* 4-photo grid */}
-            <div className="grid grid-cols-2 gap-3 mb-6">
+            <div className={`grid ${isPhone ? 'grid-cols-4 gap-2' : 'grid-cols-2 gap-3'} mb-6`}>
               {PHOTO_OPTIONS.map((opt) => {
                 const sel = photo === opt.id;
                 const optAccent = OUTFIT_ACCENT_COLORS[opt.colorIndex] ?? '#F5A623';
@@ -262,7 +263,7 @@ export default function DetectiveCreation({ onComplete, onBack, fastMode = false
                   <button
                     key={opt.id}
                     onClick={() => setPhoto(opt.id)}
-                    className="flex flex-col items-center gap-2 py-4 transition-all duration-200"
+                    className="flex flex-col items-center gap-2 py-2 sm:py-4 transition-all duration-200"
                     style={{
                       background: sel ? `${optAccent}10` : 'rgba(255,255,255,0.02)',
                       border: `1px solid ${sel ? `${optAccent}55` : 'rgba(255,255,255,0.07)'}`,
@@ -273,8 +274,8 @@ export default function DetectiveCreation({ onComplete, onBack, fastMode = false
                       src={`./characters/${opt.id}.webp`}
                       alt={`${t('agentLabel')} ${opt.label}`}
                       style={{
-                        width: 64,
-                        height: 80,
+                        width: isPhone ? 48 : 64,
+                        height: isPhone ? 60 : 80,
                         objectFit: 'contain',
                         objectPosition: 'bottom',
                         filter: sel ? `drop-shadow(0 0 8px ${optAccent}60)` : 'brightness(0.6)',
@@ -304,7 +305,7 @@ export default function DetectiveCreation({ onComplete, onBack, fastMode = false
                 onKeyDown={(e) => { if (e.key === 'Enter' && canProceed) handleBegin(); }}
                 placeholder={t('namePlaceholder')}
                 maxLength={24}
-                autoFocus
+                autoFocus={!isPhone}
                 className="w-full px-4 py-3 font-detective text-sm tracking-wider outline-none transition-all duration-200"
                 style={{
                   background: 'rgba(255,255,255,0.03)',
@@ -442,6 +443,7 @@ export default function DetectiveCreation({ onComplete, onBack, fastMode = false
             </div>
 
             {/* Begin button */}
+            <div className="phone-actions">
             <button
               onClick={handleBegin}
               disabled={!canProceed}
@@ -457,9 +459,12 @@ export default function DetectiveCreation({ onComplete, onBack, fastMode = false
             >
               {t('beginInvestigation')}
             </button>
-            <p className="text-center font-detective" style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}>
-              {t('orPressEnter')}
-            </p>
+            </div>
+            {!isPhone && (
+              <p className="text-center font-detective" style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)', letterSpacing: '0.08em' }}>
+                {t('orPressEnter')}
+              </p>
+            )}
           </div>
         </div>
       </div>
