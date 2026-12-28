@@ -4,7 +4,8 @@ import { WebSocketServer } from 'ws';
 import Database from 'better-sqlite3';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { existsSync, mkdirSync } from 'fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync } from 'fs';
+import { gzipSync } from 'zlib';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST_DIR = path.join(__dirname, '..', 'dist');
@@ -113,6 +114,16 @@ function ackErr(ws, reqId, e)  { ws.send(JSON.stringify({ type: '_ack', _reqId: 
 const app = express();
 app.get('/health', (_, res) => res.json({ ok: true }));
 if (existsSync(DIST_DIR)) {
+  // Express sends files uncompressed, and on a phone the script is most of the wait. Compressed once at start.
+  const gzipped = new Map(readdirSync(path.join(DIST_DIR, 'assets'))
+    .filter((file) => /\.(js|css)$/.test(file))
+    .map((file) => [file, gzipSync(readFileSync(path.join(DIST_DIR, 'assets', file)))]));
+  app.get('/assets/:file', (req, res, next) => {
+    const body = gzipped.get(req.params.file);
+    if (body) res.vary('Accept-Encoding');
+    if (!body || !req.acceptsEncodings('gzip')) return next();
+    res.set('Content-Encoding', 'gzip').type(path.extname(req.params.file)).send(body);
+  });
   app.use(express.static(DIST_DIR));
   app.get('/{*splat}', (_, res) => res.sendFile(path.join(DIST_DIR, 'index.html')));
 }

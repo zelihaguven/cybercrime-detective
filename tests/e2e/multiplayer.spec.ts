@@ -121,3 +121,13 @@ test('a malformed message does not take the room server down', async ({ page, re
 
   expect((await request.get('/health')).ok()).toBe(true);
 });
+
+test('the server compresses the script, and still serves it plain on request', async ({ request }) => {
+  const script = /src="\.\/(assets\/[^"]+\.js)"/.exec(await (await request.get('/')).text())![1];
+  const packed = await request.get(`/${script}`, { headers: { 'Accept-Encoding': 'gzip' } });
+  const plain = await request.get(`/${script}`, { headers: { 'Accept-Encoding': 'identity' } });
+
+  expect(packed.headers()['content-encoding']).toBe('gzip');
+  expect(plain.headers()['content-encoding']).toBeUndefined();
+  expect(await packed.text()).toBe(await plain.text());
+});
