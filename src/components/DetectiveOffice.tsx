@@ -289,12 +289,11 @@ export default function DetectiveOffice({ detective, levels, onSelectCase, onNew
             </div>
             <button
               onClick={() => onSelectCase(selected)}
-              className="font-detective text-sm tracking-widest uppercase px-6 py-3 transition-all duration-300"
+              className="font-detective text-sm tracking-[0.1em] lg:tracking-[0.22em] uppercase px-3 lg:px-6 py-3 transition-all duration-300"
               style={{
                 background: 'rgba(245,166,35,0.1)',
                 border: '1px solid rgba(245,166,35,0.5)',
                 color: 'var(--accent)',
-                letterSpacing: '0.22em',
                 boxShadow: '0 0 28px rgba(245,166,35,0.12)',
               }}
             >

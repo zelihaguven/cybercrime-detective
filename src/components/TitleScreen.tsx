@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLanguage } from '../contexts/LanguageContext';
+import { useIsPhone } from '../utils/responsive';
 
 interface Props {
   menuOpen: boolean;
@@ -13,6 +14,7 @@ interface Props {
 }
 
 export default function TitleScreen({ menuOpen, onOpenMenu, onNewGame, onQuickStart, onContinue, onHandbook, onMultiplayer, hasDetective = false }: Props) {
+  const isPhone = useIsPhone();
   const { t } = useLanguage();
   // phase: 0=hidden, 1=tagline, 2=title+slogan+actions
   const [phase, setPhase] = useState(menuOpen ? 2 : 0);
@@ -75,7 +77,7 @@ export default function TitleScreen({ menuOpen, onOpenMenu, onNewGame, onQuickSt
           <div
             className="font-detective leading-none"
             style={{
-              fontSize: 'clamp(3rem, 10vw, 7.5rem)',
+              fontSize: isPhone ? '3rem' : 'clamp(3rem, 10vw, 7.5rem)',
               color: 'var(--accent)',
               textShadow: '0 0 80px rgba(245,166,35,0.35), 0 4px 24px rgba(0,0,0,0.9)',
               letterSpacing: '0.06em',
