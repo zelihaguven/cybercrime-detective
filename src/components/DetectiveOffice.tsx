@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Detective, Level } from '../types/game';
 import { RANK_KEYS, getRankProgress, getRankColor } from '../utils/detective';
 import { OUTFIT_ACCENT_COLORS } from './CharacterSVG';
@@ -23,7 +23,8 @@ interface Props {
 export default function DetectiveOffice({ detective, levels, onSelectCase, onNewDetective }: Props) {
   const isMobile = useIsMobile();
   const { t, lang } = useLanguage();
-  const [selected, setSelected] = useState<number | null>(null);
+  // The next case is chosen already, so the button that opens it is there from the start
+  const [selected, setSelected] = useState((levels[detective.completedCases.length] ?? levels[0]).id);
 
   const { progress } = getRankProgress(detective.xp);
   const rankColor = getRankColor(detective.rank);
@@ -50,6 +51,7 @@ export default function DetectiveOffice({ detective, levels, onSelectCase, onNew
             </div>
             <button
               onClick={onNewDetective}
+              aria-label={t('newDetective')}
               className="font-detective px-2 py-1"
               style={{ border: '1px solid rgba(255,255,255,0.1)', color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)' }}
             >↺</button>
@@ -75,7 +77,7 @@ export default function DetectiveOffice({ detective, levels, onSelectCase, onNew
                 locked={locked}
                 isNext={next}
                 isSelected={isSelected}
-                onClick={() => { if (!locked) setSelected(isSelected ? null : level.id); }}
+                onClick={() => { if (!locked) setSelected(level.id); }}
                 onOpen={() => { if (!locked) onSelectCase(level.id); }}
                 diffColor={diffColor}
               />
@@ -83,17 +85,15 @@ export default function DetectiveOffice({ detective, levels, onSelectCase, onNew
           })}
         </div>
         {/* Selected case open button */}
-        {selected !== null && (
-          <div className="sticky bottom-0 p-3 z-20" style={{ background: 'linear-gradient(to top, rgba(8,6,8,0.98) 0%, transparent 100%)' }}>
-            <button
-              onClick={() => onSelectCase(selected)}
-              className="w-full font-detective text-sm py-3 tracking-widest uppercase"
-              style={{ background: '#4A3210', border: '1px solid rgba(245,166,35,0.7)', color: 'var(--accent)', letterSpacing: '0.12em' }}
-            >
-              {t('openCaseFile')}
-            </button>
-          </div>
-        )}
+        <div className="sticky bottom-0 p-3 z-20" style={{ background: 'linear-gradient(to top, rgba(8,6,8,0.98) 0%, transparent 100%)' }}>
+          <button
+            onClick={() => onSelectCase(selected)}
+            className="w-full font-detective text-sm py-3 tracking-widest uppercase"
+            style={{ background: '#4A3210', border: '1px solid rgba(245,166,35,0.7)', color: 'var(--accent)', letterSpacing: '0.12em' }}
+          >
+            {t('openCaseFile')}
+          </button>
+        </div>
       </div>
     );
   }
@@ -287,21 +287,19 @@ export default function DetectiveOffice({ detective, levels, onSelectCase, onNew
                   .replace('{open}', String(levels.length - detective.completedCases.length))}
               </p>
             </div>
-            {selected !== null && (
-              <button
-                onClick={() => onSelectCase(selected)}
-                className="font-detective text-sm tracking-widest uppercase px-6 py-3 transition-all duration-300"
-                style={{
-                  background: 'rgba(245,166,35,0.1)',
-                  border: '1px solid rgba(245,166,35,0.5)',
-                  color: 'var(--accent)',
-                  letterSpacing: '0.22em',
-                  boxShadow: '0 0 28px rgba(245,166,35,0.12)',
-                }}
-              >
-                {t('openCaseFile')}
-              </button>
-            )}
+            <button
+              onClick={() => onSelectCase(selected)}
+              className="font-detective text-sm tracking-widest uppercase px-6 py-3 transition-all duration-300"
+              style={{
+                background: 'rgba(245,166,35,0.1)',
+                border: '1px solid rgba(245,166,35,0.5)',
+                color: 'var(--accent)',
+                letterSpacing: '0.22em',
+                boxShadow: '0 0 28px rgba(245,166,35,0.12)',
+              }}
+            >
+              {t('openCaseFile')}
+            </button>
           </div>
 
           {/* Cork board */}
@@ -327,7 +325,7 @@ export default function DetectiveOffice({ detective, levels, onSelectCase, onNew
                     locked={locked}
                     isNext={next}
                     isSelected={isSelected}
-                    onClick={() => { if (!locked) setSelected(isSelected ? null : level.id); }}
+                    onClick={() => { if (!locked) setSelected(level.id); }}
                     onOpen={() => { if (!locked) onSelectCase(level.id); }}
                     diffColor={diffColor}
                   />
@@ -375,12 +373,18 @@ interface CaseCardProps {
 function CaseCard({ level, solved, locked, isNext, isSelected, onClick, onOpen, diffColor }: CaseCardProps) {
   const [hovered, setHovered] = useState(false);
   const { t } = useLanguage();
+  const cardRef = useRef<HTMLButtonElement>(null);
+
+  // The office opens on the next case; on a phone that one can be far down the list
+  useEffect(() => { if (isSelected) cardRef.current?.scrollIntoView({ block: 'nearest' }); }, [isSelected]);
 
   const accentColor = solved ? '#7ABF6A' : locked ? '#9AA3AF' : isNext ? '#F5A623' : '#999';
 
   return (
     <button
-      className="relative text-left transition-all duration-300"
+      ref={cardRef}
+      aria-pressed={isSelected}
+      className="relative text-left transition-all duration-300 scroll-mb-20"
       style={{
         background: locked
           ? 'rgba(16,20,30,0.75)'

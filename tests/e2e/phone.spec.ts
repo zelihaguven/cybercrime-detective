@@ -113,3 +113,12 @@ test('a new detective sees the name field and the start button without scrolling
   await expect(page.getByRole('textbox')).toBeInViewport({ ratio: 1 });
   await expect(page.getByRole('button', { name: /Begin Investigation/ })).toBeInViewport({ ratio: 1 });
 });
+
+test('the office offers the next case to open', async ({ page }) => {
+  await page.setViewportSize(UPRIGHT);
+  await openOffice(page, [1, 2, 3]);
+  await expect(page.locator('button', { hasText: 'CASE 04' })).toBeInViewport({ ratio: 0.9 });
+  await press(page, /Open Case File/i);
+  await expect(page.getByText('CASE 04').first()).toBeVisible();
+  await expect(page.getByRole('button', { name: /Receive Briefing/i })).toBeInViewport({ ratio: 1 });
+});
