@@ -33,3 +33,10 @@ export function useIsLandscape() {
   }, []);
   return landscape;
 }
+
+/** A phone, however it is held */
+export function useIsPhone() {
+  const narrow = useIsMobile();
+  const low = useIsLandscape();
+  return narrow || low;
+}

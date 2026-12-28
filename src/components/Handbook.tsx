@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import type { HandbookTerm } from '../types/game';
-import { useIsMobile } from '../utils/responsive';
+import { useIsPhone } from '../utils/responsive';
 import { useLanguage } from '../contexts/LanguageContext';
 
 interface Props {
@@ -9,7 +9,7 @@ interface Props {
 }
 
 export default function Handbook({ terms, onClose }: Props) {
-  const isMobile = useIsMobile();
+  const isMobile = useIsPhone();
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const [selectedTerm, setSelectedTerm] = useState(0);
@@ -81,7 +81,7 @@ export default function Handbook({ terms, onClose }: Props) {
           </div>
           {/* Close */}
           <div className="flex-shrink-0 py-3 px-4 flex justify-center" style={{ background: '#EDE4CC', borderTop: '1px solid #C8B89A' }}>
-            <button onClick={handleClose} className="font-detective text-xs tracking-widest uppercase px-6 py-2" style={{ border: '1px solid rgba(245,166,35,0.4)', color: 'var(--accent)', background: 'transparent', letterSpacing: '0.2em' }}>
+            <button onClick={handleClose} className="font-detective text-xs tracking-widest uppercase px-6 py-2" style={{ border: '1px solid #8B6914', color: '#5A3E08', background: 'transparent', letterSpacing: '0.2em' }}>
               {t('handbookClose')}
             </button>
           </div>

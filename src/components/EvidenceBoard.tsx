@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import type { Clue } from '../types/game';
-import { useIsMobile } from '../utils/responsive';
+import { useIsPhone } from '../utils/responsive';
 import { useLanguage } from '../contexts/LanguageContext';
 import type { UIKey } from '../i18n/ui';
 
@@ -39,7 +39,7 @@ const CONNECTIONS = [
 
 
 export default function EvidenceBoard({ clues, discoveredIds, onClose }: Props) {
-  const isMobile = useIsMobile();
+  const isMobile = useIsPhone();
   const { t, lang } = useLanguage();
   const [open, setOpen] = useState(false);
   const [hoveredId, setHoveredId] = useState<string | null>(null);

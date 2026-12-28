@@ -65,3 +65,42 @@ test('the team screens can be scrolled on a phone held sideways', async ({ brows
   expect(await cutOff(page)).toEqual([]);
   await close();
 });
+
+test('every button on a phone is large enough for a finger', async ({ page }) => {
+  await page.setViewportSize(UPRIGHT);
+  await page.goto('/');
+  expect(await tooSmall(page)).toEqual([]);
+  await openCase1(page);
+  for (let i = 0; i < 7; i++) {
+    await page.locator('.clue-hotspot').nth(i).focus();
+    await page.keyboard.press('Enter');
+    if (i === 0) expect(await tooSmall(page)).toEqual([]);
+    await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
+  }
+  await press(page, 'Evidence Board');
+  expect(await tooSmall(page)).toEqual([]);
+  await press(page, /Close/);
+  await press(page, 'Handbook');
+  expect(await tooSmall(page)).toEqual([]);
+  await press(page, /Close/);
+  await press(page, 'Make Accusation');
+  expect(await tooSmall(page)).toEqual([]);
+});
+
+test('an explanation on the accusation screen opens without choosing the answer', async ({ page }) => {
+  await page.setViewportSize(UPRIGHT);
+  await openCase1(page);
+  for (let i = 0; i < 5; i++) {
+    await page.locator('.clue-hotspot').nth(i).focus();
+    await page.keyboard.press('Enter');
+    await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
+  }
+  await press(page, 'Make Accusation');
+  await page.getByRole('button', { name: /^\?/ }).first().click();
+  const bubble = page.getByRole('tooltip');
+  await expect(bubble).toBeVisible();
+  const box = (await bubble.boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(UPRIGHT.width);
+  await expect(page.getByRole('button', { name: /Submit Accusation/ })).toBeDisabled();
+});

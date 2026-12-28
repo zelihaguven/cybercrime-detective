@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import type { Level } from '../types/game';
-import { useIsMobile } from '../utils/responsive';
+import { useIsPhone } from '../utils/responsive';
 import { useLanguage } from '../contexts/LanguageContext';
 import VictimPortrait from './VictimPortrait';
 
@@ -11,7 +11,7 @@ interface Props {
 }
 
 export default function AccusationScreen({ level, onSubmit, onCancel }: Props) {
-  const isMobile = useIsMobile();
+  const isMobile = useIsPhone();
   const { t, lang } = useLanguage();
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
@@ -135,7 +135,7 @@ export default function AccusationScreen({ level, onSubmit, onCancel }: Props) {
   );
 }
 
-// ── OptionCard with expandable description + term tooltip ──
+// ── OptionCard with description + term tooltip ──
 function OptionCard({
   option,
   selected,
@@ -147,14 +147,13 @@ function OptionCard({
   onSelect: () => void;
   isMobile: boolean;
 }) {
-  const [expanded, setExpanded] = useState(false);
-  const [hovered, setHovered] = useState(false);
   const [tooltipOpen, setTooltipOpen] = useState(false);
   const tooltipRef = useRef<HTMLDivElement>(null);
 
-  const showDesc = isMobile ? expanded : (hovered || selected);
+  // A phone has no room for four descriptions, so it shows the one of the chosen answer
+  const showDesc = !isMobile || selected;
 
-  // Close tooltip when clicking outside (mobile)
+  // Close tooltip when clicking outside
   useEffect(() => {
     if (!tooltipOpen) return;
     function handleClick(e: MouseEvent) {
@@ -168,7 +167,7 @@ function OptionCard({
 
   return (
     <div
-      className="relative w-full text-left transition-all duration-300"
+      className="relative w-full text-left transition-all duration-300 flex items-start"
       style={{
         background: selected ? 'rgba(245,166,35,0.1)' : 'rgba(255,255,255,0.05)',
         border: selected
@@ -176,12 +175,11 @@ function OptionCard({
           : '1px solid rgba(255,255,255,0.2)',
         boxShadow: selected ? '0 0 20px rgba(245,166,35,0.12)' : 'none',
       }}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => { setHovered(false); if (!isMobile) setTooltipOpen(false); }}
     >
       <button
         onClick={onSelect}
-        className="w-full text-left px-5 py-4 flex items-start gap-3"
+        aria-pressed={selected}
+        className="flex-1 min-w-0 text-left pl-5 pr-2 py-4 flex items-start gap-3"
       >
         {/* Radio */}
         <div
@@ -196,117 +194,95 @@ function OptionCard({
           }}
         />
         <div className="flex-1 min-w-0">
-          {/* Label row */}
-          <div className="flex items-center gap-2 flex-wrap" style={{ marginBottom: showDesc ? 6 : 0 }}>
-            <span
-              className="font-detective"
-              style={{
-                color: selected ? 'var(--accent)' : 'var(--text-primary)',
-                fontSize: isMobile ? '0.82rem' : '0.85rem',
-                letterSpacing: '0.05em',
-              }}
-            >
-              {option.label}
-            </span>
-
-            {/* ? tooltip badge */}
-            {option.tooltip && (
-              <div ref={tooltipRef} className="relative flex-shrink-0" style={{ display: 'inline-flex' }}>
-                <button
-                  onClick={(e) => { e.stopPropagation(); setTooltipOpen((v) => !v); }}
-                  onMouseEnter={() => { if (!isMobile) setTooltipOpen(true); }}
-                  onMouseLeave={() => { if (!isMobile) setTooltipOpen(false); }}
-                  className="flex items-center justify-center font-detective transition-all duration-150"
-                  style={{
-                    width: 17,
-                    height: 17,
-                    borderRadius: '50%',
-                    border: `1px solid ${tooltipOpen ? 'rgba(245,166,35,0.7)' : 'rgba(255,255,255,0.22)'}`,
-                    color: tooltipOpen ? 'rgba(245,166,35,1)' : 'rgba(255,255,255,0.65)',
-                    fontSize: 'var(--fs-label)',
-                    background: tooltipOpen ? 'rgba(245,166,35,0.1)' : 'transparent',
-                    lineHeight: 1,
-                  }}
-                >
-                  ?
-                </button>
-
-                {/* Tooltip bubble */}
-                {tooltipOpen && (
-                  <div
-                    className="absolute z-50 font-sans"
-                    style={{
-                      bottom: 'calc(100% + 8px)',
-                      left: '50%',
-                      transform: 'translateX(-50%)',
-                      minWidth: 220,
-                      maxWidth: 300,
-                      background: '#1a1208',
-                      border: '1px solid rgba(245,166,35,0.35)',
-                      padding: '10px 12px',
-                      color: 'rgba(255,255,255,0.82)',
-                      fontSize: 'var(--fs-label)',
-                      lineHeight: 1.6,
-                      boxShadow: '0 4px 24px rgba(0,0,0,0.7)',
-                      pointerEvents: 'none',
-                    }}
-                  >
-                    {/* Arrow */}
-                    <div style={{
-                      position: 'absolute',
-                      bottom: -5,
-                      left: '50%',
-                      transform: 'translateX(-50%)',
-                      width: 8,
-                      height: 8,
-                      background: '#1a1208',
-                      border: '1px solid rgba(245,166,35,0.35)',
-                      borderTop: 'none',
-                      borderLeft: 'none',
-                      rotate: '45deg',
-                    }} />
-                    {option.tooltip}
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-
-          {/* Description */}
-          <p
-            className="font-sans transition-all duration-200"
+          <span
+            className="font-detective"
             style={{
-              color: 'rgba(255,255,255,0.78)',
-              lineHeight: 1.6,
-              fontSize: 'var(--fs-label)',
-              maxHeight: showDesc ? '8rem' : (isMobile ? 0 : '8rem'),
-              overflow: 'hidden',
-              opacity: isMobile && !showDesc ? 0 : 1,
-              marginTop: isMobile && !showDesc ? 0 : 4,
+              color: selected ? 'var(--accent)' : 'var(--text-primary)',
+              fontSize: isMobile ? '0.95rem' : '0.85rem',
+              letterSpacing: '0.05em',
             }}
           >
-            {option.description}
-          </p>
+            {option.label}
+          </span>
+
+          {showDesc && (
+            <p
+              className="font-sans mt-1.5"
+              style={{ color: 'rgba(255,255,255,0.78)', lineHeight: 1.6, fontSize: 'var(--fs-label)' }}
+            >
+              {option.description}
+            </p>
+          )}
         </div>
       </button>
 
-      {/* Mobile: ℹ button to expand description */}
-      {isMobile && (
-        <button
-          onClick={(e) => { e.stopPropagation(); setExpanded((v) => !v); }}
-          className="absolute top-3 right-3 font-detective flex items-center justify-center transition-all duration-200"
-          style={{
-            width: 22,
-            height: 22,
-            borderRadius: '50%',
-            border: `1px solid ${expanded ? 'rgba(245,166,35,0.6)' : 'rgba(255,255,255,0.15)'}`,
-            color: expanded ? 'rgba(245,166,35,0.9)' : 'rgba(255,255,255,0.65)',
-            fontSize: 'var(--fs-label)',
-            background: expanded ? 'rgba(245,166,35,0.08)' : 'transparent',
-          }}
+      {/* Beside the answer, not inside it: a finger that misses would choose the answer */}
+      {option.tooltip && (
+        <div
+          ref={tooltipRef}
+          className="relative flex-shrink-0"
+          onPointerEnter={(e) => { if (e.pointerType === 'mouse') setTooltipOpen(true); }}
+          onPointerLeave={(e) => { if (e.pointerType === 'mouse') setTooltipOpen(false); }}
         >
-          ℹ
-        </button>
+          <button
+            onClick={(e) => { if ((e.nativeEvent as PointerEvent).pointerType !== 'mouse') setTooltipOpen((v) => !v); }}
+            aria-label={`? ${option.label}`}
+            aria-expanded={tooltipOpen}
+            className="flex items-center justify-center w-12 h-12"
+          >
+            <span
+              className="flex items-center justify-center font-detective transition-all duration-150"
+              style={{
+                width: 24,
+                height: 24,
+                borderRadius: '50%',
+                border: `1px solid ${tooltipOpen ? 'rgba(245,166,35,0.7)' : 'rgba(255,255,255,0.4)'}`,
+                color: tooltipOpen ? 'rgba(245,166,35,1)' : 'rgba(255,255,255,0.8)',
+                fontSize: 'var(--fs-label)',
+                background: tooltipOpen ? 'rgba(245,166,35,0.1)' : 'transparent',
+                lineHeight: 1,
+              }}
+            >
+              ?
+            </span>
+          </button>
+
+          {/* Tooltip bubble */}
+          {tooltipOpen && (
+            <div
+              role="tooltip"
+              className="absolute z-50 font-sans"
+              style={{
+                bottom: '100%',
+                right: 4,
+                width: 260,
+                background: '#1a1208',
+                border: '1px solid rgba(245,166,35,0.35)',
+                padding: '10px 12px',
+                color: 'rgba(255,255,255,0.82)',
+                fontSize: 'var(--fs-label)',
+                lineHeight: 1.6,
+                boxShadow: '0 4px 24px rgba(0,0,0,0.7)',
+                pointerEvents: 'none',
+              }}
+            >
+              {/* Arrow */}
+              <div style={{
+                position: 'absolute',
+                bottom: -5,
+                right: 14,
+                width: 8,
+                height: 8,
+                background: '#1a1208',
+                border: '1px solid rgba(245,166,35,0.35)',
+                borderTop: 'none',
+                borderLeft: 'none',
+                rotate: '45deg',
+              }} />
+              {option.tooltip}
+            </div>
+          )}
+        </div>
       )}
     </div>
   );

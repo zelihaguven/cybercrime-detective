@@ -54,6 +54,14 @@ body {
   height: 100dvh;
 }
 
+/* Finger-sized buttons wherever the game is touched or fits a phone */
+@media (pointer: coarse), (max-width: 639px) {
+  button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
 /* Fonts */
 .font-detective {
   font-family: 'Special Elite', cursive;
