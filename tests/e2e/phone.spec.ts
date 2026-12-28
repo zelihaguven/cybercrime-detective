@@ -122,3 +122,24 @@ test('the office offers the next case to open', async ({ page }) => {
   await expect(page.getByText('CASE 04').first()).toBeVisible();
   await expect(page.getByRole('button', { name: /Receive Briefing/i })).toBeInViewport({ ratio: 1 });
 });
+
+test('the scene shows where clues wait outside the screen', async ({ page }) => {
+  await page.setViewportSize(UPRIGHT);
+  await openCase1(page);
+  const seen = () => page.locator('.clue-hotspot circle').evaluateAll((dots) => dots.filter((dot) => {
+    const { left, right } = dot.getBoundingClientRect();
+    return left >= 0 && right <= innerWidth;
+  }).length);
+
+  const left = page.getByRole('button', { name: 'Look left' });
+  const right = page.getByRole('button', { name: 'Look right' });
+  expect(await seen()).toBeLessThan(await page.locator('.clue-hotspot').count());
+
+  // One side to its end: its button goes, the other one leads back
+  await expect(async () => {
+    if (await left.count()) await left.click({ timeout: 500 });
+    await expect(left).toHaveCount(0, { timeout: 500 });
+  }).toPass();
+  await right.click();
+  await expect(left).toBeVisible();
+});

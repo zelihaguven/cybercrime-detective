@@ -3,7 +3,7 @@ import type { Clue, Level, Detective } from '../types/game';
 import type { UIKey } from '../i18n/ui';
 import { getDetectiveAvatarEmoji } from '../utils/detective';
 import { AVATAR_COLORS } from '../data/characters';
-import { useIsMobile, useIsLandscape } from '../utils/responsive';
+import { useIsPhone, useIsLandscape } from '../utils/responsive';
 import { useLanguage } from '../contexts/LanguageContext';
 import Inert from './Inert';
 import TutorialOverlay from './TutorialOverlay';
@@ -31,9 +31,10 @@ interface Props {
 const MEMO_VISIBLE_MS = 12000;
 const SVG_W = 1440;
 const SVG_H = 900;
+const LOOK_BUTTON = 44;
 
 export default function Scene({ level, discoveredClues, detective, showTutorial, onTutorialDone, onClueDiscovered, onOpenBoard, onOpenHandbook, onAccuse, onExit }: Props) {
-  const isMobile = useIsMobile();
+  const isMobile = useIsPhone();
   const isLandscape = useIsLandscape();
   const { t, lang } = useLanguage();
   const [activeClue, setActiveClue] = useState<Clue | null>(null);
@@ -71,6 +72,40 @@ export default function Scene({ level, discoveredClues, detective, showTutorial,
     if (pan) pan.scrollLeft = (pan.scrollWidth * startX) / 100 - pan.clientWidth / 2;
   }, [startX]);
 
+  // Which side still hides a clue: without a sign, players on a phone think the visible part is all there is
+  const [hidden, setHidden] = useState({ left: false, right: false });
+  const cluesOutside = () => {
+    const pan = panRef.current;
+    // offsetWidth, unlike scrollWidth, does not change while the scene zooms in on a clue
+    const width = (pan?.firstElementChild as HTMLElement | null)?.offsetWidth;
+    if (!pan || !width) return { left: [], right: [] };
+    const xs = allClues.filter((c) => !discoveredClues.includes(c.id))
+      .map((c) => (width * c.x) / 100 - pan.scrollLeft)
+      .sort((a, b) => a - b);
+    const atEnd = pan.scrollLeft + pan.clientWidth >= width - 1;
+    return {
+      left: pan.scrollLeft > 0 ? xs.filter((x) => x < LOOK_BUTTON) : [],
+      right: atEnd ? [] : xs.filter((x) => x > pan.clientWidth - LOOK_BUTTON),
+    };
+  };
+  const updateHidden = () => {
+    const outside = cluesOutside();
+    const left = outside.left.length > 0;
+    const right = outside.right.length > 0;
+    if (left !== hidden.left || right !== hidden.right) setHidden({ left, right });
+  };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useLayoutEffect(updateHidden, [discoveredClues, level.id]);
+  useEffect(() => {
+    window.addEventListener('resize', updateHidden);
+    return () => window.removeEventListener('resize', updateHidden);
+  });
+  const look = (side: 'left' | 'right') => {
+    const pan = panRef.current;
+    const x = side === 'left' ? cluesOutside().left.pop() : cluesOutside().right[0];
+    if (pan && x !== undefined) pan.scrollBy({ left: x - pan.clientWidth / 2, behavior: 'smooth' });
+  };
+
   // Tutorial, hint and memo overlap on small screens, so they take turns in that order
   const memoVisible = showMemo && !showTutorial && !showHint;
   useEffect(() => {
@@ -107,7 +142,7 @@ export default function Scene({ level, discoveredClues, detective, showTutorial,
     <div className="relative w-full h-full overflow-hidden" style={{ background: '#0A0806' }}>
       <Inert when={activeClue !== null || showExitConfirm}>
         {/* Scene background — keeps its 1440×900 ratio, so narrow screens can pan to every clue */}
-        <div ref={panRef} className="absolute inset-0 overflow-x-auto overflow-y-hidden">
+        <div ref={panRef} onScroll={updateHidden} className="absolute inset-0 overflow-x-auto overflow-y-hidden">
           <div
             className="relative transition-all duration-700"
             style={{
@@ -154,6 +189,18 @@ export default function Scene({ level, discoveredClues, detective, showTutorial,
             </svg>
           </div>
         </div>
+
+        {(['left', 'right'] as const).map((side) => hidden[side] && (
+          <button
+            key={side}
+            onClick={() => look(side)}
+            aria-label={t(side === 'left' ? 'sceneLookLeft' : 'sceneLookRight')}
+            className="absolute z-30 font-detective"
+            style={{ [side]: 0, top: '38%', width: LOOK_BUTTON, height: 64, fontSize: '1.6rem', color: 'var(--accent)', background: 'var(--panel)', border: '1px solid rgba(245,166,35,0.6)' }}
+          >
+            {side === 'left' ? '‹' : '›'}
+          </button>
+        ))}
 
         {/* HUD */}
         <HUD
@@ -483,7 +530,7 @@ function HUD({
         <div className={`flex items-center gap-2 ${isMobile ? 'w-full justify-end' : ''}`} style={{ pointerEvents: 'none' }}>
           <HudButton onClick={onOpenHandbook} label={t('handbook')} icon="📓" isMobile={isMobile || isLandscape} />
           <HudButton onClick={onOpenBoard} label={t('evidenceBoard')} icon="📌" highlight={!!newPin} isMobile={isMobile || isLandscape} />
-          {canAccuse && <HudButton onClick={onAccuse} label={t('makeAccusation')} icon="⚖" danger isMobile={isMobile || isLandscape} />}
+          {canAccuse && <HudButton onClick={onAccuse} label={t('makeAccusation')} icon="⚖" danger />}
         </div>
       </div>
 
@@ -506,14 +553,14 @@ function HUD({
               width: isMobile ? '80vw' : undefined,
             }}
           >
-            ✦ {isMobile ? t('sceneTapHint') : t('sceneClickHint')}
+            ✦ {isMobile && !isLandscape ? t('sceneTapHint') : t('sceneClickHint')}
           </div>
         </div>
       )}
 
       {/* New clue notification */}
       {newPin && (
-        <div className="absolute top-20 right-6 z-40 pin-drop" style={{ background: 'rgba(10,8,6,0.95)', border: '1px solid rgba(245,166,35,0.6)', padding: isMobile ? '6px 10px' : '10px 18px', boxShadow: '0 0 30px rgba(245,166,35,0.2)' }}>
+        <div className="absolute top-20 right-6 z-40 pin-drop pointer-events-none" style={{ background: 'rgba(10,8,6,0.95)', border: '1px solid rgba(245,166,35,0.6)', padding: isMobile ? '6px 10px' : '10px 18px', boxShadow: '0 0 30px rgba(245,166,35,0.2)' }}>
           <span className="font-detective uppercase" style={{ color: 'var(--accent)', letterSpacing: '0.08em', fontSize: 'var(--fs-label)' }}>
             {t('sceneEvidencePinned')}
           </span>
