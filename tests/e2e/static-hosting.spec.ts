@@ -46,6 +46,25 @@ test('solo play works from a subfolder on a static host', async ({ page }) => {
   await expect.poll(() => portrait.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
 });
 
+test('the game asks no other server for anything, fonts included', async ({ page }) => {
+  const others: string[] = [];
+  page.on('request', (request) => {
+    const url = request.url();
+    if (/^http/.test(url) && !url.startsWith(siteUrl)) others.push(url);
+  });
+  await page.goto(siteUrl);
+  await page.getByRole('button', { name: 'TR', exact: true }).click();
+  await page.getByRole('button', { name: 'Hızlı Başlat' }).click();
+  await expect(page.locator('.clue-hotspot').first()).toBeVisible();
+
+  const loaded = await page.evaluate(async () => {
+    const faces = ['1em "Special Elite"', '1em "Crimson Text"', 'italic 1em "Crimson Text"', '1em "Inter"'];
+    return Promise.all(faces.map(async (face) => (await document.fonts.load(face, 'ağşİ')).length));
+  });
+  expect(loaded).toEqual([2, 2, 2, 2]);
+  expect(others).toEqual([]);
+});
+
 test('multiplayer says when no room server can be reached', async ({ page }) => {
   await page.goto(siteUrl);
   await page.getByRole('button', { name: /CLICK TO BEGIN/ }).click();

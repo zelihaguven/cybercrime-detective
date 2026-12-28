@@ -2,6 +2,60 @@
 @tailwind components;
 @tailwind utilities;
 
+/* The -ext files hold the letters beyond Western Europe, such as ğ ş İ; browsers fetch them only when needed */
+@font-face {
+  font-family: 'Special Elite';
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/special-elite.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Special Elite';
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/special-elite-ext.woff2') format('woff2');
+  unicode-range: U+100-130, U+132-151, U+154-2AF, U+1E00-1E9F;
+}
+@font-face {
+  font-family: 'Crimson Text';
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/crimson-text.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Crimson Text';
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/crimson-text-ext.woff2') format('woff2');
+  unicode-range: U+100-130, U+132-151, U+154-2AF, U+1E00-1E9F;
+}
+@font-face {
+  font-family: 'Crimson Text';
+  font-style: italic;
+  font-display: swap;
+  src: url('/fonts/crimson-text-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Crimson Text';
+  font-style: italic;
+  font-display: swap;
+  src: url('/fonts/crimson-text-italic-ext.woff2') format('woff2');
+  unicode-range: U+100-130, U+132-151, U+154-2AF, U+1E00-1E9F;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/inter.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/inter-ext.woff2') format('woff2');
+  unicode-range: U+100-130, U+132-151, U+154-2AF, U+1E00-1E9F;
+}
+
 :root {
   --bg-deep: #10131A;
   --bg-mid: #16213E;
