@@ -45,3 +45,26 @@ test('clues of a case left halfway are still there, also after a reload', async 
   await openCase1(page);
   await expect(page.getByText(/^0\/5/)).toBeVisible();
 });
+
+for (const [what, saved] of Object.entries({
+  'an empty object': '{}',
+  'a list': '[]',
+  'no solved cases and an unknown rank': '{"name":"Ada","xp":250,"rank":"Boss"}',
+  'broken text': '{"name":"Ada"',
+})) {
+  test(`a save with ${what} still opens the game`, async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate((detective) => {
+      localStorage.setItem('ciu-detective-v1', detective);
+      localStorage.setItem('ciu-intro-v1', 'true');
+      localStorage.setItem('ciu-detective-language', 'fr');
+    }, saved);
+    await page.reload();
+    if (saved.includes('xp')) {
+      await expect(page.getByText('Det. Ada')).toBeVisible();
+      await expect(page.getByText('CYBER DETECTIVE')).toBeVisible();
+    } else {
+      await expect(page.getByRole('button', { name: 'Quick Start' })).toBeVisible();
+    }
+  });
+}

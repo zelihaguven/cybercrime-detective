@@ -44,9 +44,14 @@ function loadDetective(): Detective | null {
     const s = localStorage.getItem(STORAGE_DETECTIVE);
     if (!s) return null;
     const d = JSON.parse(s);
+    // A damaged save must not leave a blank page: without a name start over, repair the rest
+    if (typeof d?.name !== 'string') return null;
+    if (!Number.isFinite(d.xp)) d.xp = 0;
+    if (!Array.isArray(d.completedCases)) d.completedCases = [];
+    d.rank = getRank(d.xp);
     if (!d.appearance) d.appearance = { skinTone: 2, hairStyle: 1, hairColor: 1, outfitColor: d.avatar ?? 0 };
-    if (d.specialty === undefined) d.specialty = 0;
-    if (!d.earnedBadges) d.earnedBadges = [];
+    if (![0, 1, 2, 3].includes(d.specialty)) d.specialty = 0;
+    if (!Array.isArray(d.earnedBadges)) d.earnedBadges = [];
     return d;
   } catch { return null; }
 }

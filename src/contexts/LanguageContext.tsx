@@ -12,8 +12,10 @@ const Ctx = createContext<LangCtx>({ lang: 'en', setLang: () => {}, t: (k) => k 
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>(() => {
-    try { return (localStorage.getItem('ciu-detective-language') as Lang) ?? 'en'; }
-    catch { return 'en'; }
+    try {
+      const saved = localStorage.getItem('ciu-detective-language');
+      return saved && saved in UI ? (saved as Lang) : 'en';
+    } catch { return 'en'; }
   });
 
   // CSS uppercase and screen readers follow the page language (Turkish i becomes İ)
