@@ -189,6 +189,16 @@ wss.on('connection', (ws) => {
         if (!row)                                      { if (reqId) ackErr(ws, reqId, 'room_not_found'); return; }
         if (Date.now() > row.expires_at)               { if (reqId) ackErr(ws, reqId, 'room_expired');  return; }
         const room = fromRow(row);
+        // A reload or a lost connection ends the client's room, so let the same player back in
+        if (room.players[data.playerId]) {
+          room.players[data.playerId].connected = true;
+          saveRoom(room);
+          subscribe(ws, data.code);
+          wsToPlayer.set(ws, { playerId: data.playerId, roomCode: data.code });
+          if (reqId) ack(ws, reqId, {});
+          broadcast(data.code, room);
+          return;
+        }
         if (room.status !== 'waiting')                 { if (reqId) ackErr(ws, reqId, 'room_started');  return; }
         if (Object.keys(room.players).length >= 4)     { if (reqId) ackErr(ws, reqId, 'room_full');     return; }
         const nameTaken = Object.values(room.players)
@@ -261,22 +271,30 @@ wss.on('connection', (ws) => {
         saveRoom(room); broadcast(data.code, room);
         break;
       }
+
+      case 'leaveRoom': {
+        removePlayer(true);
+        break;
+      }
     }
   }
 
-  ws.on('close', () => {
+  // A lost player keeps the seat to come back to. One who leaves between rounds gives it up.
+  function removePlayer(left) {
     const info = wsToPlayer.get(ws);
     if (!info) return;
     const { playerId, roomCode } = info;
-    const room = fromRow(stmtGet.get(roomCode));
-    if (room?.players?.[playerId]) {
-      room.players[playerId].connected = false;
-      saveRoom(room);
-      broadcast(roomCode, room);
-    }
     wsToPlayer.delete(ws);
     unsubscribe(ws, roomCode);
-  });
+    const room = fromRow(stmtGet.get(roomCode));
+    if (!room?.players?.[playerId]) return;
+    if (left && room.status !== 'active') delete room.players[playerId];
+    else room.players[playerId].connected = false;
+    saveRoom(room);
+    broadcast(roomCode, room);
+  }
+
+  ws.on('close', () => removePlayer(false));
 });
 
 // Purge expired rooms every 10 minutes

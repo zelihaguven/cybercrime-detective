@@ -74,3 +74,7 @@ export function submitAccusation(code: string, choice: string, correct: boolean)
 export function resetRoom(code: string): void {
   socket.emit('resetRoom', { code });
 }
+
+export function leaveRoom(): void {
+  socket.emit('leaveRoom', {});
+}

@@ -33,10 +33,10 @@ export default function RoomLobby({ room, loading, roomCode, playerId, onGameSta
   };
 
   useEffect(() => {
-    if (room?.phase === 'clue-review' && room?.status === 'active') {
+    if (room?.status === 'active') {
       onGameStarted();
     }
-  }, [room?.phase, room?.status]);
+  }, [room?.status]);
 
   const handleCaseChange = (caseId: 7 | 8 | 9 | 10) => {
     if (!canControl) return;

@@ -26,6 +26,7 @@ import MultiplayerResult from './components/multiplayer/MultiplayerResult';
 import IncidentScreen from './components/IncidentScreen';
 import Inert from './components/Inert';
 import { useRoom } from './hooks/useRoom';
+import { leaveRoom } from './utils/roomActions';
 import { getOrCreatePlayerId } from './utils/roomCode';
 
 const STORAGE_DETECTIVE = 'ciu-detective-v1';
@@ -104,6 +105,7 @@ function AppInner() {
 
   const go = useCallback((screen: GameScreen) => setState((s) => ({ ...s, screen })), []);
   const goToMpGame = useCallback(() => go('mp-game'), [go]);
+  const leaveMpRoom = (screen: GameScreen) => { leaveRoom(); setMpRoomCode(null); go(screen); };
 
   // Title → check for existing detective
   const handleNewGame = useCallback(() => {
@@ -407,7 +409,7 @@ function AppInner() {
             roomCode={mpRoomCode}
             playerId={mpPlayerId}
             onGameStarted={goToMpGame}
-            onLeave={() => { setMpRoomCode(null); go('mp-modal'); }}
+            onLeave={() => leaveMpRoom('mp-modal')}
           />
         )}
       </ScreenLayer>
@@ -419,7 +421,7 @@ function AppInner() {
             roomCode={mpRoomCode}
             playerId={mpPlayerId}
             onResult={() => go('mp-result')}
-            onLeave={() => { setMpRoomCode(null); go('mp-modal'); }}
+            onLeave={() => leaveMpRoom('mp-modal')}
           />
         )}
       </ScreenLayer>
@@ -432,7 +434,7 @@ function AppInner() {
             roomCode={mpRoomCode}
             playerId={mpPlayerId}
             onPlayAgain={() => go('mp-lobby')}
-            onReturnTitle={() => { setMpRoomCode(null); go('title'); }}
+            onReturnTitle={() => leaveMpRoom('title')}
           />
         )}
       </ScreenLayer>

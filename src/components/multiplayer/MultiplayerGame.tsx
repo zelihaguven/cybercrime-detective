@@ -34,7 +34,10 @@ export default function MultiplayerGame({ room, roomCode, playerId, onResult, on
   const myClueIndices: number[] = myPlayer?.clueIndices ?? [];
   const myClues = myClueIndices.map((i) => allClues[i]).filter(Boolean);
 
-  const allReady = players.every(([, p]) => p.ready);
+  // Players who are gone must not hold up the others, so without the host anyone can lead (same as in the lobby)
+  const hostOnline = players.some(([, p]) => p.isHost && p.connected);
+  const canControl = isHost || !hostOnline;
+  const allReady = players.every(([, p]) => p.ready || !p.connected);
   const readyCount = players.filter(([, p]) => p.ready).length;
 
   useEffect(() => {
@@ -49,12 +52,12 @@ export default function MultiplayerGame({ room, roomCode, playerId, onResult, on
   };
 
   const handleAdvanceToAccusation = () => {
-    if (!isHost || !allReady) return;
+    if (!canControl || !allReady) return;
     advanceToAccusation(roomCode);
   };
 
   const handleSubmitAccusation = () => {
-    if (!isHost || !selectedAccusation || submitting || !level) return;
+    if (!canControl || !selectedAccusation || submitting || !level) return;
     setSubmitting(true);
     const correct = selectedAccusation === level.correctAnswer;
     submitAccusation(roomCode, selectedAccusation, correct);
@@ -141,7 +144,7 @@ export default function MultiplayerGame({ room, roomCode, playerId, onResult, on
       <div className="font-detective text-xs mb-4" style={{ color: 'rgba(255,255,255,0.72)', letterSpacing: '0.08em', fontSize: 'var(--fs-label)' }}>
         — {t('finalDeduction')} —
       </div>
-      {isHost ? (
+      {canControl ? (
         <>
           <p className="font-sans text-sm mb-5" style={{ color: 'rgba(255,255,255,0.72)', lineHeight: 1.7 }}>
             {t('accusationInstruction')} {level.victim.name}
@@ -268,7 +271,7 @@ export default function MultiplayerGame({ room, roomCode, playerId, onResult, on
               </div>
             ))}
           </div>
-          {phase === 'clue-review' && isHost && allReady && (
+          {phase === 'clue-review' && canControl && allReady && (
             <button
               onClick={handleAdvanceToAccusation}
               className="w-full font-detective text-xs tracking-widest uppercase py-2.5 transition-all duration-200"
@@ -379,7 +382,7 @@ export default function MultiplayerGame({ room, roomCode, playerId, onResult, on
         </div>
 
         {/* Host advance button */}
-        {phase === 'clue-review' && isHost && allReady && (
+        {phase === 'clue-review' && canControl && allReady && (
           <div className="p-3" style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}>
             <button
               onClick={handleAdvanceToAccusation}

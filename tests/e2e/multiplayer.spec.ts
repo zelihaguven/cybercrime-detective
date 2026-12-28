@@ -1,6 +1,90 @@
 import { randomBytes } from 'node:crypto';
 import { connect } from 'node:net';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Browser, type Page } from '@playwright/test';
+
+const PHASE_BUTTON = { start: 'Start Investigation', ready: /Mark as Ready/, accuse: /Make Accusation/ };
+
+const press = (page: Page, name: string | RegExp) => page.getByRole('button', { name }).click();
+
+async function openDetectiveRoom(page: Page) {
+  await page.goto('/');
+  await press(page, /CLICK TO BEGIN/);
+  await press(page, 'Detective Room');
+}
+
+async function joinRoom(page: Page, code: string, name: string) {
+  await openDetectiveRoom(page);
+  await press(page, /Join/i);
+  await page.getByRole('textbox').nth(0).fill(code);
+  await page.getByRole('textbox').nth(1).fill(name);
+  await press(page, /Join/i);
+}
+
+/** A room with a host and two guests, each in an own browser context */
+async function openRoom(browser: Browser, baseURL: string | undefined) {
+  const newPlayer = async () => (await browser.newContext({ baseURL })).newPage();
+  const [host, ada, can] = [await newPlayer(), await newPlayer(), await newPlayer()];
+  await openDetectiveRoom(host);
+  await press(host, /Create/i);
+  await host.getByRole('textbox').fill('Host');
+  await press(host, /Create/i);
+  const code = (await host.getByText(/^\d{4}$/).first().textContent())!;
+  await joinRoom(ada, code, 'Ada');
+  await expect(ada.getByText('Detectives in Room · 2/4')).toBeVisible();
+  await joinRoom(can, code, 'Can');
+  await expect(host.getByText('Detectives in Room · 3/4')).toBeVisible();
+  return { host, ada, can, code, close: () => Promise.all([host, ada, can].map((p) => p.context().close())) };
+}
+
+test('a guest who closes the game does not block the team', async ({ browser, baseURL }) => {
+  const { host, ada, can, close } = await openRoom(browser, baseURL);
+  await press(host, PHASE_BUTTON.start);
+  await press(host, PHASE_BUTTON.ready);
+  await press(ada, PHASE_BUTTON.ready);
+  await expect(host.getByRole('button', { name: PHASE_BUTTON.accuse })).toHaveCount(0);
+
+  await can.close();
+  await expect(host.getByRole('button', { name: PHASE_BUTTON.accuse })).toBeVisible();
+  await close();
+});
+
+test('the team can finish the case after the host left', async ({ browser, baseURL }) => {
+  const { host, ada, can, close } = await openRoom(browser, baseURL);
+  await press(host, PHASE_BUTTON.start);
+  for (const p of [host, ada, can]) await press(p, PHASE_BUTTON.ready);
+  await press(host, 'Leave Room');
+
+  await press(ada, PHASE_BUTTON.accuse);
+  await press(ada, /^Emma Berger/);
+  await press(ada, /Submit/);
+  for (const p of [ada, can]) await expect(p.locator('.verdict-stamp')).toHaveText('CASE SOLVED');
+  await close();
+});
+
+test('a player who reloads the page can join the running case again', async ({ browser, baseURL }) => {
+  const { host, ada, can, code, close } = await openRoom(browser, baseURL);
+  await press(host, PHASE_BUTTON.start);
+  await expect(ada.getByText('Your Evidence · 5')).toBeVisible();
+  await joinRoom(ada, code, 'Ada');
+  await expect(ada.getByText('Your Evidence · 5')).toBeVisible();
+
+  for (const p of [host, ada, can]) await press(p, PHASE_BUTTON.ready);
+  await press(host, PHASE_BUTTON.accuse);
+  await joinRoom(ada, code, 'Ada');
+  await expect(ada.getByText('Only the Lead Detective can submit the final accusation.')).toBeVisible();
+  await close();
+});
+
+test('leaving the lobby takes the player off the list and frees the controls', async ({ browser, baseURL }) => {
+  const { host, ada, can, close } = await openRoom(browser, baseURL);
+  await press(can, 'Leave Room');
+  await expect(host.getByText('Detectives in Room · 2/4')).toBeVisible();
+  await expect(ada.getByRole('button', { name: PHASE_BUTTON.start })).toHaveCount(0);
+
+  await press(host, 'Leave Room');
+  await expect(ada.getByRole('button', { name: PHASE_BUTTON.start })).toBeVisible();
+  await close();
+});
 
 test('a malformed message does not take the room server down', async ({ page, request, baseURL }) => {
   await page.goto('/');
