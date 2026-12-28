@@ -80,11 +80,14 @@ export default function MultiplayerGame({ room, roomCode, playerId, onResult, on
       {myClues.map((clue) => (
         <div
           key={clue.id}
-          onClick={() => setExpandedClue(expandedClue === clue.id ? null : clue.id)}
-          className="cursor-pointer transition-all duration-200"
+          className="transition-all duration-200"
           style={{ background: 'rgba(255,255,255,0.025)', border: '1px solid rgba(255,255,255,0.07)' }}
         >
-          <div className="flex items-start gap-3 px-4 py-3">
+          <button
+            onClick={() => setExpandedClue(expandedClue === clue.id ? null : clue.id)}
+            aria-expanded={expandedClue === clue.id}
+            className="w-full text-left flex items-start gap-3 px-4 py-3"
+          >
             <span style={{ fontSize: '1.1rem', flexShrink: 0, marginTop: 2 }}>{clue.icon}</span>
             <div className="flex-1 min-w-0">
               <div className="font-detective text-sm mb-0.5" style={{ color: 'var(--accent)', letterSpacing: '0.06em', fontSize: 'var(--fs-label)', wordBreak: 'break-word' }}>
@@ -97,7 +100,7 @@ export default function MultiplayerGame({ room, roomCode, playerId, onResult, on
             <span className="font-detective text-xs flex-shrink-0" style={{ color: 'rgba(255,255,255,0.72)', fontSize: 'var(--fs-label)' }}>
               {expandedClue === clue.id ? '▲' : '▼'}
             </span>
-          </div>
+          </button>
 
           {expandedClue === clue.id && (
             <div className="px-4 pb-4" style={{ borderTop: '1px solid rgba(255,255,255,0.05)' }}>

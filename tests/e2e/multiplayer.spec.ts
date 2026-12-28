@@ -86,6 +86,17 @@ test('leaving the lobby takes the player off the list and frees the controls', a
   await close();
 });
 
+test('team clues open with the keyboard', async ({ browser, baseURL }) => {
+  const { host, close } = await openRoom(browser, baseURL);
+  await press(host, PHASE_BUTTON.start);
+  const clue = host.getByRole('button', { expanded: false }).first();
+  const label = await clue.innerText();
+  await clue.focus();
+  await host.keyboard.press('Enter');
+  await expect(host.getByRole('button', { expanded: true })).toContainText(label.split('\n')[1]);
+  await close();
+});
+
 test('a malformed message does not take the room server down', async ({ page, request, baseURL }) => {
   await page.goto('/');
   await page.evaluate(async () => {
