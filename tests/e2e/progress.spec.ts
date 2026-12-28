@@ -68,3 +68,22 @@ for (const [what, saved] of Object.entries({
     }
   });
 }
+
+test('solving a case again gives no XP', async ({ page }) => {
+  await page.goto('/');
+  await press(page, 'Quick Start');
+  await examine(page, [0, 1, 2, 3, 4]);
+  await solveCase1(page);
+  const xp = () => page.evaluate(() => JSON.parse(localStorage.getItem('ciu-detective-v1')!).xp);
+  const first = await xp();
+  expect(first).toBeGreaterThan(0);
+
+  await press(page, /Skip to office/i);
+  await openCase1(page);
+  await page.getByText('Skip Tutorial').click();
+  await examine(page, [0, 1, 2, 3, 4]);
+  await solveCase1(page);
+  expect(await xp()).toBe(first);
+  await expect(page.getByText('+0', { exact: true })).toBeVisible();
+  await expect(page.getByText(`${first} XP total`)).toBeVisible();
+});

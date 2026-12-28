@@ -205,7 +205,9 @@ function AppInner() {
     const SPECIALTY_CLUE_TYPES = ['screenshot', 'witness', 'note', 'photo'] as const;
     const specialtyClueType = state.detective ? SPECIALTY_CLUE_TYPES[state.detective.specialty ?? 0] : null;
     const allLevelClues = [...level.clues, ...level.bonusClues];
-    const specialtyBonus = specialtyClueType
+    // A solved case can be played again, but its XP counts once
+    const again = !!state.detective?.completedCases.includes(state.currentLevel);
+    const specialtyBonus = specialtyClueType && !again
       ? allLevelClues.filter((c) => c.type === specialtyClueType && state.discoveredClues.includes(c.id)).length * 5
       : 0;
 
@@ -214,6 +216,7 @@ function AppInner() {
     if (foundAll) xp += 30;
     xp += foundBonus * 10;
     xp += specialtyBonus;
+    if (again) xp = 0;
 
     const soloCases = LEVELS.filter((l) => !l.multiplayerOnly);
 
