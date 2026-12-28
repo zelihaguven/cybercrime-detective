@@ -123,7 +123,13 @@ const httpServer = createServer(app);
 const wss = new WebSocketServer({ server: httpServer, path: '/ws' });
 
 wss.on('connection', (ws) => {
+  // Without these two, one bad frame or message ends the process and every room with it
+  ws.on('error', (err) => console.error('[ws]', err.message));
   ws.on('message', (raw) => {
+    try { handleMessage(raw); } catch (err) { console.error('[message]', err.message); }
+  });
+
+  function handleMessage(raw) {
     let msg;
     try { msg = JSON.parse(raw.toString()); } catch { return; }
 
@@ -256,7 +262,7 @@ wss.on('connection', (ws) => {
         break;
       }
     }
-  });
+  }
 
   ws.on('close', () => {
     const info = wsToPlayer.get(ws);
