@@ -114,8 +114,6 @@ git clone https://github.com/zelihaguven/cybercrime-detective.git
 cd cybercrime-detective
 npm install
 
-cp .env.example .env   # sets VITE_SERVER_URL=http://localhost:3001
-
 # Terminal 1: room server (WebSocket on :3001)
 npm start
 
@@ -123,7 +121,7 @@ npm start
 npm run dev
 ```
 
-Open `http://localhost:5173`. Solo play works without the server; multiplayer needs it.
+Open `http://localhost:5173`. Solo play works without the server; multiplayer needs it. To join from a phone in the same network, open the *Network* address that `npm run dev` prints.
 
 `npm install` in the root installs both the frontend and the room server, which is an npm workspace in `server/`. Add a server package with `npm install <package> --workspace server`.
 
