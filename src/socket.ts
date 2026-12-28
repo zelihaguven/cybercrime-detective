@@ -15,6 +15,7 @@ class WsClient {
   private ws: WebSocket | null = null;
   private events = new Map<string, Set<Callback>>();
   private pending = new Map<string, Callback>();
+  private lastReqId = 0;
   private reconnectDelay = 1000;
   private _connected = false;
   private _destroyed = false;
@@ -78,7 +79,7 @@ class WsClient {
     }
     const msg: any = { type, ...data };
     if (cb) {
-      const reqId = crypto.randomUUID();
+      const reqId = String(++this.lastReqId);
       msg._reqId = reqId;
       this.pending.set(reqId, cb);
     }
