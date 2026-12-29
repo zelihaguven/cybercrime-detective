@@ -127,8 +127,6 @@ export interface LevelTranslation {
   conclusionDialogue: DialogueLine[];
   clueTexts: Record<string, { label: string; shortDesc: string; detail: string; detectiveComment: string }>;
   accusationOptions: { id: string; label: string; description: string; tooltip?: string }[];
-  /** Only when this language tells the case with a different culprit */
-  correctAnswer?: string;
   handbookTerms: HandbookTerm[];
   successOutcome: string;
   failureOutcome: string;

@@ -2217,7 +2217,6 @@ function applyTranslation(level: Level, de: LevelTranslation): Level {
     openingDialogue: de.openingDialogue,
     conclusionDialogue: de.conclusionDialogue,
     accusationOptions: de.accusationOptions,
-    correctAnswer: de.correctAnswer ?? level.correctAnswer,
     handbookTerms: de.handbookTerms,
     successOutcome: de.successOutcome,
     failureOutcome: de.failureOutcome,

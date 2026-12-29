@@ -123,8 +123,10 @@ test('every case is translated and can be won in every language', () => {
     const english = getLevelById(id, 'en')!;
     for (const lang of ['de', 'tr'] as const) {
       const level = getLevelById(id, lang)!;
-      const answers = level.accusationOptions.map((option) => option.id);
-      expect(answers, `case ${id} ${lang}`).toContain(level.correctAnswer);
+      // Players in one room can use different languages, so the answers must be the same everywhere
+      const answers = (l: typeof level) => l.accusationOptions.map((option) => option.id).sort();
+      expect(answers(level), `case ${id} ${lang}`).toEqual(answers(english));
+      expect(level.correctAnswer, `case ${id} ${lang}`).toBe(english.correctAnswer);
 
       const clues = [...level.clues, ...level.bonusClues];
       const untranslated = [...english.clues, ...english.bonusClues].filter((clue, i) => clue.detail === clues[i].detail);
