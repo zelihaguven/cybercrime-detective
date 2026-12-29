@@ -1,3 +1,5 @@
+// Each event has its own payload, so listeners declare the type they expect.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Callback = (...args: any[]) => void;
 
 function buildUrl(): string {
@@ -36,7 +38,7 @@ class WsClient {
     };
 
     ws.onmessage = (ev) => {
-      let msg: any;
+      let msg: { type: string; _reqId?: string; error?: string; data?: unknown };
       try { msg = JSON.parse(ev.data); } catch { return; }
 
       // Ack for a pending emit-with-callback
@@ -72,12 +74,12 @@ class WsClient {
     this.events.get(event)?.delete(cb);
   }
 
-  emit(type: string, data: any, cb?: Callback) {
+  emit(type: string, data: object, cb?: Callback) {
     if (!this.ws || this.ws.readyState !== WebSocket.OPEN) {
       if (cb) cb('not_connected', null);
       return;
     }
-    const msg: any = { type, ...data };
+    const msg: Record<string, unknown> = { type, ...data };
     if (cb) {
       const reqId = String(++this.lastReqId);
       msg._reqId = reqId;
@@ -86,7 +88,7 @@ class WsClient {
     this.ws.send(JSON.stringify(msg));
   }
 
-  private _emit(event: string, ...args: any[]) {
+  private _emit(event: string, ...args: unknown[]) {
     this.events.get(event)?.forEach(cb => cb(...args));
   }
 

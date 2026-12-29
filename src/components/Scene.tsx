@@ -56,7 +56,7 @@ export default function Scene({ level, discoveredClues, detective, showTutorial,
 
   const dismissHint = () => {
     setShowHint(false);
-    try { localStorage.setItem('ciu-scene-hint-v1', 'true'); } catch {}
+    try { localStorage.setItem('ciu-scene-hint-v1', 'true'); } catch { /* storage may be off */ }
   };
 
   useEffect(() => {

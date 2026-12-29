@@ -64,7 +64,6 @@ export default function CaseConclusion({ level, detective, correct, xpEarned, sp
         <DialogueBox
           lines={level.conclusionDialogue}
           detectiveName={detective.name}
-          detectiveEmoji={avatarEmoji}
           detectiveAppearance={detective.appearance}
           onComplete={() => setPhase('done')}
         />

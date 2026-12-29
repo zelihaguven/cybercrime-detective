@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import type { Level, Detective } from '../types/game';
 import VictimPortrait from './VictimPortrait';
 import DialogueBox from './DialogueBox';
-import { getDetectiveAvatarEmoji } from '../utils/detective';
 import { useIsPhone } from '../utils/responsive';
 import { useLanguage } from '../contexts/LanguageContext';
 const DIFFICULTY_COLOR = { easy: '#7ABF6A', medium: '#F5A623', hard: '#E05A47' };
@@ -105,7 +104,6 @@ export default function CaseBriefing({ level, detective, onBegin, onBack }: Prop
         <DialogueBox
           lines={level.openingDialogue}
           detectiveName={detective.name}
-          detectiveEmoji={getDetectiveAvatarEmoji(detective.avatar)}
           detectiveAppearance={detective.appearance}
           onComplete={onBegin}
         />

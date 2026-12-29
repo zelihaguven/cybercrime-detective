@@ -192,7 +192,6 @@ export default function IntroSequence({ detective, onComplete }: Props) {
       <DialogueBox
         lines={introLines}
         detectiveName={detective.name}
-        detectiveEmoji={getDetectiveAvatarEmoji(detective.avatar)}
         detectiveAppearance={detective.appearance}
         onComplete={onComplete}
         onLineChange={handleLineChange}

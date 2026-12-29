@@ -8,13 +8,12 @@ import { useLanguage } from '../contexts/LanguageContext';
 interface Props {
   lines: DialogueLine[];
   detectiveName?: string;
-  detectiveEmoji?: string;
   detectiveAppearance?: CharacterAppearance;
   onComplete: () => void;
   onLineChange?: (lineIndex: number) => void;
 }
 
-export default function DialogueBox({ lines, detectiveName, detectiveEmoji, detectiveAppearance, onComplete, onLineChange }: Props) {
+export default function DialogueBox({ lines, detectiveName, detectiveAppearance, onComplete, onLineChange }: Props) {
   const isMobile = useIsMobile();
   const { t, lang } = useLanguage();
   const [lineIndex, setLineIndex] = useState(0);
