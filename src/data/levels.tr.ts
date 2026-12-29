@@ -251,7 +251,7 @@ export const TR: Record<number, LevelTranslation> = {
       { term: 'İçeriden Tehdit', oneLiner: 'Meşru erişimini zarar vermek için kötüye kullanan güvenilen kişi.', analogy: 'Anahtarının kopyasını yapan ve daha sonra dönen güvenilir çilingir.', inThisCase: 'Giriş denemeleri gece 3:47\'de Doğu Avrupa IP\'lerinden geldi. Hiçbir müşterinin Canva hesabına erişimi yoktu.' },
     ],
     successOutcome: 'Dava kapandı. Kimlik bilgisi doldurma saldırısını doğru tespit ettin. Priya tüm şifrelerini değiştirdi ve müşterilerini bilgilendirdi. İhlal kamuya açılmadan kontrol altına alındı.',
-    failureOutcome: 'Kimlik bilgisi doldurmayı tespit etmeden Priya\'nın diğer şifreleri açık kalıyor. Saldırganlar iki hafta sonra döner ve en büyük müşterisinin marka varlıklarını sızdırır — 40.000 €\'luk sorumluluk anlaşmazlığı.',
+    failureOutcome: 'Yanlış çıkarım. Kanıtlarını tekrar incele. Priya\'nın gelen kutusundaki uyarı e-postası seni 2019\'da olan bir şeye götürüyor. Mantar panodaki yapışkan not bir şifreden fazlasını söylüyor. Yabancı giriş ile büyük indirme arasında da yalnızca 25 dakika var. Neden bu kadar hızlı oldu? Tekrar bak.',
   },
 
   4: {
@@ -329,7 +329,7 @@ export const TR: Record<number, LevelTranslation> = {
       { term: 'RDP / Uzak Masaüstü Protokolü', oneLiner: 'Bilgisayarların uzaktan kontrol edilmesine izin veren protokol — internete açık olduğunda yaygın saldırı hedefi.', analogy: 'Caddeye bakan kapının kilidini zorlamak — içeri girince binayı tam kontrol ediyorsun.', inThisCase: 'Mia\'nın analizi saldırıdan önce açık port veya şüpheli uzak trafik bulamadı. Kafe PC\'si internetten erişilemezdi. Saldırı vektörü fizikseldi.' },
     ],
     successOutcome: 'Dava kapandı. USB düşürme saldırısı doğrulandı. Marcus BSI ile iletişime geçiyor. Adli tıp gölge kopyalardan dosyaların yüzde altmışını kurtarıyor. Kafe bir hafta içinde yeniden açılıyor.',
-    failureOutcome: 'USB vektörünü tespit etmeden Marcus uzak ihlal olduğunu varsayıyor ve fidyeyi ödüyor. İki hafta sonra aynı saldırganlar geri dönüyor — arka kapı bırakmışlardı. Üç ay sonra kafe kapanıyor.',
+    failureOutcome: 'Yanlış çıkarım. Kanıtlarını tekrar incele. Makbuz yazıcısının yanındaki katlı çıktıda tam bir saat yazıyor: 09:14:22. O saniyede ne çalıştı, nereden geldi? Bilgisayarın ön tarafına da dikkatle bak. Bir de Elena\'nın o sabah ne yapmaya çalıştığını düşün. Tekrar bak.',
   },
 
   5: {
@@ -408,7 +408,7 @@ export const TR: Record<number, LevelTranslation> = {
       { term: 'Ağ Kapasitesi ve Saldırı Trafiği', oneLiner: 'Meşru yükten kaynaklanan altyapı arızası ile kötü niyetli sel trafiğinden kaynaklanan arasındaki fark.', analogy: 'Çok fazla musluktan patlayan su borusu ile birinin kasıtlı olarak aşırı basınç uygulamasından patlayan arasındaki fark.', inThisCase: '82 öğrenci çevrimiçi sınav yapıyor yaklaşık 50 Mbps oluşturur — okulun 100 Mbps kapasitesinin çok altında. 2,4 Gbps zirve binlerce dış IP\'den geldi: açıkça kasıtlı saldırı.' },
     ],
     successOutcome: 'Dava kapandı. GX_404 biyoloji sınıfındaki bir öğrenci olarak tespit edildi. Polis devreye girdi. Booter hizmeti siparişi izlendi. Okul yönlendirici yazılımını güncelliyor. 82 öğrenci bir hafta sonra sınavı yeniden yapıyor.',
-    failureOutcome: 'Booter hizmetini ve tehdit aktörünü tespit etmeden GX_404 yakalanmıyor. 82 öğrenci büyük stres altında sınavı yeniden yapıyor. Berlin\'deki üç başka okul ertesi ay aynı hizmet tarafından saldırıya uğruyor.',
+    failureOutcome: 'Yanlış çıkarım. Kanıtlarını tekrar incele. Trafik grafiği tam 09:58\'de, sınav başladıktan iki dakika sonra fırlıyor. Masadaki telefon, birinin bir gece önce ne yazdığını gösteriyor. Tabletteki e-postada ise bir fiyat var: 15 euro. Bu parayı kim, ne için öder? Tekrar bak.',
   },
 
   6: {
@@ -487,7 +487,7 @@ export const TR: Record<number, LevelTranslation> = {
       { term: 'Tedarik Zinciri Saldırısı', oneLiner: 'Müşterilerine erişim kazanmak için güvenilir üçüncü taraf tedarikçiyi, yükleniciyi veya satıcıyı ele geçirmek.', analogy: 'Dinleme cihazı yerleştirmesi için temizlik şirketini rüşvetle satın almak — doğrudan girmek yerine zaten anahtarı olan güvenilir tarafı kullanıyorsun.', inThisCase: 'Saldırı gecesi aktif yüklenici hesabı yoktu. "alex.meyer" sosyal mühendislik yoluyla sıfırdan oluşturuldu. Amaca yönelik kaydedilmiş benzer domain harici saldırganı doğruluyor.' },
     ],
     successOutcome: 'Dava kapandı. Sahte hesap saatler içinde iptal edildi. Adli tıp tam olarak neye erişildiğini belirliyor. TechCorp çok faktörlü kimlik doğrulama ve tüm ayrıcalıklı hesap oluşturma için zorunlu geri arama doğrulaması uyguluyor. Üç Avrupalı banka bildirildi.',
-    failureOutcome: 'Hedefli kimlik avı vektörünü tespit etmeden "alex.meyer" hesabı 3 gün daha aktif kalıyor. Saldırgan tam kod tabanını sızdırıyor ve rakibe satıyor. Üç Avrupa bankası etkileniyor. TechCorp 12 milyon euro sorumluluk davasıyla karşılaşıyor.',
+    failureOutcome: 'Yanlış çıkarım. Kanıtlarını tekrar incele. İndirme başladığında alex.meyer hesabı yalnızca iki dakikalıktı. Bu hesap neden açıldı? Masadaki yazdırılmış e-postada gönderen adresini harf harf oku. Thomas Richter\'in o gece nerede olduğunu da kontrol et. Tekrar bak.',
   },
 
   7: {

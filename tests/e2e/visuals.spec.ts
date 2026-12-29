@@ -86,6 +86,18 @@ test('no solo case label gives the answer away in any language', () => {
   }
 });
 
+test('a wrong answer in a solo case gives a hint, not the solution', () => {
+  const attackNames = /phishing|smishing|stuffing|ransomware|ddos|usb|booter|kimlik avı|fidye|doldurma/i;
+  for (const lang of ['en', 'de', 'tr'] as const) {
+    for (const id of [1, 2, 3, 4, 5, 6]) {
+      const level = getLevelById(id, lang)!;
+      const solution = level.accusationOptions.find((option) => option.id === level.correctAnswer)!;
+      expect(level.failureOutcome, `case ${id}, ${lang}`).not.toMatch(attackNames);
+      expect(level.failureOutcome, `case ${id}, ${lang}`).not.toContain(solution.label);
+    }
+  }
+});
+
 test('German and Turkish have a text for every label', () => {
   const keys = Object.keys(UI.en).sort();
   expect(Object.keys(UI.de).sort()).toEqual(keys);

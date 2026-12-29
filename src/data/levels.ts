@@ -693,7 +693,7 @@ export const LEVELS: Level[] = [
       },
     ],
     successOutcome: "Case closed. You correctly identified the credential stuffing attack. Priya changed all credentials immediately and notified affected clients. The breach was contained before any client data was publicly exposed. Two DAX clients audited their shared assets and found no unauthorized access.",
-    failureOutcome: "Without identifying credential stuffing, Priya's other reused passwords remain exposed. The attackers return two weeks later and exfiltrate her biggest client's brand assets — causing a €40,000 liability dispute and the loss of her most valuable account.",
+    failureOutcome: "Incorrect conclusion. Review your evidence. The warning email in Priya's inbox leads back to something that happened in 2019. The sticky note on the cork board tells you more than just a password. And only 25 minutes passed between the strange login and the big download. Why did it go so fast? Look again.",
     xpReward: 120,
     incidentScreen: {
       type: 'email',
@@ -890,7 +890,7 @@ export const LEVELS: Level[] = [
       },
     ],
     successOutcome: "Case closed. USB drop attack confirmed. Marcus contacts BSI (Bundesamt für Sicherheit in der Informationstechnik). Forensics recovers 60% of data from shadow copies. He rebuilds and installs automated cloud backup. The café reopens within a week.",
-    failureOutcome: "Without identifying the USB vector, Marcus assumes a remote breach and pays the ransom. Two weeks later, the same attackers return — they left a backdoor. He pays again. Three months later the café closes.",
+    failureOutcome: "Incorrect conclusion. Review your evidence. The folded printout next to the receipt printer gives you an exact time: 09:14:22. What started at that second, and where did it come from? Examine the front of the PC too. And think about what Elena was trying to do that morning. Look again.",
     xpReward: 140,
     incidentScreen: {
       type: 'notification',
@@ -1086,7 +1086,7 @@ export const LEVELS: Level[] = [
       },
     ],
     successOutcome: "Case closed. GX_404 identified as a student in the biology class. Police involved. The booter service order traced. The school upgrades router firmware and adds upstream rate limiting. The 82 students retake the exam one week later.",
-    failureOutcome: "Without identifying the booter service and threat actor, GX_404 is never caught. The 82 students must retake the exam under significant stress. Three other Berlin schools are attacked the following month by the same service.",
+    failureOutcome: "Incorrect conclusion. Review your evidence. The traffic graph jumps at exactly 09:58, two minutes after the exam started. The phone on the desk shows what someone wrote the night before. And the email on the tablet has a price on it: €15. Who would pay that, and for what? Look again.",
     xpReward: 160,
     incidentScreen: {
       type: 'social',
@@ -1284,7 +1284,7 @@ export const LEVELS: Level[] = [
       },
     ],
     successOutcome: "Case closed. The fake account is revoked within hours. Forensics determines exactly what was accessed. TechCorp implements multi-factor authentication and mandatory callback verification for all privileged account creation. Three European banks are notified and audit their integrations.",
-    failureOutcome: "Without identifying the spear phishing vector, the 'alex.meyer' account remains active for 3 more days. The attacker exfiltrates the full codebase and sells it to a competitor. Three European banks are affected. TechCorp faces regulatory fines and a €12M liability lawsuit.",
+    failureOutcome: "Incorrect conclusion. Review your evidence. The alex.meyer account was only two minutes old when the download began. Why was it created at all? Read the sender's address in the printed email letter by letter. And check where Thomas Richter was that night. Look again.",
     xpReward: 200,
     incidentScreen: {
       type: 'email',

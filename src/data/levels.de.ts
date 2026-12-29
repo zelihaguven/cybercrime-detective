@@ -265,7 +265,7 @@ export const DE: Record<number, LevelTranslation> = {
       { term: 'Insider-Bedrohung', oneLiner: 'Eine vertrauenswürdige Person — Mitarbeiter, Auftragnehmer oder Partner — die ihren legitimen Zugang missbraucht, um Schaden anzurichten.', analogy: 'Ein vertrauenswürdiger Schlosser, der eine Kopie deines Schlüssels anfertigt und später zurückkommt, um dich auszurauben.', inThisCase: 'Login-Versuche kamen von osteuropäischen IPs um 03:47 Uhr — unvereinbar mit einem von Priyas bekannten Kunden. Kein Kunde hatte Zugangsdaten für ihr Canva-Konto.' },
     ],
     successOutcome: 'Fall abgeschlossen. Credential Stuffing mit Datenleck-Passwörtern bestätigt. Priya hat alle Konten mit einzigartigen Passwörtern gesichert, Zwei-Faktor-Authentifizierung aktiviert und einen Passwort-Manager eingerichtet. Sie hat proaktiv alle acht Kunden über den möglichen Datenzugriff informiert. Kein Klient hat den Vertrag gekündigt.',
-    failureOutcome: 'Ohne den Credential-Stuffing-Vektor zu identifizieren, findet Priya die eigentliche Ursache nicht. Sie ändert das Canva-Passwort, aber nicht die anderen sechzehn. Drei Monate später werden fünf weitere Konten kompromittiert.',
+    failureOutcome: 'Falsche Schlussfolgerung. Überprüfe deine Beweise. Die Warn-E-Mail in Priyas Posteingang führt zu etwas zurück, das 2019 passiert ist. Der Klebezettel am Korkbrett verrät mehr als nur ein Passwort. Und zwischen der fremden Anmeldung und dem großen Download lagen nur 25 Minuten. Warum ging das so schnell? Schau noch einmal hin.',
   },
 
   4: {
@@ -343,7 +343,7 @@ export const DE: Record<number, LevelTranslation> = {
       { term: 'RDP / Remote-Desktop-Protokoll', oneLiner: 'Ein Protokoll, das Benutzern ermöglicht, einen Computer fernzusteuern — ein häufiges Angriffsziel, wenn dem Internet ausgesetzt.', analogy: 'Das Schloss an einer Tür aufbrechen, die zur Straße zeigt — einmal drin, hast du volle Kontrolle.', inThisCase: 'Mias Analyse ergab keine offenen Ports und keinen verdächtigen Remote-Datenverkehr vor dem Angriff. Der Café-PC war nicht vom Internet aus erreichbar. Der Angriffsvektor war physisch.' },
     ],
     successOutcome: 'Fall abgeschlossen. USB-Drop-Angriff bestätigt. Marcus kontaktiert das BSI. Forensik stellt 60% der Daten aus Schattenkopien wieder her. Er richtet automatisches Cloud-Backup ein. Das Café öffnet innerhalb einer Woche wieder.',
-    failureOutcome: 'Ohne den USB-Vektor zu identifizieren, nimmt Marcus einen Remote-Einbruch an und zahlt das Lösegeld. Zwei Wochen später kommen dieselben Angreifer zurück — sie haben eine Hintertür hinterlassen. Er zahlt erneut. Drei Monate später schließt das Café.',
+    failureOutcome: 'Falsche Schlussfolgerung. Überprüfe deine Beweise. Der gefaltete Ausdruck neben dem Kassendrucker nennt eine genaue Uhrzeit: 09:14:22. Was startete in dieser Sekunde, und woher kam es? Sieh dir auch die Vorderseite des PCs an. Und überlege, was Elena an diesem Morgen vorhatte. Schau noch einmal hin.',
   },
 
   5: {
@@ -422,7 +422,7 @@ export const DE: Record<number, LevelTranslation> = {
       { term: 'Netzwerkkapazität vs. Angriffs-Datenverkehr', oneLiner: 'Der Unterschied zwischen einem Infrastrukturausfall durch legitime Last und einem durch böswilligen Flood-Datenverkehr.', analogy: 'Ein Wasserrohr, das wegen zu vieler Wasserhähne bricht, gegenüber einem, das explodiert, weil jemand absichtlich den Druck erhöht hat.', inThisCase: '82 Schüler bei einer Online-Prüfung erzeugen etwa 50 Mbps — weit innerhalb der 100-Mbps-Kapazität. Der 2,4-Gbps-Anstieg kam von Tausenden externer IPs: eindeutig ein absichtlicher Angriff.' },
     ],
     successOutcome: 'Fall abgeschlossen. GX_404 als Schüler im Biologiekurs identifiziert. Polizei eingeschaltet. Booter-Dienst-Bestellung zurückverfolgt. Die Schule rüstet Router-Firmware auf und fügt Upstream-Rate-Limiting hinzu. Die 82 Schüler schreiben die Prüfung eine Woche später nach.',
-    failureOutcome: 'Ohne den Booter-Dienst und den Bedrohungsakteur zu identifizieren, wird GX_404 nie gefasst. Die 82 Schüler müssen die Prüfung unter erheblichem Stress wiederholen. Drei weitere Berliner Schulen werden im folgenden Monat vom selben Dienst angegriffen.',
+    failureOutcome: 'Falsche Schlussfolgerung. Überprüfe deine Beweise. Die Verkehrskurve springt genau um 09:58 Uhr nach oben, zwei Minuten nach Prüfungsbeginn. Das Telefon auf dem Schreibtisch zeigt, was jemand am Abend zuvor geschrieben hat. Und in der E-Mail auf dem Tablet steht ein Preis: 15 €. Wer zahlt das, und wofür? Schau noch einmal hin.',
   },
 
   6: {
@@ -501,7 +501,7 @@ export const DE: Record<number, LevelTranslation> = {
       { term: 'Lieferketten-Angriff', oneLiner: 'Einen vertrauenswürdigen Drittanbieter, Auftragnehmer oder Lieferanten kompromittieren, um Zugang zu seinen Kunden zu erhalten.', analogy: 'Das Reinigungsunternehmen bestechen, ein Abhörgerät zu platzieren — anstatt direkt einzubrechen, benutzt man eine vertrauenswürdige Partei mit Schlüssel.', inThisCase: 'In der Nacht des Angriffs waren keine Auftragnehmer-Konten aktiv. "alex.meyer" wurde von Grund auf neu durch Social Engineering erstellt. Die bewusst registrierte Lookalike-Domain bestätigt einen externen Angreifer.' },
     ],
     successOutcome: 'Fall abgeschlossen. Das gefälschte Konto wird innerhalb von Stunden widerrufen. Forensik stellt genau fest, was aufgerufen wurde. TechCorp implementiert Multi-Faktor-Authentifizierung und obligatorische Rückruf-Verifizierung für alle privilegierten Konto-Erstellungen. Drei europäische Banken werden benachrichtigt und prüfen ihre Integrationen.',
-    failureOutcome: 'Ohne den Spear-Phishing-Vektor zu identifizieren, bleibt das "alex.meyer"-Konto weitere 3 Tage aktiv. Der Angreifer exfiltriert die gesamte Codebasis und verkauft sie an einen Konkurrenten. TechCorp sieht sich regulatorischen Strafen und einer Haftungsklage in Höhe von 12 Millionen Euro gegenüber.',
+    failureOutcome: 'Falsche Schlussfolgerung. Überprüfe deine Beweise. Das Konto alex.meyer war erst zwei Minuten alt, als der Download begann. Warum wurde es überhaupt angelegt? Lies die Absenderadresse in der ausgedruckten E-Mail Buchstabe für Buchstabe. Und prüfe, wo Thomas Richter in dieser Nacht war. Schau noch einmal hin.',
   },
 
   // ── Fall 7 — Das geleakte Abitur ─────────────────────────────────
