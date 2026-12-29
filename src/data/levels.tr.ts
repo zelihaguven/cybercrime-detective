@@ -78,14 +78,14 @@ export const TR: Record<number, LevelTranslation> = {
     handbookTerms: [
       { term: 'Smishing', oneLiner: 'SMS yoluyla gerçekleştirilen kimlik avı saldırıları.', analogy: 'Kapının altından sürülen sahte mektup — bankandan geliyormuş gibi görünüyor ama bir hırsız gönderdi.', inThisCase: 'Hilde DHL\'den geliyormuş gibi görünen bir SMS aldı. Link, kart bilgilerini girdiği sahte ödeme sayfasına yöneltti.' },
       { term: 'Phishing', oneLiner: 'Güvenilen bir kaynağı taklit ederek birini hassas bilgileri vermeye kandırmak.', analogy: 'Bir gölde geniş ağ atmak ve balığın sahte yemi gerçek sanmasını ummak.', inThisCase: 'Sahte DHL sitesi gerçeğiyle birebir aynı görünecek şekilde tasarlandı ki Hilde sorgulamasın.' },
-      { term: 'Vishing', oneLiner: 'Hassas bilgi elde etmek için telefonda güvenilir bir kurumu taklit etmek.', analogy: 'Bankanın dolandırıcılık birimi olduğunu iddia eden biri ve sizi kart numaranızı "onaylamaya" acele ettiriyor.', inThisCase: 'Hilde hiç telefon aramadı. Saldırı yalnızca SMS ve web sitesi üzerinden oldu — vishing dışlanıyor.' },
+      { term: 'Vishing', oneLiner: 'Hassas bilgi elde etmek için telefonda güvenilir bir kurumu taklit etmek.', analogy: 'Bankanın dolandırıcılık birimi olduğunu iddia eden biri ve sizi kart numaranızı "onaylamaya" acele ettiriyor.', inThisCase: 'Hilde\'yi hiç kimse telefonla aramadı. Saldırı yalnızca SMS ve web sitesi üzerinden oldu — vishing dışlanıyor.' },
       { term: 'Bankacılık Kötü Amaçlı Yazılımı', oneLiner: 'Gizlice yüklenerek bankacılık oturumlarını ele geçiren yazılım.', analogy: 'Bankacılık uygulamasını açtığında her tuş vuruşunu kopyalayan görünmez bir casus.', inThisCase: 'Hilde\'nin tabletinde kötü amaçlı yazılım bulunamadı. Tarayıcı geçmişi doğrudan gönüllü ziyaret edilen kimlik avı sitesine işaret ediyor.' },
       { term: 'Sahte Gönderen Kimliği', oneLiner: 'SMS veya e-postanın gönderen adını veya numarasını taklit etmek.', analogy: 'Bir zarfa istediğin gönderen adresini yazmak — posta gerçekten sen mi gönderdin diye kontrol etmiyor.', inThisCase: 'Saldırganlar SMS\'i resmi DHL iletişimine benzer bir numaradan geliyormuş gibi gösterdiler.' },
       { term: 'HTTPS / TLS', oneLiner: 'Tarayıcı ile web sitesi arasında şifreli bağlantı.', analogy: 'Mühürlü, kurcalamaya karşı korumalı zarf — yolda kimsenin açmadığını biliyorsun.', inThisCase: 'Sahte site HTTP kullandı, HTTPS değil. Bağlantı şifrelenmemişti ve doğrulanmış sertifika yoktu.' },
       { term: 'Sosyal Mühendislik', oneLiner: 'Sistemleri hacklemek yerine insanları bilgi vermeye kandırmak.', analogy: 'Dolandırıcı kilidi kırmaz — seni anahtarları vermeye ikna eder.', inThisCase: 'Sahte aciliyet ("Hemen öde yoksa paketiniz iade edilecek") Hilde\'yi düşünmeden harekete geçmeye zorladı.' },
     ],
     successOutcome: 'Dava kapandı. Saldırıyı doğru şekilde SMS Kimlik Avı (Smishing) olarak tespit ettin. Birim sahte domaini Doğu Avrupa\'daki bir sunucu çiftliğine kadar izledi. Hilde\'nin bankası işlemleri iptal etti. Telefon numarası ulusal dolandırıcılık kaydına eklendi. Soruşturman sayesinde üç kurban daha korundu.',
-    failureOutcome: 'Yanlış çıkarım. Kanıtlarını tekrar incele. Hilde hiç telefon aramadı — yalnızca bir SMS aldı. Tabletinde web sitesi var, bankacılık uygulaması değil. Ve buzdolabındaki not tam olarak ne girdiğini ve nereye girdiğini söylüyor. Tekrar bak.',
+    failureOutcome: 'Yanlış çıkarım. Kanıtlarını tekrar incele. Hilde\'yi hiç kimse telefonla aramadı — yalnızca bir SMS aldı. Tabletinde web sitesi var, bankacılık uygulaması değil. Ve buzdolabındaki not tam olarak ne girdiğini ve nereye girdiğini söylüyor. Tekrar bak.',
   },
 
   2: {
@@ -96,10 +96,10 @@ export const TR: Record<number, LevelTranslation> = {
       description: '15 yaşında oyuncu. Berlin. Discord hesabı ele geçirildi ve arkadaşlarına saldırı yaymak için kullanıldı.',
       background: '15 yaşında tutkulu Minecraft oyuncusu, Berlin\'de yaşıyor. Discord üzerinden kurduğu çevrimiçi arkadaşlıklar gerçek hayattakiler kadar önemli. Hesap güvenliğini hiç düşünmemiş — neden düşünsün ki? Bu bir arkadaştan gelen mesajdı.',
     },
-    location: 'Berlin — Çarşamba Akşamı, 21:47',
+    location: 'Berlin — Cuma Akşamı, 21:47',
     investigationLabel: 'Hesap Ele Geçirme · Oyun Platformu',
-    briefing: 'Çarşamba akşamı. Luca güvendiği bir arkadaşından Minecraft Premium teklifi içeren bir Discord mesajı aldı. Linke tıkladı. Saniyeler içinde hesabı gitti. Oyun odasını araştır. Ne olduğunu bul.',
-    detectiveMemo: 'Luca\'nın oyun odası. Çift monitör, enerji içecekleri, son oyun. Her şey normal görünüyor — sadece Discord sekmesi değil. Burası suç mahalli. Silah bir linkti.',
+    briefing: 'Cuma akşamı. Luca güvendiği bir arkadaşından Minecraft Premium teklifi içeren bir Discord mesajı aldı. Linke tıkladı. Saniyeler içinde hesabı gitti. Oyun odasını araştır. Ne olduğunu bul.',
+    detectiveMemo: 'Luca\'nın oyun odası. Üç monitör, enerji içecekleri, son oyun. Her şey normal görünüyor — sadece Discord sekmesi değil. Burası suç mahalli. Silah bir linkti.',
     openingDialogue: [
       { characterId: 'weber', text: 'On beş yaşında. Bir tık. Tüm dijital hayatı — on saniyede çalındı.' },
       { characterId: 'mia', text: 'Avrupa genelinde üç yüz kırk hesap. Aynı kit, aynı yem, aynı yıkım. Ve hâlâ çalışıyor.' },
@@ -338,8 +338,8 @@ export const TR: Record<number, LevelTranslation> = {
     caseType: 'DDoS (Booter Hizmeti)',
     victim: {
       name: 'Lichtenberg Lisesi BT Birimi',
-      description: '840 öğrencili Berlin ortaokulu. 82 öğrencinin Abitur biyoloji sınavı kesintiye uğradı.',
-      background: 'Berlin\'deki bir devlet ortaokulu çevrimiçi Schulportal Hessen platformu aracılığıyla zorunlu Abitur biyoloji sınavı yapıyor. BT departmanı bir yarı zamanlı yönetici ve bir BT sorumlusu öğretmenden oluşuyor. Okul ağ altyapısı 2019\'dan bu yana güncellenmedi. 82 öğrenci sınav ortasındaydı.',
+      description: '840 öğrencili Berlin lisesi. 82 öğrencinin Abitur biyoloji sınavı kesintiye uğradı.',
+      background: 'Berlin\'deki bir devlet lisesi çevrimiçi Schulportal Hessen platformu aracılığıyla zorunlu Abitur biyoloji sınavı yapıyor. BT departmanı bir yarı zamanlı yönetici ve bir BT sorumlusu öğretmenden oluşuyor. Okul ağ altyapısı 2019\'dan bu yana güncellenmedi. 82 öğrenci sınav ortasındaydı.',
     },
     location: 'Berlin-Lichtenberg — Perşembe, 09:58 (Abitur sınavı sırasında)',
     investigationLabel: 'Altyapı Saldırısı · Akademik Kesinti',
@@ -496,7 +496,7 @@ export const TR: Record<number, LevelTranslation> = {
     caseType: 'Yetkisiz Veri Erişimi',
     victim: {
       name: '10B Sınıfı — Hegel Lisesi',
-      description: '47 öğrenci matematik sınavı sorularını test gecesi WhatsApp\'tan aldı.',
+      description: '47 öğrenci matematik sınavı sorularını sınavdan önceki gece WhatsApp\'tan aldı.',
       background: 'Müdür Weber olayı Pazartesi sabahı bildirdi. Sınav iptal edilip yeniden planlandı. Dürüst öğrenciler dezavantajlı duruma düştü. Okul kurulu resmi soruşturma başlattı.',
     },
     location: 'Berlin — Pazar Gecesi, 23:35',
@@ -504,7 +504,7 @@ export const TR: Record<number, LevelTranslation> = {
     briefing: 'Müdür Weber bu sabah birinin WhatsApp\'ta matematik sınavı sorularını paylaştığını keşfetti. Kırk yedi öğrenci testten önce sorulara baktı. Okul portalı erişim günlükleri sınav dosyasına 23:35\'te erişildiğini gösteriyor — ekran görüntüsü WhatsApp\'ta 23:43\'te belirdi. Dört şüpheli. Üç kanıt seti. Gerçek iş birliği gerektiriyor.',
     detectiveMemo: 'Fotoğraf WhatsApp\'ta 23:43\'te belirdi — ama portal girişi 23:35\'teydi. Sekiz dakika. Biri önce sınav dosyasına erişti, sonra fotoğrafı gönderdi. Üç sistem aynı kişiyi aynı anda kaydetti. Takımın bulduklarını karşılaştır.',
     openingDialogue: [
-      { characterId: 'weber', text: 'Kırk yedi öğrenci. Matematik sınavı. Sorular test gecesi WhatsApp\'ta belirdi. Dürüst çocuklar dezavantajlı duruma düştü. Bu benim okulum.' },
+      { characterId: 'weber', text: 'Kırk yedi öğrenci. Matematik sınavı. Sorular sınavdan önceki gece WhatsApp\'ta belirdi. Dürüst çocuklar dezavantajlı duruma düştü. Bu benim okulum.' },
       { characterId: 'mia', text: 'Portal erişim günlükleri belli saatlerde iki giriş gösteriyor. Sınav 18:00\'de yüklendi. 20:00\'den sonra sadece iki hesap erişti.' },
       { characterId: 'jonas', text: 'Üç dedektif, üç açı. WhatsApp iletişim günlükleri, fotoğraf meta verileri, portal giriş kayıtları. On iki ipucu. Birbirinizle konuşun.' },
       { characterId: 'detective', text: 'Dört şüpheli. Emma Berger, Leyla Öztürk, Jonas Müller, Herr Schneider. Kimin yaptığını bilmek için tam resme ihtiyacımız var.' },
@@ -650,7 +650,7 @@ export const TR: Record<number, LevelTranslation> = {
     conclusionDialogue: [
       { characterId: 'detective', text: 'TicketKing_DE ve MaxEvents2024 — aynı operatör, iki sahte kimlik. Altı ayrı giriş gününde aynı IP adresi. Her iki hesabın listelerinde birebir aynı cümle yapıları.' },
       { characterId: 'mia', text: 'N26 hesabı dolandırıcılıktan iki hafta önce açıldı. Domain üç hafta önce kaydedildi. Yedi günlük sertifika, yirmi bir günlük domain. Tespiti önleyecek kadar kısa, birden fazla kurban toplamak için yeterince uzun.' },
-      { characterId: 'jonas', text: 'Bundeskriminalamt\'a rapor sunuldu. IBAN donduruldu. Noah\'nın bankası bilgilendirildi — kısmi kurtarma mümkün.' },
+      { characterId: 'jonas', text: 'Bundeskriminalamt\'a rapor sunuldu. IBAN işaretlendi. Noah\'nın bankası bilgilendirildi — kısmi kurtarma mümkün.' },
       { characterId: 'weber', text: 'DHL takip numarası uydurmacaydı. SSL sertifikası ücretsizdi. Domain yirmi bir günlüktü. Hepsi kontrol eden biri için görünürdü. Önlem ne arayacağını bilmekle başlar. Mükemmel iş, takım.' },
     ],
     clueTexts: {
